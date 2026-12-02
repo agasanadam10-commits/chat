@@ -118,9 +118,44 @@
     80% { opacity:1; transform: translateY(-25px) scale(1.1); }
     100% { transform: translateY(-40px) scale(0.8); opacity:0; }
   }
+
+  /* Стили для iOS окна */
+  #iosModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: none;
+    align-items: center; justify-content: center; z-index: 10000;
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  }
+  .ios-box {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+    border-radius: 20px; width: 300px; padding: 25px; text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    transform: scale(0.8) translateY(20px); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .ios-box.active { transform: scale(1) translateY(0); opacity: 1; }
+  .ios-box h3 { font-size: 20px; margin-bottom: 15px; color: #007AFF; }
+  .ios-box p { font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 20px; }
+  .ios-btn {
+    background: #007AFF; color: white; border: none; border-radius: 12px;
+    width: 100%; padding: 14px; font-size: 16px; font-weight: 600;
+    cursor: pointer; transition: 0.3s;
+  }
+  .ios-btn:disabled {
+    background: #C7C7CC; color: #8E8E93; cursor: not-allowed;
+  }
 </style>
 </head>
 <body>
+
+<!-- iOS WELCOME MODAL -->
+<div id="iosModal">
+  <div class="ios-box" id="iosBox">
+    <h3>Добро пожаловать!</h3>
+    <p>Этот мессенджер находится в разработке. Новые версии и обновления можно найти в канале <b>CaseyChannel</b>.</p>
+    <button id="iosOkBtn" class="ios-btn" disabled onclick="window.iosModalOk()">ОК (3)</button>
+  </div>
+</div>
 
 <div id="loadingScreen" class="glass">
   <div class="spinner"></div>
@@ -140,7 +175,7 @@
   <header><h1>Casey Chat</h1></header>
 
   <div id="tab-chats" style="display:flex; flex-direction:column; height:100%;">
-    <div class="search-bar"><div class="input-wrap"><input id="searchUser" placeholder="Поиск по @юзернейму..." onkeydown="if(event.key==='Enter')window.startSearch()"></div></div>
+    <div class="search-bar"><div class="input-wrap"><input id="searchUser" placeholder="Поиск по @юзернейму или каналу..." onkeydown="if(event.key==='Enter')window.startSearch()"></div></div>
     <div class="filters">
       <button class="active" onclick="window.filterChats('all', this)">All</button>
       <button onclick="window.filterChats('groups', this)">Groups</button>
@@ -178,7 +213,6 @@
 
     <div id="adminSecretPanel" style="display:none;">
       <h3 style="padding:20px 16px 10px; font-size:18px; color:var(--red);">Панель Бога (Casey)</h3>
-      
       <div class="form-group">
         <label>Заблокировать (@юзернейм)</label>
         <input id="blockUserInput" placeholder="username">
@@ -307,6 +341,7 @@ let allChats = [];
 let activeMsgId = null;
 let currentFilter = 'all';
 let customStickers = [];
+let isFirstReg = false;
 
 window.onload = function() {
   startTypewriter();
@@ -333,7 +368,39 @@ function setTheme(color) {
 const savedTheme = localStorage.getItem('kc_theme_color');
 if (savedTheme) setTheme(savedTheme);
 
-// --- ВХОД И РЕГИСТРАЦИЯ (БЕЗ КАНАЛОВ) ---
+// --- ЛОГИКА IOS ОКНА ---
+window.showIosModal = function() {
+  const modal = document.getElementById('iosModal');
+  const box = document.getElementById('iosBox');
+  const btn = document.getElementById('iosOkBtn');
+  
+  modal.style.display = 'flex';
+  setTimeout(() => box.classList.add('active'), 50);
+  
+  let timeLeft = 3;
+  btn.textContent = `ОК (${timeLeft})`;
+  
+  const timer = setInterval(() => {
+    timeLeft--;
+    if (timeLeft > 0) {
+      btn.textContent = `ОК (${timeLeft})`;
+    } else {
+      clearInterval(timer);
+      btn.textContent = 'ОК';
+      btn.disabled = false;
+    }
+  }, 1000);
+};
+
+window.iosModalOk = function() {
+  document.getElementById('iosModal').style.display = 'none';
+  const loader = document.getElementById('loadingScreen');
+  loader.style.display = 'flex';
+  setTimeout(() => loader.classList.add('active'), 10);
+  setTimeout(() => initApp(), 1000);
+};
+
+// --- ВХОД И РЕГИСТРАЦИЯ ---
 window.doLogin = function() {
   const u = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
   const p = document.getElementById('loginPass').value;
@@ -355,6 +422,7 @@ window.doLogin = function() {
         setTimeout(() => initApp(), 800);
       } else throw new Error('Неверный пароль!');
     } else {
+      // Новый пользователь
       let id = Math.floor(Date.now() / 10000) % 99999999;
       if (u === CASEY_USERNAME) id = 1;
       currentUser = u;
@@ -362,7 +430,11 @@ window.doLogin = function() {
       currentUserData = { name: u, username: u, bio: "", password: p, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
       
       db.ref('users/' + u).set(currentUserData).then(() => {
-        setTimeout(() => initApp(), 800);
+        setTimeout(() => {
+          loader.classList.remove('active');
+          setTimeout(() => loader.style.display = 'none', 300);
+          window.showIosModal(); // Показываем окно
+        }, 500);
       });
     }
   }).catch(err => {
@@ -551,18 +623,41 @@ function renderChatList(filter) {
   });
 }
 
+// --- ПОИСК (ЛЮДИ И КАНАЛЫ) ---
 window.startSearch = function() {
-  const target = document.getElementById('searchUser').value.trim().toLowerCase().replace('@', '');
-  if (!target) return;
-  db.ref('users/' + target).once('value').then(s => {
+  const query = document.getElementById('searchUser').value.trim().toLowerCase().replace('@', '');
+  if (!query) return;
+
+  // 1. Ищем по юзернейму человека
+  db.ref('users/' + query).once('value').then(s => {
     if (s.exists()) {
-      const chatId = 'user_' + [currentUser, target].sort().join('_');
+      const chatId = 'user_' + [currentUser, query].sort().join('_');
       db.ref('chats/' + chatId).once('value').then(cs => {
-        if (!cs.exists()) db.ref('chats/' + chatId).set({ name: target, type: 'user', members: [currentUser, target] });
-        openChat(chatId, 'user', target);
+        if (!cs.exists()) db.ref('chats/' + chatId).set({ name: query, type: 'user', members: [currentUser, query] });
+        openChat(chatId, 'user', query);
       });
       document.getElementById('searchUser').value = '';
-    } else alert('Не найдено!');
+      return;
+    }
+
+    // 2. Если человек не найден, ищем КАНАЛЫ по названию
+    db.ref('chats').once('value').then(chatsSnap => {
+      let foundChannel = null;
+      chatsSnap.forEach(child => {
+        const data = child.val();
+        // Ищем только каналы и если в названии есть совпадение
+        if (data.type === 'channel' && data.name.toLowerCase().includes(query)) {
+          foundChannel = { id: child.key, ...data };
+        }
+      });
+
+      if (foundChannel) {
+        openChat(foundChannel.id, 'channel', foundChannel.name);
+        document.getElementById('searchUser').value = '';
+      } else {
+        alert('Не найдено ни пользователя, ни канала!');
+      }
+    });
   });
 };
 
