@@ -15,7 +15,8 @@
   body { background:var(--white); color:var(--black); height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
 
   /* ---- ЭКРАН ЗАГРУЗКИ (iOS Glass) ---- */
-  #loadingScreen { position:fixed; inset:0; background:rgba(255,255,255,0.7); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:9999; opacity:0; transition:opacity 0.3s; }
+  /* Убран backdrop-filter для предотвращения зависаний на слабых устройствах */
+  #loadingScreen { position:fixed; inset:0; background:rgba(255,255,255,0.95); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:9999; opacity:0; transition:opacity 0.3s; }
   #loadingScreen.active { display:flex; opacity:1; }
   .spinner { width:40px; height:40px; border:4px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:15px; }
   @keyframes spin { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
@@ -61,7 +62,6 @@
   #chatWindow.active { display:flex; transform:translateX(0); opacity:1; }
   #chatWindow header { justify-content:flex-start; gap:12px; border-bottom:1px solid var(--border); background:var(--white); flex-shrink:0; padding:12px 16px; cursor:pointer; }
   #chatWindow header .back { font-size:24px; cursor:pointer; color:var(--accent); font-weight:bold; }
-  #chatWindow header .gear { margin-left:auto; font-size:20px; color:var(--gray-text); padding:10px; }
   #messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:8px; background-color:#EFEFEF; }
 
   .msg-wrapper { display:flex; flex-direction:column; max-width:80%; position:relative; margin-bottom:10px; }
@@ -78,7 +78,7 @@
   .msg.sticker .sticker-content { font-size:80px; line-height:1; animation: pop 0.3s ease-out; }
   @keyframes pop { 0% { transform:scale(0.5); opacity:0; } 100% { transform:scale(1); opacity:1; } }
 
-  /* Кнопка меню сообщения (видна на телефонах и при наведении на ПК) */
+  /* Кнопка меню сообщения */
   .msg-actions-btn { position:absolute; top:50%; transform:translateY(-50%); font-size:20px; cursor:pointer; color:var(--gray-text); background:rgba(255,255,255,0.8); border-radius:50%; width:30px; height:30px; display:none; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,0.1); z-index:10; }
   .msg-wrapper.me .msg-actions-btn { right:-35px; }
   .msg-wrapper.them .msg-actions-btn { left:-35px; }
@@ -105,12 +105,6 @@
   .form-group label { display:block; font-size:13px; color:var(--gray-text); margin-bottom:6px; }
   .form-group input, .form-group select, .form-group textarea { width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); font-size:16px; outline:none; }
   .btn-save { width:calc(100% - 32px); margin:0 16px; padding:14px; border-radius:12px; border:none; background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer; transition:0.2s; }
-  .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:16px; background:#fff; border-bottom:1px solid var(--border); }
-  .toggle-row span { font-size:16px; }
-  .toggle-switch { width:50px; height:28px; background:#E5E5EA; border-radius:20px; position:relative; cursor:pointer; transition:0.3s; flex-shrink:0; }
-  .toggle-switch.active { background:var(--green); }
-  .toggle-switch::after { content:''; position:absolute; top:2px; left:2px; width:24px; height:24px; background:#fff; border-radius:50%; transition:0.3s; }
-  .toggle-switch.active::after { left:24px; }
 
   .modal { position:absolute; inset:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:200; }
   .modal-content { background:#fff; padding:20px; border-radius:16px; width:90%; max-width:400px; max-height:80vh; overflow-y:auto; }
@@ -118,11 +112,6 @@
   .modal-content input, .modal-content select, .modal-content textarea { width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid var(--border); }
   .modal-content button { width:100%; padding:12px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-weight:bold; cursor:pointer; transition:0.2s; }
   .fab { position:absolute; bottom:90px; right:20px; width:60px; height:60px; border-radius:18px; background:var(--black); color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; box-shadow:0 4px 12px rgba(0,0,0,0.2); cursor:pointer; z-index:10; transition: transform 0.2s; }
-  .fab:active { transform: scale(0.9); }
-
-  .reaction-popup { position:absolute; background:#fff; border-radius:20px; padding:5px; display:none; gap:5px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:300; }
-  .reaction-btn { font-size:20px; background:none; border:none; cursor:pointer; padding:5px; }
-  .reaction-btn:hover { background:#eee; border-radius:50%; }
 
   /* Premium летающие стикеры */
   .premium-float-container { position:absolute; inset:-20px; pointer-events:none; overflow:visible; z-index: 5; }
@@ -171,10 +160,9 @@
     <div class="fab" onclick="document.getElementById('createModal').style.display='flex'">+</div>
   </div>
 
-  <!-- СТАТУСЫ -->
+  <!-- СТАТУСЫ (Заглушка для вкладки) -->
   <div id="tab-statuses" style="display:none; flex-direction:column; height:100%; overflow-y:auto;">
     <h2 style="padding:20px 16px 10px;">Статусы контактов</h2>
-    <div style="padding:0 16px 16px;"><button class="btn-save" style="margin:0; width:100%;" onclick="document.getElementById('statusModal').style.display='flex'">Добавить статус</button></div>
     <div id="statusList" style="padding:0 16px;"></div>
   </div>
 
@@ -229,7 +217,7 @@
   <div id="tab-profile" style="display:none; flex-direction:column; height:100%; overflow-y:auto;">
     <div style="display:flex; flex-direction:column; align-items:center; padding:30px 16px; background:#fff; border-bottom:1px solid var(--border);">
       <div class="avatar" id="profAvatar" style="width:90px; height:90px; font-size:36px; margin-bottom:16px; position:relative;">?</div>
-      <div style="font-size:24px; font-weight:700; display:flex; align-items:center; gap:6px;" id="profName">Имя <span id="profPremiumStar" style="display:none; color:var(--accent);">⭐</span></div>
+      <div style="font-size:24px; font-weight:700; display:flex; align-items:center; gap:6px;" id="profName">Имя</div>
       <div style="color:var(--gray-text); font-size:15px; margin-top:4px;" id="profUsername">@user</div>
       <div style="color:var(--accent); font-weight:bold; font-size:13px; margin-top:6px;" id="profRegId">#00000000000</div>
     </div>
@@ -264,13 +252,11 @@
       <span onclick="window.sendSticker('🎉')">🎉</span>
     </div>
 
-    <div id="adminOnlyNotice" style="display:none; text-align:center; padding:15px; background:var(--gray-bg); color:var(--gray-text); font-size:14px;">Только администраторы могут писать в этот канал.</div>
-    
     <div id="inputBar">
       <input type="file" id="fileInput" accept="image/*,video/*" style="display:none" onchange="window.uploadFile(this, 'media')">
       <button class="attach-btn" onclick="toggleStickers()">😊</button>
       <button class="attach-btn" onclick="document.getElementById('fileInput').click()">📎</button>
-      <input id="msgInput" type="text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')window.sendMsg()" oninput="window.typingHandler()">
+      <input id="msgInput" type="text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')window.sendMsg()">
       <button onclick="window.sendMsg()">➤</button>
     </div>
   </div>
@@ -296,7 +282,7 @@
       <h3>Создать стикер</h3>
       <label style="font-size:12px; color:gray;">Загрузите картинку:</label>
       <input type="file" id="stickerFileInput" accept="image/*" style="margin-bottom:10px;">
-      <p style="font-size:12px; color:gray; margin-bottom:10px;">Или вставьте ссылку на картинку:</p>
+      <p style="font-size:12px; color:gray; margin-bottom:10px;">Или вставьте ссылку:</p>
       <input id="stickerUrlInput" placeholder="https://...">
       <button onclick="window.saveCustomSticker()">Сохранить</button>
       <button onclick="document.getElementById('customStickerModal').style.display='none'" style="background:gray; margin-top:10px;">Отмена</button>
@@ -307,23 +293,9 @@
   <div class="modal" id="createModal">
     <div class="modal-content">
       <h3>Создать группу/канал</h3>
-      <input id="createName" placeholder="Название (добавьте channel в конце для канала)">
-      <input id="createUsers" placeholder="Юзернеймы (через запятую)">
+      <input id="createName" placeholder="Название (channel для канала)">
       <button onclick="window.createGroup()">Создать</button>
       <button onclick="document.getElementById('createModal').style.display='none'" style="background:gray; margin-top:10px;">Отмена</button>
-    </div>
-  </div>
-
-  <div class="modal" id="chatInfoModal">
-    <div class="modal-content">
-      <h3 id="infoTitle">Информация</h3>
-      <div id="infoContent" style="font-size:15px; line-height:1.6; margin-bottom:15px;"></div>
-      <div id="adminActions" style="display:none; border-top:1px solid var(--border); padding-top:15px; margin-top:15px;">
-        <input id="editGroupName" placeholder="Новое название" style="width:100%; padding:10px; margin-bottom:5px; border-radius:8px; border:1px solid var(--border);">
-        <button onclick="window.saveGroupSettings()" style="background:var(--accent); margin-bottom:10px;">Сохранить настройки</button>
-        <button onclick="window.deleteGroup()" style="background:var(--red);">Удалить группу/канал</button>
-      </div>
-      <button onclick="document.getElementById('chatInfoModal').style.display='none'" style="background:gray; margin-top:15px;">Закрыть</button>
     </div>
   </div>
 </div>
@@ -357,21 +329,13 @@ let allChats = [];
 let activeMsgId = null;
 let currentFilter = 'all';
 let notifRootRef = null;
-let typingTimeout = null;
 let customStickers = [];
-
-// --- ЯЗЫКИ ---
-const translations = {
-  ru: { chats: "Чаты", statuses: "Статусы", settings: "Настройки", profile: "Профиль", search: "Поиск по @юзернейму..." },
-  en: { chats: "Chats", statuses: "Statuses", settings: "Settings", profile: "Profile", search: "Search by @username..." }
-};
 
 window.onload = function() {
   startTypewriter();
   if (currentUser) initApp();
 };
 
-// --- АНИМАЦИЯ ПЕЧАТИ ---
 function startTypewriter() {
   const text = "Войдите или зарегистрируйтесь";
   const el = document.getElementById('typewriterText');
@@ -398,20 +362,9 @@ if (savedTheme) setTheme(savedTheme);
 
 window.changeLanguage = function(lang) {
   localStorage.setItem('kc_lang', lang);
-  applyLanguage(lang);
+  alert(lang === 'en' ? 'Language changed to English (partial)' : 'Язык изменен на Русский');
 };
 
-function applyLanguage(lang) {
-  const t = translations[lang] || translations.ru;
-  document.getElementById('searchUser').placeholder = t.search;
-  document.getElementById('nav-chats').childNodes[1].nodeValue = t.chats;
-  document.getElementById('nav-statuses').childNodes[1].nodeValue = t.statuses;
-  document.getElementById('nav-settings').childNodes[1].nodeValue = t.settings;
-  document.getElementById('nav-profile').childNodes[1].nodeValue = t.profile;
-}
-applyLanguage(localStorage.getItem('kc_lang') || 'ru');
-
-// --- ВХОД И РЕГИСТРАЦИЯ ---
 window.doLogin = function() {
   const u = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
   const p = document.getElementById('loginPass').value;
@@ -424,29 +377,40 @@ window.doLogin = function() {
   db.ref('users/' + u).once('value').then((snapshot) => {
     if (snapshot.exists()) {
       const data = snapshot.val();
-      if (data.blocked) return alert('Ваш аккаунт заблокирован администратором Casey!');
+      if (data.blocked) {
+        document.getElementById('loadingScreen').style.display = 'none';
+        return alert('Ваш аккаунт заблокирован администратором Casey!');
+      }
       if (data.password === p) {
         currentUser = u;
         localStorage.setItem('kc_user', u);
         currentUserData = data;
-        setTimeout(() => initApp(), 800); // Искусственная задержка для красоты
+        setTimeout(() => initApp(), 800);
       } else {
         document.getElementById('loadingScreen').classList.remove('active');
         setTimeout(() => document.getElementById('loadingScreen').style.display = 'none', 300);
         alert('Неверный пароль!');
       }
     } else {
-      // Регистрация с присвоением ID
+      // Регистрация
       db.ref('system/regCounter').transaction(c => (c || 0) + 1).then(res => {
         let id = res.snapshot.val();
         if (u === CASEY_USERNAME) id = 1;
-        
         currentUser = u;
         localStorage.setItem('kc_user', u);
         currentUserData = {
           name: u, username: u, bio: "", password: p,
           regId: id, premium: false, blocked: false, hiddenMsgs: {}
         };
+        db.ref('users/' + u).set(currentUserData).then(() => {
+          setTimeout(() => initApp(), 800);
+        });
+      }).catch(err => {
+        // Если транзакция не удалась (например, из-за правил), используем ID по времени
+        let id = Date.now().toString().slice(-6);
+        currentUser = u;
+        localStorage.setItem('kc_user', u);
+        currentUserData = { name: u, username: u, bio: "", password: p, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
         db.ref('users/' + u).set(currentUserData).then(() => {
           setTimeout(() => initApp(), 800);
         });
@@ -464,17 +428,18 @@ window.logout = function() {
   window.location.reload();
 };
 
-// --- ИНИЦИАЛИЗАЦИЯ ---
 function initApp() {
+  // Плавно скрываем загрузку
+  document.getElementById('loadingScreen').classList.remove('active');
+  setTimeout(() => { document.getElementById('loadingScreen').style.display = 'none'; }, 300);
   document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('loadingScreen').style.display = 'none';
   document.getElementById('mainApp').style.display = 'flex';
 
   db.ref('users/' + currentUser).on('value', (snap) => {
     currentUserData = snap.val() || {};
     if (currentUserData.blocked) {
       alert('Вас заблокировали.');
-      window.logout();
+      return window.logout();
     }
     updateUI();
     loadMyChats();
@@ -487,7 +452,6 @@ function initApp() {
   }
 
   if (!notifRootRef) {
-    notifRootRef = db.ref('messages');
     setupNotifications();
   }
 }
@@ -526,7 +490,6 @@ window.blockUser = function() {
   });
 };
 
-// --- СПИСОК ЧАТОВ ---
 function loadMyChats() {
   db.ref('chats').on('value', (snapshot) => {
     allChats = [];
@@ -573,7 +536,7 @@ function renderChatList(filter = 'all') {
     let nameHtml = `<span class="name-text">${escapeHtml(displayName)}</span>`;
     if (displayName === CASEY_USERNAME) nameHtml += ' <span class="admin-badge">Админ</span>';
 
-    let avatar = c.type === 'user' ? `<div class="avatar">${displayName[0].toUpperCase()}</div>` : 
+    let avatar = c.type === 'user' ? `<div class="avatar">${(displayName[0] || '?').toUpperCase()}</div>` : 
                  (c.type === 'channel' ? `<div class="avatar" style="background:#007AFF">📢</div>` : `<div class="avatar" style="background:#5856D6">👥</div>`);
 
     div.innerHTML = `${avatar}<div class="chat-info"><div class="name">${nameHtml}</div><div class="last">${c.type === 'user' ? 'Личный чат' : (c.type === 'channel' ? 'Канал' : 'Группа')}</div></div>`;
@@ -596,7 +559,6 @@ window.startSearch = function() {
   });
 };
 
-// --- ОТКРЫТИЕ ЧАТА (АНИМАЦИЯ) ---
 window.openChat = function(id, type, name, owner) {
   activeChatId = id;
   activeChatType = type;
@@ -614,7 +576,6 @@ window.openChat = function(id, type, name, owner) {
   messagesListener = activeChatRef.on('child_added', (snapshot) => {
     const msgId = snapshot.key;
     const data = snapshot.val();
-    // Проверка: скрыто ли сообщение у меня
     if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
     renderMessage(data, msgId);
   });
@@ -623,7 +584,7 @@ window.openChat = function(id, type, name, owner) {
 window.closeChat = function() {
   const win = document.getElementById('chatWindow');
   win.classList.remove('active');
-  setTimeout(() => { win.style.display = 'none'; }, 350); // Ждем окончания анимации
+  setTimeout(() => { win.style.display = 'none'; }, 350);
   
   if (activeChatRef) activeChatRef.off();
   activeChatId = null;
@@ -636,7 +597,20 @@ function renderMessage(data, msgId) {
   div.className = `msg-wrapper ${isMe ? 'me' : 'them'}`;
   div.id = 'msg_' + msgId;
   
-  let content = data.type === 'sticker' ? `<div class="msg sticker ${isMe?'me':'them'}"><div class="sticker-content"><img src="${data.text}" style="width:100px; height:100px; object-fit:contain;"></div></div>` : escapeHtml(data.text);
+  let content = '';
+  if (data.type === 'sticker') {
+    content = `<div class="msg sticker ${isMe?'me':'them'}"><div class="sticker-content"><img src="${data.text}" style="width:100px; height:100px; object-fit:contain;"></div></div>`;
+  } else if (data.url) {
+    if (data.type === 'image' || /\.(jpeg|jpg|gif|png|webp)$/i.test(data.url)) {
+      content = `<img src="${data.url}" onclick="window.open('${data.url}','_blank')" style="max-width:100%; border-radius:8px;">`;
+    } else if (data.type === 'video' || /\.(mp4|webm|mov)$/i.test(data.url)) {
+      content = `<video controls src="${data.url}" style="max-width:100%; border-radius:8px;"></video>`;
+    } else {
+      content = escapeHtml(data.text || '');
+    }
+  } else {
+    content = escapeHtml(data.text || '');
+  }
   
   div.innerHTML = `
     <div class="msg ${isMe ? 'me' : 'them'}">${content}</div>
@@ -646,7 +620,6 @@ function renderMessage(data, msgId) {
   document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
 }
 
-// --- МЕНЮ ДЕЙСТВИЙ (СТРЕЛОЧКА) ---
 window.showMsgActions = function(msgId, isMe) {
   activeMsgId = msgId;
   document.getElementById('msgActionModal').style.display = 'flex';
@@ -671,7 +644,6 @@ window.addReactionTo = function(emoji) {
   alert('Реакция добавлена!');
 };
 
-// --- СТИКЕРЫ ---
 function toggleStickers() {
   const p = document.getElementById('stickerPanel');
   p.style.display = p.style.display === 'grid' ? 'none' : 'grid';
@@ -713,20 +685,20 @@ window.saveCustomSticker = async function() {
 
 function renderStickers() {
   const panel = document.getElementById('stickerPanel');
-  // Очищаем старые кастомные (кроме стандартных)
   const stdStickers = ['🐶','🐱','🦄','🔥','❤️','😂','🎉'];
-  panel.innerHTML = `<div onclick="window.addCustomSticker()" style="font-size:40px; text-align:center; cursor:pointer; color:var(--accent); border:2px dashed var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; height:60px;">+</div>`;
+  let html = `<div onclick="window.addCustomSticker()" style="font-size:40px; text-align:center; cursor:pointer; color:var(--accent); border:2px dashed var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; height:60px;">+</div>`;
   
   stdStickers.forEach(s => {
-    panel.innerHTML += `<span onclick="window.sendSticker('${s}')">${s}</span>`;
+    html += `<span onclick="window.sendSticker('${s}')">${s}</span>`;
   });
   
   customStickers.forEach(url => {
-    panel.innerHTML += `<img src="${url}" onclick="window.sendSticker('${url}')">`;
+    html += `<img src="${url}" onclick="window.sendSticker('${url}')">`;
   });
+  
+  panel.innerHTML = html;
 }
 
-// --- ОТПРАВКА ТЕКСТА ---
 window.sendMsg = function() {
   const text = document.getElementById('msgInput').value.trim();
   if (!text || !activeChatId) return;
@@ -735,12 +707,57 @@ window.sendMsg = function() {
   document.getElementById('msgInput').value = '';
 };
 
-window.typingHandler = function() {
-  if (!activeChatId) return;
-  db.ref('chats/' + activeChatId + '/typing/' + currentUser).set(true);
-  clearTimeout(typingTimeout);
-  typingTimeout = setTimeout(() => db.ref('chats/' + activeChatId + '/typing/' + currentUser).set(false), 2000);
+window.uploadFile = async function(input, type) {
+  const file = input.files[0];
+  if (!file || !activeChatId) return;
+  const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+  const tempRef = db.ref('messages/' + activeChatId).push();
+  tempRef.set({ from: currentUser, text: '⏳ Загрузка...', type: 'text', time });
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch(FILE_UPLOAD_URL, { method: 'POST', body: formData });
+    const url = (await res.text()).trim();
+
+    if (url && url.startsWith('http')) {
+      let msgType = file.type.startsWith('video') ? 'video' : 'image';
+      tempRef.update({ url, type: msgType, text: '' });
+    } else {
+      tempRef.update({ text: '❌ Ошибка загрузки' });
+    }
+  } catch {
+    tempRef.update({ text: '❌ Ошибка сети' });
+  }
+  input.value = '';
 };
+
+// Оптимизированные уведомления без утечки памяти
+function setupNotifications() {
+  if (notifRootRef) notifRootRef.off();
+  notifRootRef = db.ref('chats');
+  
+  notifRootRef.on('child_added', (chatSnap) => {
+    const chatId = chatSnap.key;
+    const chatData = chatSnap.val();
+    if (!chatData.members || !chatData.members.includes(currentUser)) return;
+
+    // Слушаем только последнее сообщение в каждом чате
+    db.ref('messages/' + chatId).limitToLast(1).on('child_added', (msgSnap) => {
+      const msg = msgSnap.val();
+      if (msg.from === currentUser || activeChatId === chatId) return;
+      
+      const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+      audio.volume = 0.3; audio.play().catch(() => {});
+      const notif = document.createElement('div');
+      notif.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:12px 20px;border-radius:30px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.3);font-weight:bold;';
+      notif.textContent = `Новое сообщение от @${msg.from}`;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 3000);
+    });
+  });
+}
 
 function escapeHtml(str) {
   if (!str) return '';
