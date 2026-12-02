@@ -13,7 +13,6 @@
   }
   body { background:var(--white); color:var(--black); height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
 
-  /* ---- iOS GLASSMORPHISM ---- */
   .glass { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 
   #loadingScreen { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; z-index:9999; opacity:0; transition:opacity 0.3s; }
@@ -113,7 +112,6 @@
   .member-name { font-weight:600; font-size:15px; }
   .member-actions button { background:none; border:none; font-size:20px; cursor:pointer; margin-left:10px; padding:5px; }
 
-  /* Летающие смайлики вокруг аватарки */
   .decor-container { position:absolute; inset:-15px; pointer-events:none; overflow:visible; z-index:5; }
   .decor-item { position:absolute; font-size:20px; animation: floatUp 3s infinite ease-in-out; opacity:0; }
   .decor-item:nth-child(1) { top: 70%; left: 0%; animation-delay: 0s; }
@@ -366,7 +364,6 @@ window.doLogin = function() {
       currentUserData = { name: u, username: u, bio: "", password: p, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
       
       db.ref('users/' + u).set(currentUserData).then(() => {
-        // Создание официального канала, если его нет
         db.ref('chats').once('value').then(snap => {
           let officialId = null;
           snap.forEach(child => { if (child.val().official) officialId = child.key; });
@@ -402,7 +399,6 @@ function initApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('mainApp').style.display = 'flex';
 
-  // Статус онлайн
   const connectedRef = db.ref('.info/connected');
   connectedRef.on('value', (snap) => {
     if (snap.val() === true) {
@@ -437,10 +433,8 @@ function updateUI() {
   if (!currentUserData.name) return;
   const avatarEl = document.getElementById('profAvatar');
   
-  // Рендер аватара
   let avatarHtml = currentUserData.avatar ? `<img src="${currentUserData.avatar}">` : currentUserData.name[0].toUpperCase();
   
-  // Рендер украшений
   let decorHtml = '';
   if (currentUserData.decoration) {
     decorHtml = `<div class="decor-container">
@@ -509,12 +503,29 @@ function renderChatList(filter) {
     div.onclick = () => openChat(c.id, c.type, c.name);
     
     let displayName = c.name;
+    let nameHtml = '';
+
     if (c.type === 'user') {
       const other = (c.members || []).find(m => m !== currentUser) || c.name;
-      displayName = (currentUserData.savedNames && currentUserData.savedNames[other]) || other;
+      const custom = (currentUserData.savedNames && currentUserData.savedNames[other]) || null;
+      
+      // Вставляем юзернейм как заглушку
+      nameHtml = `<span class="name-text">${custom || other}</span>`;
+      
+      // Асинхронно подгружаем настоящее имя, если нет кастомного
+      if (!custom) {
+        db.ref('users/' + other).once('value').then(s => {
+           const u = s.val();
+           if (u && u.name) {
+             const el = div.querySelector('.name-text');
+             if (el) el.textContent = u.name;
+           }
+        });
+      }
+    } else {
+      nameHtml = `<span class="name-text">${escapeHtml(displayName)}</span>`;
     }
 
-    let nameHtml = `<span class="name-text">${escapeHtml(displayName)}</span>`;
     if (c.owner === CASEY_USERNAME && c.type === 'channel') nameHtml += ' <span class="admin-badge">Официальный</span>';
     if (displayName === CASEY_USERNAME) nameHtml += ' <span class="admin-badge">Админ</span>';
 
@@ -569,10 +580,22 @@ window.openChat = function(id, type, name) {
   setTimeout(() => win.classList.add('active'), 10);
 
   document.getElementById('messages').innerHTML = '';
-  document.getElementById('chatName').textContent = (currentUserData.savedNames && currentUserData.savedNames[name]) || name;
+  
+  // Отображение имени в шапке
+  let titleName = name;
+  if (type === 'user') {
+    const custom = (currentUserData.savedNames && currentUserData.savedNames[name]) || null;
+    titleName = custom || name;
+    if (!custom) {
+      db.ref('users/' + name).once('value').then(s => {
+         if (s.val() && s.val().name) document.getElementById('chatName').textContent = s.val().name;
+      });
+    }
+  }
+  document.getElementById('chatName').textContent = titleName;
   document.getElementById('chatAvatar').textContent = type === 'channel' ? '📢' : (type === 'group' ? '👥' : name[0].toUpperCase());
 
-  // Статус собеседника (В сети / Не в сети)
+  // Статус
   const statusEl = document.getElementById('chatStatus');
   if (type === 'user') {
     db.ref('status/' + name).on('value', s => {
@@ -585,7 +608,7 @@ window.openChat = function(id, type, name) {
     statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
   }
 
-  // Проверка прав для каналов
+  // Проверка прав
   db.ref('chats/' + id).once('value').then(snap => {
     const chatData = snap.val();
     if (chatData.type === 'channel') {
@@ -603,13 +626,21 @@ window.openChat = function(id, type, name) {
     }
   });
 
-  if (activeChatRef) activeChatRef.off();
-  activeChatRef = db.ref('messages/' + id);
-  activeChatRef.on('child_added', (snapshot) => {
-    const msgId = snapshot.key;
-    const data = snapshot.val();
-    if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
-    renderMessage(data, msgId);
+  // Загрузка сообщений с учетом времени очистки
+  db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value').then(s => {
+    const clearedAt = s.val() || 0;
+    if (activeChatRef) activeChatRef.off();
+    activeChatRef = db.ref('messages/' + id);
+    activeChatRef.on('child_added', (snapshot) => {
+      const msgId = snapshot.key;
+      const data = snapshot.val();
+      
+      // Если сообщение было до момента очистки, пропускаем
+      if (data.timestamp && data.timestamp < clearedAt) return;
+      if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
+      
+      renderMessage(data, msgId);
+    });
   });
 };
 
@@ -669,7 +700,7 @@ function toggleStickers() {
 
 window.sendSticker = function(sticker) {
   if (!activeChatId) return;
-  db.ref('messages/' + activeChatId).push({ from: currentUser, text: sticker, type: 'sticker' });
+  db.ref('messages/' + activeChatId).push({ from: currentUser, text: sticker, type: 'sticker', timestamp: Date.now() });
   toggleStickers();
 };
 
@@ -699,7 +730,16 @@ window.saveCustomSticker = async function() {
 window.sendMsg = function() {
   const text = document.getElementById('msgInput').value.trim();
   if (!text || !activeChatId) return;
-  db.ref('messages/' + activeChatId).push({ from: currentUser, text, type: 'text' });
+  
+  // Проверка для канала
+  if (activeChatType === 'channel') {
+    const d = allChats.find(x => x.id === activeChatId);
+    if (d && d.owner !== currentUser && (!d.admins || !d.admins.includes(currentUser))) {
+      return alert('Только администраторы могут писать!');
+    }
+  }
+
+  db.ref('messages/' + activeChatId).push({ from: currentUser, text, type: 'text', timestamp: Date.now() });
   document.getElementById('msgInput').value = '';
 };
 
@@ -707,11 +747,11 @@ window.uploadFile = async function(input) {
   const file = input.files[0];
   if (!file || !activeChatId) return;
   const tempRef = db.ref('messages/' + activeChatId).push();
-  tempRef.set({ from: currentUser, text: '⏳ Загрузка...', type: 'text' });
+  tempRef.set({ from: currentUser, text: '⏳ Загрузка...', type: 'text', timestamp: Date.now() });
   try {
     const fd = new FormData(); fd.append('file', file);
     const url = (await (await fetch(FILE_UPLOAD_URL, { method: 'POST', body: fd })).text()).trim();
-    if (url.startsWith('http')) tempRef.update({ url, type: 'image', text: '' });
+    if (url.startsWith('http')) tempRef.update({ url, type: 'image', text: '', timestamp: Date.now() });
     else tempRef.update({ text: '❌ Ошибка' });
   } catch { tempRef.update({ text: '❌ Ошибка' }); }
   input.value = '';
@@ -729,6 +769,11 @@ window.openChatInfo = function() {
       <p><b>@${activeChatName}</b></p>
       <input id="renameInput" placeholder="Как назвать?" value="${currentDisplayName}" style="margin-top:15px;">
       <button onclick="window.renameUser()">Переименовать</button>
+      
+      <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:15px;">
+        <button onclick="window.clearUserChat()" style="background:var(--gray-text); margin-bottom:10px;">Очистить историю</button>
+        <button onclick="window.deleteUserChat()" style="background:var(--red);">Удалить чат</button>
+      </div>
       <button onclick="document.getElementById('chatInfoModal').style.display='none'" style="background:gray; margin-top:10px;">Закрыть</button>
     `;
   } else {
@@ -782,7 +827,27 @@ window.renameUser = function() {
   db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null);
   document.getElementById('chatName').textContent = newName || activeChatName;
   document.getElementById('chatInfoModal').style.display = 'none';
-  alert('Имя сохранено!');
+  // Заставляем список чатов обновиться
+  renderChatList(currentFilter);
+};
+
+window.clearUserChat = function() {
+  if (!confirm('Очистить всю историю сообщений?')) return;
+  db.ref('chats/' + activeChatId + '/clearedAt/' + currentUser).set(Date.now()).then(() => {
+    document.getElementById('messages').innerHTML = '';
+    document.getElementById('chatInfoModal').style.display = 'none';
+  });
+};
+
+window.deleteUserChat = function() {
+  if (!confirm('Удалить чат? Он исчезнет из вашего списка.')) return;
+  db.ref('chats/' + activeChatId + '/members').once('value').then(s => {
+    let m = s.val() || [];
+    m = m.filter(u => u !== currentUser);
+    db.ref('chats/' + activeChatId).update({ members: m });
+    document.getElementById('chatInfoModal').style.display = 'none';
+    window.closeChat();
+  });
 };
 
 window.addMember = function() {
