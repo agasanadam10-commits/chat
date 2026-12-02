@@ -42,11 +42,14 @@
   #content { flex:1; overflow-y:auto; padding-bottom:80px; }
   .chat-item { display:flex; align-items:center; gap:14px; padding:12px 16px; cursor:pointer; }
   .chat-item:active { background:var(--gray-bg); }
+  
+  /* Аватарки и украшения */
   .avatar { width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold; flex-shrink:0; position:relative; overflow:visible; }
   .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
   .chat-info { flex:1; overflow:hidden; }
-  .chat-info .name { font-weight:700; font-size:17px; color:var(--black); margin-bottom:2px; display:flex; align-items:center; gap:6px; }
+  .chat-info .name { font-weight:700; font-size:17px; color:var(--black); margin-bottom:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .admin-badge { background:var(--red); color:var(--white); font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; }
+  .danger-badge { background:orange; color:var(--white); font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; }
   .chat-info .last { color:var(--gray-text); font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   nav { position:absolute; bottom:0; left:0; right:0; display:flex; padding:10px 0 calc(8px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); z-index:10; }
@@ -95,12 +98,6 @@
   .form-group input, .form-group select { width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); font-size:16px; outline:none; }
   .btn-save { width:calc(100% - 32px); margin:0 16px; padding:14px; border-radius:12px; border:none; background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
   
-  .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:16px; border-bottom:1px solid var(--border); }
-  .toggle-switch { width:50px; height:28px; background:#E5E5EA; border-radius:20px; position:relative; cursor:pointer; transition:0.3s; }
-  .toggle-switch.active { background:var(--green); }
-  .toggle-switch::after { content:''; position:absolute; top:2px; left:2px; width:24px; height:24px; background:#fff; border-radius:50%; transition:0.3s; }
-  .toggle-switch.active::after { left:24px; }
-
   .modal { position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:200; background:rgba(0,0,0,0.4); }
   .modal-content { padding:20px; border-radius:16px; width:90%; max-width:400px; max-height:80vh; overflow-y:auto; }
   .modal-content h3 { margin-bottom:15px; }
@@ -112,6 +109,7 @@
   .member-name { font-weight:600; font-size:15px; }
   .member-actions button { background:none; border:none; font-size:20px; cursor:pointer; margin-left:10px; padding:5px; }
 
+  /* Летающие смайлики */
   .decor-container { position:absolute; inset:-15px; pointer-events:none; overflow:visible; z-index:5; }
   .decor-item { position:absolute; font-size:20px; animation: floatUp 3s infinite ease-in-out; opacity:0; }
   .decor-item:nth-child(1) { top: 70%; left: 0%; animation-delay: 0s; }
@@ -183,10 +181,15 @@
 
     <div id="adminSecretPanel" style="display:none;">
       <h3 style="padding:20px 16px 10px; font-size:18px; color:var(--red);">Панель Бога (Casey)</h3>
+      
       <div class="form-group">
         <label>Заблокировать (@юзернейм)</label>
         <input id="blockUserInput" placeholder="username">
-        <button onclick="window.blockUser()" style="background:var(--red); color:white; border:none; padding:10px; border-radius:5px; width:100%;">Заблокировать</button>
+        <button onclick="window.blockUser()" style="background:var(--red); color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-bottom:15px;">Заблокировать</button>
+        
+        <label>Пометить опасным (@юзернейм)</label>
+        <input id="dangerUserInput" placeholder="username">
+        <button onclick="window.markDangerous()" style="background:orange; color:white; border:none; padding:10px; border-radius:5px; width:100%;">Пометить Опасным</button>
       </div>
     </div>
 
@@ -199,7 +202,6 @@
     <div style="display:flex; flex-direction:column; align-items:center; padding:30px 16px; border-bottom:1px solid var(--border);">
       <div class="avatar" id="profAvatar" onclick="document.getElementById('avatarUpload').click()" style="width:90px; height:90px; font-size:36px; margin-bottom:16px; cursor:pointer;">
         ?
-        <div class="decor-container" id="profDecorContainer"></div>
       </div>
       <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="window.uploadAvatar(this)">
       
@@ -408,11 +410,13 @@ function initApp() {
     }
   });
 
+  // ВАЖНО: При любом обновлении профиля (имя, украшения) перерисовываем список!
   db.ref('users/' + currentUser).on('value', (snap) => {
     currentUserData = snap.val() || {};
     updateUI();
     customStickers = currentUserData.customStickers || [];
     renderStickers();
+    renderChatList(currentFilter); // Обновляем главное меню
   });
 
   if (currentUser === CASEY_USERNAME) {
@@ -429,21 +433,25 @@ function initApp() {
   });
 }
 
+// Вспомогательная функция для рендера аватара и украшений
+function getAvatarHtml(userData, defaultText) {
+  if (!userData) return defaultText;
+  let img = userData.avatar ? `<img src="${userData.avatar}">` : defaultText;
+  let decor = '';
+  if (userData.decoration) {
+    decor = `<div class="decor-container">
+      <div class="decor-item">${userData.decoration}</div>
+      <div class="decor-item">${userData.decoration}</div>
+      <div class="decor-item">${userData.decoration}</div>
+    </div>`;
+  }
+  return img + decor;
+}
+
 function updateUI() {
   if (!currentUserData.name) return;
   const avatarEl = document.getElementById('profAvatar');
-  
-  let avatarHtml = currentUserData.avatar ? `<img src="${currentUserData.avatar}">` : currentUserData.name[0].toUpperCase();
-  
-  let decorHtml = '';
-  if (currentUserData.decoration) {
-    decorHtml = `<div class="decor-container">
-      <div class="decor-item">${currentUserData.decoration}</div>
-      <div class="decor-item">${currentUserData.decoration}</div>
-      <div class="decor-item">${currentUserData.decoration}</div>
-    </div>`;
-  }
-  avatarEl.innerHTML = avatarHtml + decorHtml;
+  avatarEl.innerHTML = getAvatarHtml(currentUserData, currentUserData.name[0].toUpperCase());
 
   document.getElementById('profName').innerHTML = currentUserData.name + (currentUser === CASEY_USERNAME ? ' <span class="admin-badge">Админ</span>' : '');
   document.getElementById('profUsername').textContent = '@' + currentUser;
@@ -475,12 +483,31 @@ window.saveProfile = function() {
   alert('Сохранено!');
 };
 
+// --- АДМИН ПАНЕЛЬ ---
 window.blockUser = function() {
-  const target = document.getElementById('blockUserInput').value.trim().toLowerCase();
+  const target = document.getElementById('blockUserInput').value.trim().toLowerCase().replace('@', '');
   if (!target || target === CASEY_USERNAME) return alert('Нельзя!');
-  db.ref('users/' + target).update({ blocked: true });
-  alert('Пользователь ' + target + ' заблокирован!');
-  document.getElementById('blockUserInput').value = '';
+  
+  db.ref('users/' + target).once('value').then(snap => {
+    if (!snap.exists()) return alert('Пользователь не найден в базе!');
+    db.ref('users/' + target).update({ blocked: true }).then(() => {
+      alert('Пользователь @' + target + ' успешно заблокирован!');
+      document.getElementById('blockUserInput').value = '';
+    });
+  });
+};
+
+window.markDangerous = function() {
+  const target = document.getElementById('dangerUserInput').value.trim().toLowerCase().replace('@', '');
+  if (!target) return alert('Введите юзернейм!');
+  
+  db.ref('users/' + target).once('value').then(snap => {
+    if (!snap.exists()) return alert('Пользователь не найден в базе!');
+    db.ref('users/' + target).update({ isDangerous: true }).then(() => {
+      alert('Пользователь @' + target + ' помечен как ОПАСНЫЙ!');
+      document.getElementById('dangerUserInput').value = '';
+    });
+  });
 };
 
 // --- СПИСОК ЧАТОВ ---
@@ -509,19 +536,28 @@ function renderChatList(filter) {
       const other = (c.members || []).find(m => m !== currentUser) || c.name;
       const custom = (currentUserData.savedNames && currentUserData.savedNames[other]) || null;
       
-      // Вставляем юзернейм как заглушку
       nameHtml = `<span class="name-text">${custom || other}</span>`;
       
-      // Асинхронно подгружаем настоящее имя, если нет кастомного
-      if (!custom) {
-        db.ref('users/' + other).once('value').then(s => {
-           const u = s.val();
-           if (u && u.name) {
-             const el = div.querySelector('.name-text');
-             if (el) el.textContent = u.name;
+      // Асинхронно подгружаем данные пользователя (имя, аватар, опасность, украшения)
+      db.ref('users/' + other).once('value').then(s => {
+         const u = s.val();
+         if (u) {
+           const el = div.querySelector('.name-text');
+           if (el && !custom && u.name) el.textContent = u.name;
+           
+           // Опасный?
+           if (u.isDangerous) {
+               const nameContainer = div.querySelector('.name');
+               if (nameContainer && !nameContainer.querySelector('.danger-badge')) {
+                   nameContainer.innerHTML += ' <span class="danger-badge">⚠️ ОПАСНЫЙ</span>';
+               }
            }
-        });
-      }
+           
+           // Аватар
+           const avEl = div.querySelector('.avatar');
+           if (avEl) avEl.innerHTML = getAvatarHtml(u, (u.name || other)[0].toUpperCase());
+         }
+      });
     } else {
       nameHtml = `<span class="name-text">${escapeHtml(displayName)}</span>`;
     }
@@ -581,19 +617,25 @@ window.openChat = function(id, type, name) {
 
   document.getElementById('messages').innerHTML = '';
   
-  // Отображение имени в шапке
-  let titleName = name;
+  const chatNameEl = document.getElementById('chatName');
+  const chatAvatarEl = document.getElementById('chatAvatar');
+  
   if (type === 'user') {
     const custom = (currentUserData.savedNames && currentUserData.savedNames[name]) || null;
-    titleName = custom || name;
-    if (!custom) {
-      db.ref('users/' + name).once('value').then(s => {
-         if (s.val() && s.val().name) document.getElementById('chatName').textContent = s.val().name;
-      });
-    }
+    chatNameEl.textContent = custom || name;
+    chatAvatarEl.innerHTML = name[0].toUpperCase();
+    
+    db.ref('users/' + name).once('value').then(s => {
+        const u = s.val();
+        if (u) {
+            if (!custom && u.name) chatNameEl.textContent = u.name;
+            chatAvatarEl.innerHTML = getAvatarHtml(u, (u.name || name)[0].toUpperCase());
+        }
+    });
+  } else {
+    chatNameEl.textContent = name;
+    chatAvatarEl.textContent = type === 'channel' ? '📢' : '👥';
   }
-  document.getElementById('chatName').textContent = titleName;
-  document.getElementById('chatAvatar').textContent = type === 'channel' ? '📢' : (type === 'group' ? '👥' : name[0].toUpperCase());
 
   // Статус
   const statusEl = document.getElementById('chatStatus');
@@ -608,7 +650,7 @@ window.openChat = function(id, type, name) {
     statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
   }
 
-  // Проверка прав
+  // Проверка прав для канала
   db.ref('chats/' + id).once('value').then(snap => {
     const chatData = snap.val();
     if (chatData.type === 'channel') {
@@ -626,20 +668,25 @@ window.openChat = function(id, type, name) {
     }
   });
 
-  // Загрузка сообщений с учетом времени очистки
-  db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value').then(s => {
-    const clearedAt = s.val() || 0;
-    if (activeChatRef) activeChatRef.off();
-    activeChatRef = db.ref('messages/' + id);
-    activeChatRef.on('child_added', (snapshot) => {
-      const msgId = snapshot.key;
-      const data = snapshot.val();
+  // ВАЖНО: Слушаем через on('value'), чтобы гарантированно видеть все сообщения (и свои, и чужие)
+  if (activeChatRef) activeChatRef.off();
+  activeChatRef = db.ref('messages/' + id);
+  activeChatRef.on('value', (snapshot) => {
+    document.getElementById('messages').innerHTML = '';
+    
+    // Получаем время очистки
+    db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value').then(s => {
+      const clearedAt = s.val() || 0;
       
-      // Если сообщение было до момента очистки, пропускаем
-      if (data.timestamp && data.timestamp < clearedAt) return;
-      if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
-      
-      renderMessage(data, msgId);
+      snapshot.forEach(child => {
+        const msgId = child.key;
+        const data = child.val();
+        
+        if (data.timestamp && data.timestamp < clearedAt) return;
+        if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
+        
+        renderMessage(data, msgId);
+      });
     });
   });
 };
@@ -668,7 +715,6 @@ function renderMessage(data, msgId) {
   
   div.innerHTML = `<div class="msg ${isMe ? 'me' : 'them'}">${content}</div><div class="msg-actions-btn" onclick="window.showMsgActions('${msgId}', ${isMe})">⋯</div>`;
   document.getElementById('messages').appendChild(div);
-  document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
 }
 
 window.showMsgActions = function(msgId, isMe) {
@@ -731,7 +777,6 @@ window.sendMsg = function() {
   const text = document.getElementById('msgInput').value.trim();
   if (!text || !activeChatId) return;
   
-  // Проверка для канала
   if (activeChatType === 'channel') {
     const d = allChats.find(x => x.id === activeChatId);
     if (d && d.owner !== currentUser && (!d.admins || !d.admins.includes(currentUser))) {
@@ -824,11 +869,15 @@ window.openChatInfo = function() {
 
 window.renameUser = function() {
   const newName = document.getElementById('renameInput').value.trim();
-  db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null);
-  document.getElementById('chatName').textContent = newName || activeChatName;
-  document.getElementById('chatInfoModal').style.display = 'none';
-  // Заставляем список чатов обновиться
-  renderChatList(currentFilter);
+  db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null).then(() => {
+    document.getElementById('chatName').textContent = newName || activeChatName;
+    document.getElementById('chatInfoModal').style.display = 'none';
+    // Принудительно перерисовываем главное меню
+    db.ref('users/' + currentUser).once('value').then(s => {
+        currentUserData = s.val();
+        renderChatList(currentFilter);
+    });
+  });
 };
 
 window.clearUserChat = function() {
