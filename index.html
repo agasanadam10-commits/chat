@@ -85,7 +85,6 @@
   #inputBar input[type="text"] { flex:1; padding:12px 16px; border-radius:20px; border:none; background:var(--gray-bg); font-size:16px; outline:none; }
   #inputBar button { padding:10px; border-radius:50%; border:none; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:18px; }
   #inputBar .attach-btn { background:var(--gray-bg); color:var(--black); }
-  #adminOnlyNotice { display:none; text-align:center; padding:15px; background:var(--gray-bg); color:var(--gray-text); font-size:14px; border-top:1px solid var(--border); }
 
   #stickerPanel { display:none; position:absolute; bottom:70px; left:0; right:0; padding:15px; grid-template-columns:repeat(4, 1fr); gap:15px; z-index:100; border-radius:20px 20px 0 0; border:1px solid var(--border); max-height:250px; overflow-y:auto; }
   #stickerPanel span { font-size:50px; text-align:center; cursor:pointer; }
@@ -226,7 +225,6 @@
     </header>
     
     <div id="messages"></div>
-    <div id="adminOnlyNotice">Только администраторы могут писать в этот канал.</div>
     
     <div id="stickerPanel" class="glass">
       <div onclick="window.addCustomSticker()" style="font-size:40px; text-align:center; cursor:pointer; color:var(--accent); border:2px dashed var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; height:60px;">+</div>
@@ -335,7 +333,7 @@ function setTheme(color) {
 const savedTheme = localStorage.getItem('kc_theme_color');
 if (savedTheme) setTheme(savedTheme);
 
-// --- ВХОД И РЕГИСТРАЦИЯ ---
+// --- ВХОД И РЕГИСТРАЦИЯ (БЕЗ КАНАЛОВ) ---
 window.doLogin = function() {
   const u = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
   const p = document.getElementById('loginPass').value;
@@ -364,19 +362,6 @@ window.doLogin = function() {
       currentUserData = { name: u, username: u, bio: "", password: p, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
       
       db.ref('users/' + u).set(currentUserData).then(() => {
-        // Жестко фиксируем канал group_official_1
-        db.ref('chats/group_official_1').once('value').then(snap => {
-          if (!snap.exists()) {
-            db.ref('chats/group_official_1').set({ name: "CaseyChannel", type: 'channel', official: true, owner: CASEY_USERNAME, admins: [CASEY_USERNAME], members: [u, CASEY_USERNAME] });
-          } else {
-            let d = snap.val();
-            let members = d.members || [];
-            if (!members.includes(u)) { members.push(u); db.ref('chats/group_official_1').update({ members }); }
-            // Гарантируем, что Casey всегда админ
-            let admins = d.admins || [];
-            if (!admins.includes(CASEY_USERNAME)) { admins.push(CASEY_USERNAME); db.ref('chats/group_official_1').update({ admins }); }
-          }
-        });
         setTimeout(() => initApp(), 800);
       });
     }
@@ -419,15 +404,6 @@ function initApp() {
 
   if (currentUser === CASEY_USERNAME) {
     document.getElementById('adminSecretPanel').style.display = 'block';
-    // Автоудаление старых дубликатов официального канала
-    db.ref('chats').once('value').then(snap => {
-      snap.forEach(child => {
-        if (child.val().official && child.key !== 'group_official_1') {
-          db.ref('chats/' + child.key).remove();
-          db.ref('messages/' + child.key).remove();
-        }
-      });
-    });
   }
 
   db.ref('chats').on('value', (snapshot) => {
@@ -565,7 +541,6 @@ function renderChatList(filter) {
       nameHtml = `<span class="name-text">${escapeHtml(displayName)}</span>`;
     }
 
-    if (c.owner === CASEY_USERNAME && c.type === 'channel') nameHtml += ' <span class="admin-badge">Официальный</span>';
     if (displayName === CASEY_USERNAME) nameHtml += ' <span class="admin-badge">Админ</span>';
 
     let avatar = c.type === 'user' ? `<div class="avatar">${(displayName[0] || '?').toUpperCase()}</div>` : 
@@ -672,7 +647,6 @@ window.openChat = function(id, type, name) {
     }
   });
 
-  // СУПЕР-НАДЕЖНЫЙ МЕТОД СИНХРОНИЗАЦИИ (Полная перерисовка при любом изменении)
   if (activeChatRef) activeChatRef.off();
   activeChatRef = db.ref('messages/' + id);
   
@@ -908,4 +882,49 @@ window.deleteUserChat = function() {
 };
 
 window.addMember = function() {
-  const user = document.getElementById('addMember
+  const user = document.getElementById('addMemberInput').value.trim().toLowerCase().replace('@', '');
+  if (!user) return;
+  db.ref('chats/' + activeChatId + '/members').once('value').then(s => {
+    let m = s.val() || [];
+    if (m.includes(user)) return alert('Уже в группе!');
+    m.push(user);
+    db.ref('chats/' + activeChatId).update({ members: m }).then(() => window.openChatInfo());
+  });
+};
+
+window.makeAdmin = function(user) {
+  db.ref('chats/' + activeChatId + '/admins').once('value').then(s => {
+    let a = s.val() || [];
+    if (!a.includes(user)) { a.push(user); db.ref('chats/' + activeChatId).update({ admins: a }).then(() => window.openChatInfo()); }
+  });
+};
+
+window.removeMember = function(user) {
+  if (!confirm('Исключить ' + user + '?')) return;
+  db.ref('chats/' + activeChatId + '/members').once('value').then(s => {
+    let m = s.val() || [];
+    m = m.filter(x => x !== user);
+    db.ref('chats/' + activeChatId).update({ members: m }).then(() => window.openChatInfo());
+  });
+};
+
+window.deleteGroup = function() {
+  if (!confirm('Удалить НАВСЕГДА?')) return;
+  db.ref('chats/' + activeChatId).remove();
+  db.ref('messages/' + activeChatId).remove();
+  document.getElementById('chatInfoModal').style.display = 'none';
+  window.closeChat();
+};
+
+window.switchTab = function(tab) {
+  ['chats', 'settings', 'profile'].forEach(t => { document.getElementById('tab-' + t).style.display = (t === tab) ? 'flex' : 'none'; });
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + tab)?.classList.add('active');
+};
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+</script>
+</body>
+</html>
