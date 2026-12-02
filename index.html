@@ -43,7 +43,6 @@
   .chat-item { display:flex; align-items:center; gap:14px; padding:12px 16px; cursor:pointer; }
   .chat-item:active { background:var(--gray-bg); }
   
-  /* Аватарки и украшения */
   .avatar { width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold; flex-shrink:0; position:relative; overflow:visible; }
   .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
   .chat-info { flex:1; overflow:hidden; }
@@ -109,7 +108,6 @@
   .member-name { font-weight:600; font-size:15px; }
   .member-actions button { background:none; border:none; font-size:20px; cursor:pointer; margin-left:10px; padding:5px; }
 
-  /* Летающие смайлики */
   .decor-container { position:absolute; inset:-15px; pointer-events:none; overflow:visible; z-index:5; }
   .decor-item { position:absolute; font-size:20px; animation: floatUp 3s infinite ease-in-out; opacity:0; }
   .decor-item:nth-child(1) { top: 70%; left: 0%; animation-delay: 0s; }
@@ -366,15 +364,14 @@ window.doLogin = function() {
       currentUserData = { name: u, username: u, bio: "", password: p, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
       
       db.ref('users/' + u).set(currentUserData).then(() => {
-        db.ref('chats').once('value').then(snap => {
-          let officialId = null;
-          snap.forEach(child => { if (child.val().official) officialId = child.key; });
-          if (!officialId) {
+        // Жестко фиксируем канал group_official_1
+        db.ref('chats/group_official_1').once('value').then(snap => {
+          if (!snap.exists()) {
             db.ref('chats/group_official_1').set({ name: "CaseyChannel", type: 'channel', official: true, owner: CASEY_USERNAME, admins: [CASEY_USERNAME], members: [u, CASEY_USERNAME] });
           } else {
-            db.ref('chats/' + officialId + '/members').once('value').then(ms => {
+            db.ref('chats/group_official_1/members').once('value').then(ms => {
               let m = ms.val() || [];
-              if (!m.includes(u)) { m.push(u); db.ref('chats/' + officialId).update({ members: m }); }
+              if (!m.includes(u)) { m.push(u); db.ref('chats/group_official_1').update({ members: m }); }
             });
           }
         });
@@ -410,13 +407,12 @@ function initApp() {
     }
   });
 
-  // ВАЖНО: При любом обновлении профиля (имя, украшения) перерисовываем список!
   db.ref('users/' + currentUser).on('value', (snap) => {
     currentUserData = snap.val() || {};
     updateUI();
     customStickers = currentUserData.customStickers || [];
     renderStickers();
-    renderChatList(currentFilter); // Обновляем главное меню
+    renderChatList(currentFilter);
   });
 
   if (currentUser === CASEY_USERNAME) {
@@ -433,7 +429,6 @@ function initApp() {
   });
 }
 
-// Вспомогательная функция для рендера аватара и украшений
 function getAvatarHtml(userData, defaultText) {
   if (!userData) return defaultText;
   let img = userData.avatar ? `<img src="${userData.avatar}">` : defaultText;
@@ -538,14 +533,12 @@ function renderChatList(filter) {
       
       nameHtml = `<span class="name-text">${custom || other}</span>`;
       
-      // Асинхронно подгружаем данные пользователя (имя, аватар, опасность, украшения)
       db.ref('users/' + other).once('value').then(s => {
          const u = s.val();
          if (u) {
            const el = div.querySelector('.name-text');
            if (el && !custom && u.name) el.textContent = u.name;
            
-           // Опасный?
            if (u.isDangerous) {
                const nameContainer = div.querySelector('.name');
                if (nameContainer && !nameContainer.querySelector('.danger-badge')) {
@@ -553,7 +546,6 @@ function renderChatList(filter) {
                }
            }
            
-           // Аватар
            const avEl = div.querySelector('.avatar');
            if (avEl) avEl.innerHTML = getAvatarHtml(u, (u.name || other)[0].toUpperCase());
          }
@@ -637,7 +629,6 @@ window.openChat = function(id, type, name) {
     chatAvatarEl.textContent = type === 'channel' ? '📢' : '👥';
   }
 
-  // Статус
   const statusEl = document.getElementById('chatStatus');
   if (type === 'user') {
     db.ref('status/' + name).on('value', s => {
@@ -650,7 +641,6 @@ window.openChat = function(id, type, name) {
     statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
   }
 
-  // Проверка прав для канала
   db.ref('chats/' + id).once('value').then(snap => {
     const chatData = snap.val();
     if (chatData.type === 'channel') {
@@ -668,25 +658,21 @@ window.openChat = function(id, type, name) {
     }
   });
 
-  // ВАЖНО: Слушаем через on('value'), чтобы гарантированно видеть все сообщения (и свои, и чужие)
+  // ИСПОЛЬЗУЕМ child_added ДЛЯ СТАБИЛЬНОЙ ДОСТАВКИ
   if (activeChatRef) activeChatRef.off();
   activeChatRef = db.ref('messages/' + id);
-  activeChatRef.on('value', (snapshot) => {
-    document.getElementById('messages').innerHTML = '';
-    
-    // Получаем время очистки
-    db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value').then(s => {
-      const clearedAt = s.val() || 0;
+  
+  db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value').then(s => {
+    const clearedAt = s.val() || 0;
+    activeChatRef.limitToLast(100).on('child_added', (snapshot) => {
+      const msgId = snapshot.key;
+      const data = snapshot.val();
       
-      snapshot.forEach(child => {
-        const msgId = child.key;
-        const data = child.val();
-        
-        if (data.timestamp && data.timestamp < clearedAt) return;
-        if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
-        
-        renderMessage(data, msgId);
-      });
+      if (data.timestamp && data.timestamp < clearedAt) return;
+      if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
+      
+      renderMessage(data, msgId);
+      document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
     });
   });
 };
@@ -872,7 +858,6 @@ window.renameUser = function() {
   db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null).then(() => {
     document.getElementById('chatName').textContent = newName || activeChatName;
     document.getElementById('chatInfoModal').style.display = 'none';
-    // Принудительно перерисовываем главное меню
     db.ref('users/' + currentUser).once('value').then(s => {
         currentUserData = s.val();
         renderChatList(currentFilter);
@@ -885,6 +870,8 @@ window.clearUserChat = function() {
   db.ref('chats/' + activeChatId + '/clearedAt/' + currentUser).set(Date.now()).then(() => {
     document.getElementById('messages').innerHTML = '';
     document.getElementById('chatInfoModal').style.display = 'none';
+    window.closeChat();
+    window.openChat(activeChatId, activeChatType, activeChatName);
   });
 };
 
