@@ -119,49 +119,9 @@
     80% { opacity:1; transform: translateY(-25px) scale(1.1); }
     100% { transform: translateY(-40px) scale(0.8); opacity:0; }
   }
-
-  /* Стили для iOS окна */
-  #iosModal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: none;
-    align-items: center; justify-content: center; z-index: 10000;
-    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-  }
-  .ios-box {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
-    border-radius: 20px; width: 300px; padding: 25px; text-align: center;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-    transform: scale(0.8) translateY(20px); opacity: 0;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  .ios-box.active { transform: scale(1) translateY(0); opacity: 1; }
-  .ios-box h3 { font-size: 20px; margin-bottom: 15px; color: #007AFF; }
-  .ios-box p { font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 20px; }
-  .ios-btn {
-    background: #007AFF; color: white; border: none; border-radius: 12px;
-    width: 100%; padding: 14px; font-size: 16px; font-weight: 600;
-    cursor: pointer; transition: 0.3s;
-  }
-  .ios-btn:disabled {
-    background: #C7C7CC; color: #8E8E93; cursor: not-allowed;
-  }
-
-  .join-btn {
-    background: var(--accent); color: white; border: none; border-radius: 10px;
-    padding: 10px 20px; font-weight: bold; cursor: pointer; margin: 20px;
-  }
 </style>
 </head>
 <body>
-
-<!-- iOS WELCOME MODAL -->
-<div id="iosModal">
-  <div class="ios-box" id="iosBox">
-    <h3>Добро пожаловать!</h3>
-    <p>Этот мессенджер находится в разработке. Новые версии и обновления можно найти в канале <b>CaseyChannel</b>.</p>
-    <button id="iosOkBtn" class="ios-btn" disabled onclick="window.iosModalOk()">ОК (3)</button>
-  </div>
-</div>
 
 <div id="loadingScreen" class="glass">
   <div class="spinner"></div>
@@ -262,9 +222,6 @@
       <span class="back" onclick="window.closeChat()">←</span>
       <div class="avatar" id="chatAvatar" style="width:40px;height:40px;font-size:16px; background:var(--accent);">?</div>
       <div onclick="window.openChatInfo()" style="cursor:pointer;"><div style="font-weight:700;font-size:16px;" id="chatName">Чат</div><div style="color:var(--gray-text);font-size:12px; display:flex; align-items:center; gap:4px;" id="chatStatus"></div></div>
-      <div id="joinChannelBtn" style="display:none; margin-left:auto;">
-        <button onclick="window.joinChannel()" style="background:var(--accent); color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:13px;">Присоединиться</button>
-      </div>
     </header>
     
     <div id="messages"></div>
@@ -351,7 +308,6 @@ let allChats = [];
 let activeMsgId = null;
 let currentFilter = 'all';
 let customStickers = [];
-let isFirstReg = false;
 
 window.onload = function() {
   startTypewriter();
@@ -378,39 +334,7 @@ function setTheme(color) {
 const savedTheme = localStorage.getItem('kc_theme_color');
 if (savedTheme) setTheme(savedTheme);
 
-// --- ЛОГИКА IOS ОКНА ---
-window.showIosModal = function() {
-  const modal = document.getElementById('iosModal');
-  const box = document.getElementById('iosBox');
-  const btn = document.getElementById('iosOkBtn');
-  
-  modal.style.display = 'flex';
-  setTimeout(() => box.classList.add('active'), 50);
-  
-  let timeLeft = 3;
-  btn.textContent = `ОК (${timeLeft})`;
-  
-  const timer = setInterval(() => {
-    timeLeft--;
-    if (timeLeft > 0) {
-      btn.textContent = `ОК (${timeLeft})`;
-    } else {
-      clearInterval(timer);
-      btn.textContent = 'ОК';
-      btn.disabled = false;
-    }
-  }, 1000);
-};
-
-window.iosModalOk = function() {
-  document.getElementById('iosModal').style.display = 'none';
-  const loader = document.getElementById('loadingScreen');
-  loader.style.display = 'flex';
-  setTimeout(() => loader.classList.add('active'), 10);
-  setTimeout(() => initApp(), 1000);
-};
-
-// --- ВХОД И РЕГИСТРАЦИЯ ---
+// --- ВХОД И РЕГИСТРАЦИЯ (БЕЗ ОКНА И БЕЗ ПОДТВЕРЖДЕНИЙ) ---
 window.doLogin = function() {
   const u = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
   const p = document.getElementById('loginPass').value;
@@ -440,11 +364,7 @@ window.doLogin = function() {
       currentUserData = { name: u, username: u, bio: "", password: p, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
       
       db.ref('users/' + u).set(currentUserData).then(() => {
-        setTimeout(() => {
-          loader.classList.remove('active');
-          setTimeout(() => loader.style.display = 'none', 300);
-          window.showIosModal(); // Показываем окно
-        }, 500);
+        setTimeout(() => initApp(), 800);
       });
     }
   }).catch(err => {
@@ -492,7 +412,6 @@ function initApp() {
     allChats = [];
     snapshot.forEach(child => {
       const data = child.val();
-      // Показываем чаты, где я участник
       if (data.members && data.members.includes(currentUser)) allChats.push({ id: child.key, ...data });
     });
     renderChatList(currentFilter);
@@ -639,7 +558,6 @@ window.startSearch = function() {
   const query = document.getElementById('searchUser').value.trim().toLowerCase().replace('@', '');
   if (!query) return;
 
-  // 1. Ищем по юзернейму человека
   db.ref('users/' + query).once('value').then(s => {
     if (s.exists()) {
       const chatId = 'user_' + [currentUser, query].sort().join('_');
@@ -651,12 +569,10 @@ window.startSearch = function() {
       return;
     }
 
-    // 2. Если человек не найден, ищем КАНАЛЫ по названию
     db.ref('chats').once('value').then(chatsSnap => {
       let foundChannel = null;
       chatsSnap.forEach(child => {
         const data = child.val();
-        // Ищем только каналы и если в названии есть совпадение
         if (data.type === 'channel' && data.name.toLowerCase().includes(query)) {
           foundChannel = { id: child.key, ...data };
         }
@@ -736,34 +652,29 @@ window.openChat = function(id, type, name) {
     statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
   }
 
-  // ПРАВА ДОСТУПА И КНОПКА "ПРИСОЕДИНИТЬСЯ"
+  // Проверка прав (только для ввода сообщений)
   db.ref('chats/' + id).once('value').then(snap => {
     const chatData = snap.val();
-    const isMember = chatData.members && chatData.members.includes(currentUser);
-    const isAdmin = chatData.owner === currentUser || (chatData.admins && chatData.admins.includes(currentUser));
-    const joinBtn = document.getElementById('joinChannelBtn');
-    const inputB = document.getElementById('inputBar');
-    const notice = document.getElementById('adminOnlyNotice');
-
-    if (!isMember && chatData.type === 'channel') {
-      joinBtn.style.display = 'block';
-      inputB.style.display = 'none';
-      notice.style.display = 'none';
-    } else if (chatData.type === 'channel' && !isAdmin) {
-      joinBtn.style.display = 'none';
-      inputB.style.display = 'none';
-      notice.style.display = 'block';
+    if (chatData.type === 'channel') {
+      const isAdmin = chatData.owner === currentUser || (chatData.admins && chatData.admins.includes(currentUser));
+      if (!isAdmin) {
+        document.getElementById('inputBar').style.display = 'none';
+        document.getElementById('adminOnlyNotice').style.display = 'block';
+      } else {
+        document.getElementById('inputBar').style.display = 'flex';
+        document.getElementById('adminOnlyNotice').style.display = 'none';
+      }
     } else {
-      joinBtn.style.display = 'none';
-      inputB.style.display = 'flex';
-      notice.style.display = 'none';
+      document.getElementById('inputBar').style.display = 'flex';
+      document.getElementById('adminOnlyNotice').style.display = 'none';
     }
   });
 
+  // ЗАГРУЗКА СООБЩЕНИЙ БЕЗ ГЛЮКОВ (ЧИСТЫЙ ON VALUE)
   if (activeChatRef) activeChatRef.off();
   activeChatRef = db.ref('messages/' + id);
   
-  activeChatRef.limitToLast(100).on('value', (snapshot) => {
+  activeChatRef.on('value', (snapshot) => {
     const msgsContainer = document.getElementById('messages');
     msgsContainer.innerHTML = '';
     
@@ -782,20 +693,6 @@ window.openChat = function(id, type, name) {
       
       msgsContainer.scrollTop = msgsContainer.scrollHeight;
     });
-  });
-};
-
-window.joinChannel = function() {
-  if (!activeChatId) return;
-  db.ref('chats/' + activeChatId + '/members').once('value').then(s => {
-    let m = s.val() || [];
-    if (!m.includes(currentUser)) {
-      m.push(currentUser);
-      db.ref('chats/' + activeChatId).update({ members: m }).then(() => {
-        alert('Вы присоединились к каналу!');
-        window.openChat(activeChatId, activeChatType, activeChatName);
-      });
-    }
   });
 };
 
