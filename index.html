@@ -61,7 +61,15 @@
   #chatWindow.active { display:flex; transform:translateX(0); opacity:1; }
   #chatWindow header { justify-content:flex-start; gap:12px; border-bottom:1px solid var(--border); flex-shrink:0; padding:12px 16px; cursor:pointer; }
   #chatWindow header .back { font-size:24px; cursor:pointer; color:var(--accent); font-weight:bold; }
-  #chatWindow header .call-btn { font-size:22px; cursor:pointer; color:var(--green); margin-left:auto; padding:8px; }
+  #chatWindow header .call-btn {
+    cursor:pointer; width:38px; height:38px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform 0.15s, background 0.2s;
+  }
+  #chatWindow header .call-btn:active { transform: scale(0.92); }
+  #chatWindow header .call-btn.audio { color: var(--green); background: rgba(52,199,89,0.12); }
+  #chatWindow header .call-btn.video { color: var(--accent); background: rgba(0,122,255,0.12); }
+  #chatWindow header .call-btn svg { width:20px; height:20px; }
   #messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:8px; background-color:#EFEFEF; }
 
   .msg-wrapper { display:flex; flex-direction:column; max-width:80%; position:relative; margin-bottom:20px; }
@@ -124,19 +132,86 @@
     100% { transform: translateY(-40px) scale(0.8); opacity:0; }
   }
 
-  #callModal { position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:99999; color:white; }
+  /* === CALL MODAL === */
+  #callModal { position:fixed; inset:0; background:rgba(10,10,15,0.94); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:99999; color:white; overflow:hidden; }
   #callModal.active { display:flex; }
-  .call-info { display:flex; flex-direction:column; align-items:center; margin-bottom:40px; }
-  .call-avatar { width:100px; height:100px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:bold; margin-bottom:20px; animation:pulse 1.5s infinite; }
-  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(255,255,255,0.4); } 70% { box-shadow:0 0 0 20px rgba(255,255,255,0); } 100% { box-shadow:0 0 0 0 rgba(255,255,255,0); } }
-  .call-name { font-size:24px; font-weight:bold; margin-bottom:10px; }
-  .call-status { font-size:16px; opacity:0.8; }
-  .call-actions { display:flex; gap:30px; margin-top:20px; }
-  .call-btn-icon { width:70px; height:70px; border-radius:50%; border:none; font-size:30px; cursor:pointer; color:white; display:flex; align-items:center; justify-content:center; transition:transform 0.2s; }
+
+  .call-video-container { position:absolute; inset:0; display:none; z-index:1; background:#000; }
+  .call-video-container.active { display:block; }
+  #remoteVideo { width:100%; height:100%; object-fit:cover; background:#000; }
+  #localVideo {
+    position:absolute; top:calc(20px + env(safe-area-inset-top)); right:20px;
+    width:110px; height:150px; object-fit:cover; border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.5); z-index:3; display:none;
+    border:1px solid rgba(255,255,255,0.25);
+  }
+  #localVideo.active { display:block; }
+
+  .call-avatar-container {
+    position:relative; z-index:2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    padding: 20px;
+  }
+  .call-avatar-wrapper { position:relative; margin-bottom:24px; }
+  .call-avatar {
+    width:150px; height:150px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), #5856D6);
+    display:flex; align-items:center; justify-content:center;
+    font-size:60px; font-weight:bold; position:relative; overflow:visible;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    animation: callPulse 2.2s infinite;
+  }
+  .call-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  @keyframes callPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255,255,255,0.35), 0 10px 40px rgba(0,0,0,0.4); }
+    70%  { box-shadow: 0 0 0 28px rgba(255,255,255,0), 0 10px 40px rgba(0,0,0,0.4); }
+    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0), 0 10px 40px rgba(0,0,0,0.4); }
+  }
+
+  .call-decor-container { position:absolute; inset:-60px; pointer-events:none; overflow:visible; }
+  .call-decor-item {
+    position:absolute; bottom:50%; left:50%;
+    font-size:32px; opacity:0;
+    animation: callFloat 3.2s infinite ease-out;
+    transform-origin:center;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+  @keyframes callFloat {
+    0%   { transform: translate(0, 0) scale(0.3); opacity:0; }
+    15%  { opacity:1; }
+    100% { transform: translate(var(--dx, 0px), -190px) scale(1.3); opacity:0; }
+  }
+
+  .call-name { font-size:24px; font-weight:700; margin-bottom:8px; text-align:center; }
+  .call-status { font-size:15px; opacity:0.75; text-align:center; }
+
+  .call-actions {
+    display:flex; gap:40px; margin-top:40px; z-index:3;
+    position:relative;
+  }
+  .call-btn-icon {
+    width:72px; height:72px; border-radius:50%; border:none;
+    cursor:pointer; color:white; display:flex; align-items:center; justify-content:center;
+    transition:transform 0.15s, filter 0.2s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
   .call-btn-icon:active { transform:scale(0.9); }
+  .call-btn-icon:hover { filter: brightness(1.1); }
   .btn-accept { background:#34C759; }
   .btn-decline { background:#FF3B30; }
-  .btn-end { background:#FF3B30; width:80px; height:80px; font-size:35px; }
+  .btn-end { background:#FF3B30; width:80px; height:80px; }
+  .btn-end svg { width:38px; height:38px; }
+
+  /* Video-active: hide avatar, show remote video */
+  #callModal.video-active .call-avatar-container {
+    opacity:0; pointer-events:none; transform: scale(0.85);
+  }
+  #callModal.video-active .call-actions {
+    position:absolute; bottom: calc(30px + env(safe-area-inset-bottom));
+    left:0; right:0; justify-content:center;
+  }
+  #callModal.video-active #localVideo.active { display:block; }
 </style>
 </head>
 <body>
@@ -152,32 +227,32 @@
   <input id="loginUser" placeholder="adam_kc" maxlength="20">
   <input id="loginPass" type="password" placeholder="Пароль">
   <div class="warning-text">Если забудете пароль — восстановить нельзя.</div>
-  <button onclick="window.doLogin()">Войти / Зарегистрироваться</button>
+  <button id="loginBtn">Войти / Зарегистрироваться</button>
 </div>
 
 <div class="app-container" id="mainApp" style="display:none;">
   <header><h1>Casey Chat</h1></header>
 
   <div id="tab-chats" style="display:flex; flex-direction:column; height:100%;">
-    <div class="search-bar"><div class="input-wrap"><input id="searchUser" placeholder="Поиск по @юзернейму или каналу..." onkeydown="if(event.key==='Enter')window.startSearch()"></div></div>
+    <div class="search-bar"><div class="input-wrap"><input id="searchUser" placeholder="Поиск по @юзернейму или каналу..."></div></div>
     <div class="filters">
-      <button class="active" onclick="window.filterChats('all', this)">All</button>
-      <button onclick="window.filterChats('groups', this)">Groups</button>
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="groups">Groups</button>
     </div>
     <div id="content"><div id="chatListContainer"></div></div>
-    <div class="fab" onclick="document.getElementById('createModal').style.display='flex'">+</div>
+    <div class="fab" id="createFab">+</div>
   </div>
 
   <div id="tab-settings" style="display:none; flex-direction:column; height:100%; overflow-y:auto;">
     <h2 style="padding:20px 16px 0; font-size:24px;">Настройки</h2>
-    <div class="tg-settings-item" onclick="window.switchTab('profile')"><span>Мой профиль</span><span>&gt;</span></div>
+    <div class="tg-settings-item" data-tab="profile"><span>Мой профиль</span><span>&gt;</span></div>
     <div class="form-group"><label>Имя</label><input id="setName" maxlength="50"></div>
     <div class="form-group"><label>О себе</label><input id="setBio" maxlength="200"></div>
-    <button class="btn-save" onclick="window.saveProfile()">Сохранить профиль</button>
+    <button class="btn-save" id="saveProfileBtn">Сохранить профиль</button>
 
     <h3 style="padding:20px 16px 10px; font-size:18px;">Украшение профиля</h3>
     <div class="form-group">
-      <select id="decorSelect" onchange="window.setDecoration(this.value)">
+      <select id="decorSelect">
         <option value="">Без украшений</option>
         <option value="🦄">Единорог 🦄</option>
         <option value="⭐">Звезда ⭐</option>
@@ -189,10 +264,10 @@
 
     <h3 style="padding:20px 16px 10px; font-size:18px;">Тема приложения</h3>
     <div class="form-group" style="display:flex; gap:10px; justify-content:center;">
-      <div onclick="setTheme('#007AFF')" style="width:40px;height:40px;border-radius:50%;background:#007AFF;cursor:pointer;"></div>
-      <div onclick="setTheme('#34C759')" style="width:40px;height:40px;border-radius:50%;background:#34C759;cursor:pointer;"></div>
-      <div onclick="setTheme('#FF9500')" style="width:40px;height:40px;border-radius:50%;background:#FF9500;cursor:pointer;"></div>
-      <div onclick="setTheme('#1C1C1E')" style="width:40px;height:40px;border-radius:50%;background:#1C1C1E;cursor:pointer;"></div>
+      <div data-theme="#007AFF" style="width:40px;height:40px;border-radius:50%;background:#007AFF;cursor:pointer;"></div>
+      <div data-theme="#34C759" style="width:40px;height:40px;border-radius:50%;background:#34C759;cursor:pointer;"></div>
+      <div data-theme="#FF9500" style="width:40px;height:40px;border-radius:50%;background:#FF9500;cursor:pointer;"></div>
+      <div data-theme="#1C1C1E" style="width:40px;height:40px;border-radius:50%;background:#1C1C1E;cursor:pointer;"></div>
     </div>
 
     <div id="adminSecretPanel" style="display:none;">
@@ -200,25 +275,26 @@
       <div class="form-group">
         <label>Заблокировать (@юзернейм)</label>
         <input id="blockUserInput" placeholder="username">
-        <button onclick="window.blockUser()" style="background:var(--red); color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-bottom:15px; margin-top:8px;">Заблокировать</button>
+        <button id="blockUserBtn" style="background:var(--red); color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-bottom:15px; margin-top:8px;">Заблокировать</button>
+        <label>Разблокировать (@юзернейм)</label>
+        <input id="unblockUserInput" placeholder="username">
+        <button id="unblockUserBtn" style="background:var(--green); color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-bottom:15px; margin-top:8px;">Разблокировать</button>
         
         <label>Пометить опасным (@юзернейм)</label>
         <input id="dangerUserInput" placeholder="username">
-        <button onclick="window.markDangerous()" style="background:orange; color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-top:8px;">Пометить Опасным</button>
+        <button id="markDangerousBtn" style="background:orange; color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-top:8px;">Пометить Опасным</button>
       </div>
     </div>
 
     <div style="padding: 20px 16px 40px;">
-      <button onclick="window.logout()" style="width:100%; padding:14px; border-radius:12px; border:1px solid var(--red); background:#fff; color:var(--red); font-size:16px; font-weight:600;">Выйти</button>
+      <button id="logoutBtn" style="width:100%; padding:14px; border-radius:12px; border:1px solid var(--red); background:#fff; color:var(--red); font-size:16px; font-weight:600;">Выйти</button>
     </div>
   </div>
 
   <div id="tab-profile" style="display:none; flex-direction:column; height:100%; overflow-y:auto;">
     <div style="display:flex; flex-direction:column; align-items:center; padding:30px 16px; border-bottom:1px solid var(--border);">
-      <div class="avatar" id="profAvatar" onclick="document.getElementById('avatarUpload').click()" style="width:90px; height:90px; font-size:36px; margin-bottom:16px; cursor:pointer;">
-        ?
-      </div>
-      <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="window.uploadAvatar(this)">
+      <div class="avatar" id="profAvatar" style="width:90px; height:90px; font-size:36px; margin-bottom:16px; cursor:pointer;">?</div>
+      <input type="file" id="avatarUpload" accept="image/*" style="display:none">
       
       <div style="font-size:24px; font-weight:700;" id="profName">Имя</div>
       <div style="color:var(--gray-text); font-size:15px; margin-top:4px;" id="profUsername">@user</div>
@@ -230,18 +306,28 @@
   </div>
 
   <nav class="glass">
-    <button id="nav-chats" class="active" onclick="window.switchTab('chats')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>Чаты</button>
-    <button id="nav-settings" onclick="window.switchTab('settings')"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Настройки</button>
-    <button id="nav-profile" onclick="window.switchTab('profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Профиль</button>
+    <button id="nav-chats" class="active" data-tab="chats"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>Чаты</button>
+    <button id="nav-settings" data-tab="settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Настройки</button>
+    <button id="nav-profile" data-tab="profile"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Профиль</button>
   </nav>
 
   <div id="chatWindow">
     <header class="glass">
-      <span class="back" onclick="window.closeChat()">←</span>
+      <span class="back" id="backBtn">←</span>
       <div class="avatar" id="chatAvatar" style="width:40px;height:40px;font-size:16px; background:var(--accent);">?</div>
-      <div onclick="window.openChatInfo()" style="cursor:pointer;"><div style="font-weight:700;font-size:16px;" id="chatName">Чат</div><div style="color:var(--gray-text);font-size:12px; display:flex; align-items:center; gap:4px;" id="chatStatus"></div></div>
+      <div id="chatInfoTrigger" style="cursor:pointer;">
+        <div style="font-weight:700;font-size:16px;" id="chatName">Чат</div>
+        <div style="color:var(--gray-text);font-size:12px; display:flex; align-items:center; gap:4px;" id="chatStatus"></div>
+      </div>
       
-      <div class="call-btn" id="callBtn" style="display:none;" onclick="event.stopPropagation(); window.startCall()">📞</div>
+      <div style="display:flex; gap:6px; margin-left:auto;">
+        <div class="call-btn audio" id="callBtnAudio" title="Аудиозвонок" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+        </div>
+        <div class="call-btn video" id="callBtnVideo" title="Видеозвонок" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+        </div>
+      </div>
     </header>
     
     <div id="messages"></div>
@@ -250,11 +336,11 @@
     <div id="stickerPanel" class="glass"></div>
 
     <div id="inputBar" class="glass">
-      <input type="file" id="fileInput" accept="image/*,video/*" style="display:none" onchange="window.uploadFile(this)">
-      <button class="attach-btn" onclick="toggleStickers()">😊</button>
-      <button class="attach-btn" onclick="document.getElementById('fileInput').click()">📎</button>
-      <input id="msgInput" type="text" placeholder="Сообщение..." maxlength="4000" onkeydown="if(event.key==='Enter')window.sendMsg()">
-      <button onclick="window.sendMsg()">➤</button>
+      <input type="file" id="fileInput" accept="image/*,video/*" style="display:none">
+      <button class="attach-btn" id="stickerBtn">😊</button>
+      <button class="attach-btn" id="attachBtn">📎</button>
+      <input id="msgInput" type="text" placeholder="Сообщение..." maxlength="4000">
+      <button id="sendBtn">➤</button>
     </div>
   </div>
 
@@ -262,13 +348,13 @@
     <div class="modal-content glass" style="max-width:300px;">
       <h3>Действие</h3>
       <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px;">
-        <button onclick="window.addReactionTo('❤️')" style="font-size:30px; background:#f0f0f0; border-radius:10px;">❤️</button>
-        <button onclick="window.addReactionTo('👍')" style="font-size:30px; background:#f0f0f0; border-radius:10px;">👍</button>
-        <button onclick="window.addReactionTo('')" style="font-size:30px; background:#f0f0f0; border-radius:10px;">🚫</button>
+        <button data-reaction="❤️" style="font-size:30px; background:#f0f0f0; border-radius:10px;">❤️</button>
+        <button data-reaction="👍" style="font-size:30px; background:#f0f0f0; border-radius:10px;">👍</button>
+        <button data-reaction="" style="font-size:30px; background:#f0f0f0; border-radius:10px;">🚫</button>
       </div>
-      <button onclick="window.deleteMsgForMe()" style="background:var(--gray-bg); color:var(--black);">Удалить у себя</button>
-      <button id="deleteForAllBtn" onclick="window.deleteMsgForAll()" style="background:var(--red); display:none;">Удалить у всех</button>
-      <button onclick="document.getElementById('msgActionModal').style.display='none'" style="background:gray;">Отмена</button>
+      <button id="deleteForMeBtn" style="background:var(--gray-bg); color:var(--black);">Удалить у себя</button>
+      <button id="deleteForAllBtn" style="background:var(--red); display:none;">Удалить у всех</button>
+      <button id="msgActionCancelBtn" style="background:gray;">Отмена</button>
     </div>
   </div>
 
@@ -276,8 +362,8 @@
     <div class="modal-content glass">
       <h3>Создать стикер</h3>
       <input type="file" id="stickerFileInput" accept="image/*" style="margin-bottom:10px;">
-      <button onclick="window.saveCustomSticker()">Сохранить</button>
-      <button onclick="document.getElementById('customStickerModal').style.display='none'" style="background:gray;">Отмена</button>
+      <button id="saveStickerBtn">Сохранить</button>
+      <button id="cancelStickerBtn" style="background:gray;">Отмена</button>
     </div>
   </div>
 
@@ -289,8 +375,8 @@
         <option value="group">Группа</option>
         <option value="channel">Канал</option>
       </select>
-      <button onclick="window.createGroup()">Создать</button>
-      <button onclick="document.getElementById('createModal').style.display='none'" style="background:gray;">Отмена</button>
+      <button id="createGroupBtn">Создать</button>
+      <button id="cancelCreateBtn" style="background:gray;">Отмена</button>
     </div>
   </div>
 
@@ -298,18 +384,35 @@
     <div class="modal-content glass" id="chatInfoContent"></div>
   </div>
 
+  <!-- === CALL MODAL === -->
   <div id="callModal">
-    <div class="call-info">
-      <div class="call-avatar" id="callAvatar">?</div>
+    <div class="call-video-container" id="callVideoContainer">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+    </div>
+
+    <div class="call-avatar-container" id="callAvatarContainer">
+      <div class="call-avatar-wrapper">
+        <div class="call-avatar" id="callAvatar">?</div>
+        <div class="call-decor-container" id="callDecorContainer"></div>
+      </div>
       <div class="call-name" id="callName">Пользователь</div>
       <div class="call-status" id="callStatus">Звоним...</div>
     </div>
+
     <div class="call-actions" id="incomingCallActions" style="display:none;">
-      <button class="call-btn-icon btn-decline" onclick="window.declineCall()">✖</button>
-      <button class="call-btn-icon btn-accept" onclick="window.acceptCall()">📞</button>
+      <button class="call-btn-icon btn-decline" id="declineCallBtn" title="Отклонить">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" style="transform:rotate(135deg)"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+      </button>
+      <button class="call-btn-icon btn-accept" id="acceptCallBtn" title="Принять">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+      </button>
     </div>
+
     <div class="call-actions" id="activeCallActions" style="display:none;">
-      <button class="call-btn-icon btn-end" onclick="window.endCall()">✖</button>
+      <button class="call-btn-icon btn-end" id="endCallBtn" title="Завершить">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+      </button>
     </div>
     <audio id="remoteAudio" autoplay></audio>
   </div>
@@ -319,6 +422,9 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <script>
+/* ============================================================
+   FIREBASE
+   ============================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyCky4oagSJTfXbPxPX9J4kdyEGweU-M8",
   authDomain: "case-6c.firebaseapp.com",
@@ -333,12 +439,26 @@ const db = firebase.database();
 let storage = null;
 try { storage = firebase.storage(); } catch(e) { console.warn('Storage недоступен:', e); }
 
+/* ============================================================
+   КОНСТАНТЫ
+   ============================================================ */
 const CASEY_USERNAME = "casey";
 const MAX_STICKERS = 50;
 const MAX_MSG_LEN = 4000;
 const MAX_FILE_MB = 25;
 const CALL_TIMEOUT_MS = 60000;
+const DEFAULT_DECORATION = '✨';
 
+// TURN-серверы: добавьте свои для продакшена!
+const ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  // { urls: 'turn:your-turn-server.com:3478', username: 'user', credential: 'pass' },
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
 let currentUser = localStorage.getItem('kc_user') || '';
 let currentUserData = {};
 let activeChatId = null;
@@ -348,19 +468,192 @@ let activeChatRef = null;
 let activeStatusRef = null;
 let allChats = [];
 let activeMsgId = null;
+let activeMsgSender = null;
 let currentFilter = 'all';
 let customStickers = [];
+let openingChatId = null;
 
-let peerConnection = null;
-let localStream = null;
-let callDocRef = null;
-let activeCallId = null;
-let isCaller = false;
-let callTimer = null;
+// Call state
+let call = {
+  id: null, ref: null, isCaller: false, video: false,
+  peer: null, localStream: null, remoteUser: null,
+  peerListener: null, ringTimer: null,
+  candidateQueue: [], remoteDescSet: false,
+  remoteCandListener: null
+};
 
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeUrl(url) {
+  if (!url) return '';
+  const s = String(url).trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+function formatTime(ts) {
+  if (!ts) return '';
+  try { return new Date(ts).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }
+  catch { return ''; }
+}
+function generateSalt() {
+  const arr = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function hashPassword(p, salt) {
+  if (!crypto?.subtle) return (salt || '') + ':' + p; // fallback (не-HTTPS)
+  const data = new TextEncoder().encode((salt || '') + p);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function looksLikeHash(s) {
+  return typeof s === 'string' && s.length === 64 && /^[0-9a-f]+$/.test(s);
+}
+function makeRegId() {
+  // 11-значный ID, без коллизий в пределах разумного
+  const rnd = crypto.getRandomValues(new Uint32Array(1))[0];
+  return (rnd % 100000000000);
+}
+async function uploadToServer(file) {
+  if (!storage) throw new Error('Firebase Storage недоступен');
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+  const path = `uploads/${currentUser}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+  const ref = storage.ref(path);
+  await ref.put(file);
+  return await ref.getDownloadURL();
+}
+function getAvatarHtml(userData, defaultText) {
+  if (!userData) return escapeHtml(defaultText || '?');
+  let img = userData.avatar
+    ? `<img src="${escapeHtml(safeUrl(userData.avatar))}" alt="">`
+    : escapeHtml(defaultText || '?');
+  let decor = '';
+  if (userData.decoration) {
+    const d = escapeHtml(userData.decoration);
+    decor = `<div class="decor-container">
+      <div class="decor-item">${d}</div>
+      <div class="decor-item">${d}</div>
+      <div class="decor-item">${d}</div>
+    </div>`;
+  }
+  return img + decor;
+}
+
+/* ============================================================
+   ТЕМА
+   ============================================================ */
+function setTheme(color) {
+  document.documentElement.style.setProperty('--accent', color);
+  localStorage.setItem('kc_theme_color', color);
+}
+const savedTheme = localStorage.getItem('kc_theme_color');
+if (savedTheme) setTheme(savedTheme);
+
+/* ============================================================
+   ВХОД
+   ============================================================ */
+window.doLogin = async function() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  const p = document.getElementById('loginPass').value;
+  if (u.length < 3) return alert('Юзернейм от 3 символов');
+  if (p.length < 3) return alert('Пароль от 3 символов');
+
+  const loader = document.getElementById('loadingScreen');
+  loader.style.display = 'flex';
+  setTimeout(() => loader.classList.add('active'), 10);
+
+  try {
+    const snapshot = await db.ref('users/' + u).once('value');
+
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+      if (data.blocked) throw new Error('Вы заблокированы админом Casey!');
+
+      let match = false;
+      let shouldMigrate = false;
+      let newSalt = null;
+      let newHash = null;
+
+      if (data.passwordSalt) {
+        // Новый формат: соль + SHA-256
+        const pHash = await hashPassword(p, data.passwordSalt);
+        match = data.password === pHash;
+      } else if (looksLikeHash(data.password)) {
+        // Старый формат: SHA-256 без соли
+        const pHash = await hashPassword(p, '');
+        match = data.password === pHash;
+        if (match) { shouldMigrate = true; newSalt = generateSalt(); newHash = await hashPassword(p, newSalt); }
+      } else {
+        // Совсем старый: plaintext
+        match = data.password === p;
+        if (match) { shouldMigrate = true; newSalt = generateSalt(); newHash = await hashPassword(p, newSalt); }
+      }
+
+      if (!match) throw new Error('Неверный пароль!');
+
+      if (shouldMigrate) {
+        await db.ref('users/' + u).update({ password: newHash, passwordSalt: newSalt });
+      }
+
+      currentUser = u;
+      localStorage.setItem('kc_user', u);
+      currentUserData = data;
+      setTimeout(() => initApp(), 600);
+    } else {
+      // Защита от перехвата casey
+      if (u === CASEY_USERNAME) {
+        throw new Error('Этот юзернейм защищён');
+      }
+
+      const salt = generateSalt();
+      const pHash = await hashPassword(p, salt);
+      const id = makeRegId();
+
+      currentUser = u;
+      localStorage.setItem('kc_user', u);
+      currentUserData = {
+        name: u, username: u, bio: '',
+        password: pHash, passwordSalt: salt,
+        regId: id, premium: false, blocked: false, hiddenMsgs: {}
+      };
+
+      await db.ref('users/' + u).set(currentUserData);
+      setTimeout(() => initApp(), 600);
+    }
+  } catch(err) {
+    setTimeout(() => {
+      loader.classList.remove('active');
+      setTimeout(() => loader.style.display = 'none', 300);
+      alert(err.message);
+    }, 400);
+  }
+};
+
+window.logout = function() {
+  localStorage.removeItem('kc_user');
+  window.location.reload();
+};
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
 window.onload = function() {
   startTypewriter();
-  if (currentUser) initApp();
+  if (currentUser) {
+    // Валидация: пользователь должен существовать
+    db.ref('users/' + currentUser).once('value').then(s => {
+      if (s.exists()) initApp();
+      else { localStorage.removeItem('kc_user'); window.location.reload(); }
+    }).catch(() => {
+      localStorage.removeItem('kc_user');
+      window.location.reload();
+    });
+  }
 };
 
 function startTypewriter() {
@@ -376,143 +669,13 @@ function startTypewriter() {
   setTimeout(type, 300);
 }
 
-function setTheme(color) {
-  document.documentElement.style.setProperty('--accent', color);
-  localStorage.setItem('kc_theme_color', color);
-}
-const savedTheme = localStorage.getItem('kc_theme_color');
-if (savedTheme) setTheme(savedTheme);
-
-// ============ УТИЛИТЫ ============
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-function escapeAttr(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-function safeUrl(url) {
-  if (!url) return '';
-  const s = String(url).trim();
-  if (/^https?:\/\//i.test(s)) return s;
-  return '';
-}
-function formatTime(ts) {
-  if (!ts) return '';
-  try { return new Date(ts).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }
-  catch { return ''; }
-}
-async function hashPassword(p) {
-  if (!crypto?.subtle) return p; // fallback (не-HTTPS)
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-}
-function looksLikeHash(s) {
-  return typeof s === 'string' && s.length === 64 && /^[0-9a-f]+$/.test(s);
-}
-
-// Загрузка файлов: Firebase Storage + fallback
-async function uploadToServer(file) {
-  if (storage) {
-    try {
-      const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
-      const path = `uploads/${currentUser}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-      const ref = storage.ref(path);
-      await ref.put(file);
-      return await ref.getDownloadURL();
-    } catch(e) {
-      console.warn('Storage upload failed:', e);
-    }
-  }
-  // Fallback: 0x0.st (может не работать из-за UA/CORS)
-  try {
-    const fd = new FormData();
-    fd.append('file', file);
-    const resp = await fetch('https://0x0.st', { method: 'POST', body: fd });
-    if (resp.ok) {
-      const url = (await resp.text()).trim();
-      if (url.startsWith('http')) return url;
-    }
-  } catch(e) {
-    console.warn('Fallback upload failed:', e);
-  }
-  return null;
-}
-
-// ============ ВХОД ============
-window.doLogin = async function() {
-  const u = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-  const p = document.getElementById('loginPass').value;
-  if (u.length < 3) return alert('Юзернейм от 3 символов');
-  if (p.length < 3) return alert('Пароль от 3 символов');
-
-  const loader = document.getElementById('loadingScreen');
-  loader.style.display = 'flex';
-  setTimeout(() => loader.classList.add('active'), 10);
-
-  try {
-    const snapshot = await db.ref('users/' + u).once('value');
-    const pHash = await hashPassword(p);
-
-    if (snapshot.exists()) {
-      const data = snapshot.val();
-      if (data.blocked) throw new Error('Вы заблокированы админом Casey!');
-
-      let match = false;
-      if (looksLikeHash(data.password)) {
-        match = data.password === pHash;
-      } else {
-        // Старый plaintext — сравниваем и мигрируем
-        match = data.password === p;
-        if (match) await db.ref('users/' + u + '/password').set(pHash);
-      }
-      if (!match) throw new Error('Неверный пароль!');
-
-      currentUser = u;
-      localStorage.setItem('kc_user', u);
-      currentUserData = data;
-      setTimeout(() => initApp(), 800);
-    } else {
-      // Защита от перехвата casey
-      if (u === CASEY_USERNAME) {
-        const caseySnap = await db.ref('users/' + CASEY_USERNAME).once('value');
-        if (caseySnap.exists()) throw new Error('Этот юзернейм защищён');
-      }
-
-      let id;
-      if (u === CASEY_USERNAME) id = 1;
-      else id = crypto.getRandomValues(new Uint32Array(1))[0];
-
-      currentUser = u;
-      localStorage.setItem('kc_user', u);
-      currentUserData = { name: u, username: u, bio: "", password: pHash, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
-
-      await db.ref('users/' + u).set(currentUserData);
-      setTimeout(() => initApp(), 800);
-    }
-  } catch(err) {
-    setTimeout(() => {
-      loader.classList.remove('active');
-      setTimeout(() => loader.style.display = 'none', 300);
-      alert(err.message);
-    }, 500);
-  }
-};
-
-window.logout = function() {
-  localStorage.removeItem('kc_user');
-  window.location.reload();
-};
-
 function initApp() {
   document.getElementById('loadingScreen').classList.remove('active');
   setTimeout(() => { document.getElementById('loadingScreen').style.display = 'none'; }, 300);
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('mainApp').style.display = 'flex';
 
+  // Presence
   const connectedRef = db.ref('.info/connected');
   connectedRef.on('value', (snap) => {
     if (snap.val() === true) {
@@ -522,8 +685,15 @@ function initApp() {
     }
   });
 
+  // Профиль (с проверкой блокировки)
   db.ref('users/' + currentUser).on('value', (snap) => {
     currentUserData = snap.val() || {};
+    if (currentUserData.blocked) {
+      alert('Вы заблокированы');
+      localStorage.removeItem('kc_user');
+      window.location.reload();
+      return;
+    }
     updateUI();
     customStickers = Array.isArray(currentUserData.customStickers) ? currentUserData.customStickers : [];
     renderStickers();
@@ -534,6 +704,7 @@ function initApp() {
     document.getElementById('adminSecretPanel').style.display = 'block';
   }
 
+  // Список чатов
   db.ref('chats').on('value', (snapshot) => {
     allChats = [];
     snapshot.forEach(child => {
@@ -544,23 +715,114 @@ function initApp() {
   });
 
   listenForIncomingCalls();
+  bindStaticEvents();
 }
 
-function getAvatarHtml(userData, defaultText) {
-  if (!userData) return escapeHtml(defaultText || '?');
-  let img = userData.avatar ? `<img src="${escapeAttr(safeUrl(userData.avatar))}">` : escapeHtml(defaultText || '?');
-  let decor = '';
-  if (userData.decoration) {
-    const d = escapeHtml(userData.decoration);
-    decor = `<div class="decor-container">
-      <div class="decor-item">${d}</div>
-      <div class="decor-item">${d}</div>
-      <div class="decor-item">${d}</div>
-    </div>`;
-  }
-  return img + decor;
+/* ============================================================
+   ПРИВЯЗКА СТАТИЧЕСКИХ СОБЫТИЙ (вместо inline onclick)
+   ============================================================ */
+function bindStaticEvents() {
+  document.getElementById('loginBtn').addEventListener('click', () => window.doLogin());
+  document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') window.doLogin(); });
+
+  // Фильтры чатов
+  document.querySelectorAll('.filters button').forEach(btn => {
+    btn.addEventListener('click', () => window.filterChats(btn.dataset.filter, btn));
+  });
+
+  // Навигация
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
+  });
+  document.querySelector('.tg-settings-item[data-tab="profile"]').addEventListener('click', () => window.switchTab('profile'));
+
+  // Поиск
+  document.getElementById('searchUser').addEventListener('keydown', e => { if (e.key === 'Enter') window.startSearch(); });
+
+  // FAB
+  document.getElementById('createFab').addEventListener('click', () => document.getElementById('createModal').style.display = 'flex');
+
+  // Настройки
+  document.getElementById('saveProfileBtn').addEventListener('click', window.saveProfile);
+  document.getElementById('decorSelect').addEventListener('change', e => window.setDecoration(e.target.value));
+  document.querySelectorAll('[data-theme]').forEach(d => d.addEventListener('click', () => setTheme(d.dataset.theme)));
+  document.getElementById('logoutBtn').addEventListener('click', window.logout);
+  document.getElementById('profAvatar').addEventListener('click', () => document.getElementById('avatarUpload').click());
+  document.getElementById('avatarUpload').addEventListener('change', e => window.uploadAvatar(e.target));
+
+  // Админ-панель
+  document.getElementById('blockUserBtn').addEventListener('click', window.blockUser);
+  document.getElementById('unblockUserBtn').addEventListener('click', window.unblockUser);
+  document.getElementById('markDangerousBtn').addEventListener('click', window.markDangerous);
+
+  // Чат: назад, инфо, звонки
+  document.getElementById('backBtn').addEventListener('click', window.closeChat);
+  document.getElementById('chatInfoTrigger').addEventListener('click', window.openChatInfo);
+  document.getElementById('callBtnAudio').addEventListener('click', (e) => { e.stopPropagation(); window.startCall(false); });
+  document.getElementById('callBtnVideo').addEventListener('click', (e) => { e.stopPropagation(); window.startCall(true); });
+
+  // Инпут
+  document.getElementById('stickerBtn').addEventListener('click', toggleStickers);
+  document.getElementById('attachBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change', e => window.uploadFile(e.target));
+  document.getElementById('sendBtn').addEventListener('click', window.sendMsg);
+  document.getElementById('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') window.sendMsg(); });
+
+  // Делегирование: список чатов
+  document.getElementById('chatListContainer').addEventListener('click', (e) => {
+    const item = e.target.closest('.chat-item');
+    if (!item) return;
+    window.openChat(item.dataset.id, item.dataset.type, item.dataset.name);
+  });
+
+  // Делегирование: сообщения (кнопка ⋯)
+  document.getElementById('messages').addEventListener('click', (e) => {
+    const btn = e.target.closest('.msg-actions-btn');
+    if (!btn) return;
+    window.showMsgActions(btn.dataset.msgId, btn.dataset.isMe === '1');
+  });
+
+  // Модалка действий
+  document.querySelectorAll('#msgActionModal [data-reaction]').forEach(b => {
+    b.addEventListener('click', () => window.addReactionTo(b.dataset.reaction));
+  });
+  document.getElementById('deleteForMeBtn').addEventListener('click', window.deleteMsgForMe);
+  document.getElementById('deleteForAllBtn').addEventListener('click', window.deleteMsgForAll);
+  document.getElementById('msgActionCancelBtn').addEventListener('click', () => document.getElementById('msgActionModal').style.display = 'none');
+
+  // Стикеры (делегирование)
+  document.getElementById('stickerPanel').addEventListener('click', (e) => {
+    if (e.target.closest('[data-add-sticker]')) { window.addCustomSticker(); return; }
+    const t = e.target.closest('[data-sticker]');
+    if (t) window.sendSticker(t.dataset.sticker);
+  });
+  document.getElementById('saveStickerBtn').addEventListener('click', window.saveCustomSticker);
+  document.getElementById('cancelStickerBtn').addEventListener('click', () => document.getElementById('customStickerModal').style.display = 'none');
+
+  // Создание группы
+  document.getElementById('createGroupBtn').addEventListener('click', window.createGroup);
+  document.getElementById('cancelCreateBtn').addEventListener('click', () => document.getElementById('createModal').style.display = 'none');
+
+  // Chat info (делегирование кнопок с data-action)
+  document.getElementById('chatInfoContent').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const user = btn.dataset.user;
+    if (action === 'makeAdmin') window.makeAdmin(user);
+    else if (action === 'removeMember') window.removeMember(user);
+    else if (action === 'close') document.getElementById('chatInfoModal').style.display = 'none';
+  });
+
+  // Call buttons
+  document.getElementById('acceptCallBtn').addEventListener('click', window.acceptCall);
+  document.getElementById('declineCallBtn').addEventListener('click', window.declineCall);
+  document.getElementById('endCallBtn').addEventListener('click', window.endCall);
 }
 
+/* ============================================================
+   UI ПРОФИЛЯ
+   ============================================================ */
 function updateUI() {
   if (!currentUserData.name) return;
   const initial = (String(currentUserData.name)[0] || '?').toUpperCase();
@@ -571,7 +833,7 @@ function updateUI() {
   document.getElementById('profUsername').textContent = '@' + currentUser;
   document.getElementById('profRegId').textContent = '#' + String(currentUserData.regId || 0).padStart(11, '0');
   document.getElementById('profBio').textContent = currentUserData.bio || 'Не указано';
-  document.getElementById('setName').value = currentUserData.name;
+  document.getElementById('setName').value = currentUserData.name || '';
   document.getElementById('setBio').value = currentUserData.bio || '';
   document.getElementById('decorSelect').value = currentUserData.decoration || '';
 }
@@ -583,9 +845,12 @@ window.uploadAvatar = async function(input) {
   if (!file) return;
   if (!file.type.startsWith('image/')) { input.value=''; return alert('Только изображения'); }
   if (file.size > MAX_FILE_MB * 1024 * 1024) { input.value=''; return alert(`Максимум ${MAX_FILE_MB} МБ`); }
-  const url = await uploadToServer(file);
-  if (url) db.ref('users/' + currentUser).update({ avatar: url });
-  else alert('Не удалось загрузить аватар');
+  try {
+    const url = await uploadToServer(file);
+    await db.ref('users/' + currentUser).update({ avatar: url });
+  } catch(e) {
+    alert('Не удалось загрузить аватар: ' + e.message);
+  }
   input.value = '';
 };
 
@@ -598,7 +863,9 @@ window.saveProfile = function() {
   alert('Сохранено!');
 };
 
-// --- АДМИН ПАНЕЛЬ ---
+/* ============================================================
+   АДМИН-ПАНЕЛЬ
+   ============================================================ */
 window.blockUser = function() {
   const target = document.getElementById('blockUserInput').value.trim().toLowerCase().replace('@', '');
   if (!target || target === CASEY_USERNAME) return alert('Нельзя!');
@@ -606,6 +873,17 @@ window.blockUser = function() {
     if (!snap.exists()) return alert('Не найден!');
     db.ref('users/' + target).update({ blocked: true }).then(() => {
       alert('Заблокирован!'); document.getElementById('blockUserInput').value = '';
+    });
+  });
+};
+
+window.unblockUser = function() {
+  const target = document.getElementById('unblockUserInput').value.trim().toLowerCase().replace('@', '');
+  if (!target) return;
+  db.ref('users/' + target).once('value').then(snap => {
+    if (!snap.exists()) return alert('Не найден!');
+    db.ref('users/' + target).update({ blocked: false }).then(() => {
+      alert('Разблокирован!'); document.getElementById('unblockUserInput').value = '';
     });
   });
 };
@@ -621,11 +899,13 @@ window.markDangerous = function() {
   });
 };
 
-// --- СПИСОК ЧАТОВ ---
+/* ============================================================
+   СПИСОК ЧАТОВ
+   ============================================================ */
 window.filterChats = function(type, btn) {
   currentFilter = type;
   document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
   renderChatList(type);
 };
 
@@ -636,42 +916,30 @@ function renderChatList(filter) {
   if (filter === 'groups') filtered = allChats.filter(c => c.type === 'group' || c.type === 'channel');
 
   filtered.forEach(c => {
+    // ✅ Для личных чатов берём реального собеседника, а не c.name
+    const other = c.type === 'user'
+      ? (c.members || []).find(m => m !== currentUser) || c.name
+      : c.name;
+
     const div = document.createElement('div');
     div.className = 'chat-item';
-    div.onclick = () => openChat(c.id, c.type, c.name);
+    div.dataset.id = c.id;
+    div.dataset.type = c.type;
+    div.dataset.name = other;
 
-    let displayName = c.name || '?';
-    let nameHtml = '';
     const unread = (c.unread && c.unread[currentUser]) || 0;
+    const custom = (c.type === 'user' && currentUserData.savedNames && currentUserData.savedNames[other]) || null;
 
-    if (c.type === 'user') {
-      const other = (c.members || []).find(m => m !== currentUser) || c.name;
-      const custom = (currentUserData.savedNames && currentUserData.savedNames[other]) || null;
-      nameHtml = `<span class="name-text">${escapeHtml(custom || other)}</span>`;
+    let nameHtml = `<span class="name-text">${escapeHtml(custom || other)}</span>`;
 
-      db.ref('users/' + other).once('value').then(s => {
-        const u = s.val();
-        if (!u) return;
-        const nameEl = div.querySelector('.name-text');
-        if (nameEl && !custom && u.name) nameEl.textContent = u.name;
-        if (u.isDangerous) {
-          const nameContainer = div.querySelector('.name');
-          if (nameContainer && !nameContainer.querySelector('.danger-badge')) {
-            nameContainer.insertAdjacentHTML('beforeend', ' <span class="danger-badge">⚠️ ОПАСНЫЙ</span>');
-          }
-        }
-        const avEl = div.querySelector('.avatar');
-        if (avEl) avEl.innerHTML = getAvatarHtml(u, (u.name || other)[0].toUpperCase());
-      });
-    } else {
-      nameHtml = `<span class="name-text">${escapeHtml(displayName)}</span>`;
+    // ✅ Админ-бейдж — только для реального Casey
+    if (c.type === 'user' && other === CASEY_USERNAME) {
+      nameHtml += ' <span class="admin-badge">Админ</span>';
     }
-
-    if (displayName === CASEY_USERNAME) nameHtml += ' <span class="admin-badge">Админ</span>';
     if (unread > 0) nameHtml += ` <span class="unread-badge">${unread}</span>`;
 
     const avatar = c.type === 'user'
-      ? `<div class="avatar">${escapeHtml((displayName[0] || '?').toUpperCase())}</div>`
+      ? `<div class="avatar">${escapeHtml((other[0] || '?').toUpperCase())}</div>`
       : (c.type === 'channel'
         ? `<div class="avatar" style="background:#007AFF">📢</div>`
         : `<div class="avatar" style="background:#5856D6">👥</div>`);
@@ -680,9 +948,31 @@ function renderChatList(filter) {
 
     div.innerHTML = `${avatar}<div class="chat-info"><div class="name">${nameHtml}</div><div class="last">${subtitle}</div></div>`;
     container.appendChild(div);
+
+    // Асинхронная подгрузка данных собеседника
+    if (c.type === 'user') {
+      db.ref('users/' + other).once('value').then(s => {
+        if (!div.isConnected) return;
+        const u = s.val();
+        if (!u) return;
+        const nameEl = div.querySelector('.name-text');
+        if (nameEl && !custom && u.name) nameEl.textContent = u.name;
+        if (u.isDangerous) {
+          const nameContainer = div.querySelector('.name');
+          if (nameContainer && !nameContainer.querySelector('.danger-badge')) {
+            nameContainer.insertAdjacentHTML('beforeend', ' <span class="danger-badge">⚠️</span>');
+          }
+        }
+        const avEl = div.querySelector('.avatar');
+        if (avEl) avEl.innerHTML = getAvatarHtml(u, (u.name || other)[0].toUpperCase());
+      });
+    }
   });
 }
 
+/* ============================================================
+   ПОИСК
+   ============================================================ */
 window.startSearch = function() {
   const query = document.getElementById('searchUser').value.trim().toLowerCase().replace('@', '');
   if (!query) return;
@@ -692,7 +982,7 @@ window.startSearch = function() {
       const chatId = 'user_' + [currentUser, query].sort().join('_');
       db.ref('chats/' + chatId).once('value').then(cs => {
         if (!cs.exists()) db.ref('chats/' + chatId).set({ name: query, type: 'user', members: [currentUser, query] });
-        openChat(chatId, 'user', query);
+        window.openChat(chatId, 'user', query);
       });
       document.getElementById('searchUser').value = '';
       return;
@@ -707,13 +997,16 @@ window.startSearch = function() {
         }
       });
       if (foundChannel) {
-        openChat(foundChannel.id, 'channel', foundChannel.name);
+        window.openChat(foundChannel.id, 'channel', foundChannel.name);
         document.getElementById('searchUser').value = '';
       } else alert('Не найдено!');
     });
   });
 };
 
+/* ============================================================
+   СОЗДАНИЕ ГРУППЫ
+   ============================================================ */
 window.createGroup = function() {
   const name = document.getElementById('createName').value.trim();
   if (!name) return alert('Введите название');
@@ -725,62 +1018,77 @@ window.createGroup = function() {
   }).then(() => {
     document.getElementById('createModal').style.display = 'none';
     document.getElementById('createName').value = '';
-    openChat(chatId, type, name);
+    window.openChat(chatId, type, name);
   });
 };
 
-window.openChat = function(id, type, name) {
-  activeChatId = id;
-  activeChatType = type;
-  activeChatName = name;
+/* ============================================================
+   ОТКРЫТИЕ ЧАТА
+   ============================================================ */
+window.openChat = async function(id, type, name) {
+  if (openingChatId === id) return;
+  openingChatId = id;
+  try {
+    const snap = await db.ref('chats/' + id).once('value');
+    const chatData = snap.val();
+    if (!chatData) return alert('Чат не найден');
+    if (!chatData.members || !chatData.members.includes(currentUser)) {
+      if (chatData.type !== 'channel') return alert('Вы не участник этого чата');
+    }
 
-  const win = document.getElementById('chatWindow');
-  win.style.display = 'flex';
-  setTimeout(() => win.classList.add('active'), 10);
+    activeChatId = id;
+    activeChatType = type;
+    activeChatName = name;
 
-  document.getElementById('messages').innerHTML = '';
+    const win = document.getElementById('chatWindow');
+    win.style.display = 'flex';
+    setTimeout(() => win.classList.add('active'), 10);
 
-  const chatNameEl = document.getElementById('chatName');
-  const chatAvatarEl = document.getElementById('chatAvatar');
-  const callBtn = document.getElementById('callBtn');
+    document.getElementById('messages').innerHTML = '';
 
-  if (type === 'user') {
-    callBtn.style.display = 'block';
-    const custom = (currentUserData.savedNames && currentUserData.savedNames[name]) || null;
-    chatNameEl.textContent = custom || name;
-    chatAvatarEl.innerHTML = escapeHtml((name[0] || '?').toUpperCase());
+    const chatNameEl = document.getElementById('chatName');
+    const chatAvatarEl = document.getElementById('chatAvatar');
+    const callAudio = document.getElementById('callBtnAudio');
+    const callVideo = document.getElementById('callBtnVideo');
 
-    db.ref('users/' + name).once('value').then(s => {
-      const u = s.val();
-      if (!u) return;
-      if (!custom && u.name) chatNameEl.textContent = u.name;
-      if (u.isDangerous) chatNameEl.insertAdjacentHTML('beforeend', ' <span class="danger-badge" style="font-size:12px;">⚠️ ОПАСНЫЙ</span>');
-      chatAvatarEl.innerHTML = getAvatarHtml(u, (u.name || name)[0].toUpperCase());
-    });
-  } else {
-    callBtn.style.display = 'none';
-    chatNameEl.textContent = name;
-    chatAvatarEl.textContent = type === 'channel' ? '📢' : '👥';
-  }
+    if (type === 'user') {
+      callAudio.style.display = 'flex';
+      callVideo.style.display = 'flex';
+      const custom = (currentUserData.savedNames && currentUserData.savedNames[name]) || null;
+      chatNameEl.textContent = custom || name;
+      chatAvatarEl.innerHTML = escapeHtml((name[0] || '?').toUpperCase());
 
-  // Статус (с корректным отключением)
-  const statusEl = document.getElementById('chatStatus');
-  if (activeStatusRef) { activeStatusRef.off(); activeStatusRef = null; }
-  if (type === 'user') {
-    activeStatusRef = db.ref('status/' + name);
-    activeStatusRef.on('value', s => {
-      const st = s.val();
-      statusEl.innerHTML = (st && st.state === 'online')
-        ? '<span style="width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;"></span> в сети'
-        : '<span style="width:8px;height:8px;background:gray;border-radius:50%;display:inline-block;"></span> не в сети';
-    });
-  } else {
-    statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
-  }
+      db.ref('users/' + name).once('value').then(s => {
+        if (activeChatId !== id) return;
+        const u = s.val();
+        if (!u) return;
+        if (!custom && u.name) chatNameEl.textContent = u.name;
+        if (u.isDangerous) chatNameEl.insertAdjacentHTML('beforeend', ' <span class="danger-badge" style="font-size:12px;">⚠️</span>');
+        chatAvatarEl.innerHTML = getAvatarHtml(u, (u.name || name)[0].toUpperCase());
+      });
+    } else {
+      callAudio.style.display = 'none';
+      callVideo.style.display = 'none';
+      chatNameEl.textContent = name;
+      chatAvatarEl.textContent = type === 'channel' ? '📢' : '👥';
+    }
 
-  // Права на ввод
-  db.ref('chats/' + id).once('value').then(snap => {
-    const chatData = snap.val() || {};
+    // Статус
+    const statusEl = document.getElementById('chatStatus');
+    if (activeStatusRef) { activeStatusRef.off(); activeStatusRef = null; }
+    if (type === 'user') {
+      activeStatusRef = db.ref('status/' + name);
+      activeStatusRef.on('value', s => {
+        const st = s.val();
+        statusEl.innerHTML = (st && st.state === 'online')
+          ? '<span style="width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;"></span> в сети'
+          : '<span style="width:8px;height:8px;background:gray;border-radius:50%;display:inline-block;"></span> не в сети';
+      });
+    } else {
+      statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
+    }
+
+    // Права на ввод
     const isAdmin = chatData.owner === currentUser || (chatData.admins && chatData.admins.includes(currentUser));
     if (chatData.type === 'channel' && !isAdmin) {
       document.getElementById('inputBar').style.display = 'none';
@@ -789,29 +1097,62 @@ window.openChat = function(id, type, name) {
       document.getElementById('inputBar').style.display = 'flex';
       document.getElementById('adminOnlyNotice').style.display = 'none';
     }
-  });
 
-  // Сброс непрочитанных
-  db.ref('chats/' + id + '/unread/' + currentUser).set(0);
+    // Сброс непрочитанных
+    db.ref('chats/' + id + '/unread/' + currentUser).set(0);
 
-  if (activeChatRef) activeChatRef.off();
-  activeChatRef = db.ref('messages/' + id);
+    // Рендер сообщений (инкрементально)
+    if (activeChatRef) { activeChatRef.off(); activeChatRef = null; }
+    activeChatRef = db.ref('messages/' + id);
 
-  activeChatRef.on('value', (snapshot) => {
-    const msgsContainer = document.getElementById('messages');
-    msgsContainer.innerHTML = '';
-    db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value').then(s => {
-      const clearedAt = s.val() || 0;
-      snapshot.forEach(child => {
-        const msgId = child.key;
-        const data = child.val();
-        if (data.timestamp && data.timestamp < clearedAt) return;
-        if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[msgId]) return;
-        renderMessage(data, msgId);
-      });
-      msgsContainer.scrollTop = msgsContainer.scrollHeight;
+    // Кэш clearedAt
+    let clearedAt = 0;
+    try {
+      const cs = await db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value');
+      clearedAt = cs.val() || 0;
+    } catch(e){}
+
+    const chatIdAtOpen = id;
+    const messagesEl = document.getElementById('messages');
+
+    function shouldHide(data) {
+      if (!data) return true;
+      if (data.timestamp && data.timestamp < clearedAt) return true;
+      if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[data.__key]) return true;
+      return false;
+    }
+
+    activeChatRef.on('child_added', (snapshot) => {
+      if (activeChatId !== chatIdAtOpen) return;
+      const data = snapshot.val();
+      if (!data) return;
+      data.__key = snapshot.key;
+      if (shouldHide(data)) return;
+      renderMessage(data, snapshot.key);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      // Сбрасываем unread если сообщение от другого и чат открыт
+      if (data.from !== currentUser) {
+        db.ref('chats/' + chatIdAtOpen + '/unread/' + currentUser).set(0);
+      }
     });
-  });
+
+    activeChatRef.on('child_changed', (snapshot) => {
+      if (activeChatId !== chatIdAtOpen) return;
+      const data = snapshot.val();
+      const old = document.getElementById('msg_' + snapshot.key);
+      if (!data) { old?.remove(); return; }
+      data.__key = snapshot.key;
+      if (shouldHide(data)) { old?.remove(); return; }
+      if (old) old.remove();
+      renderMessage(data, snapshot.key);
+    });
+
+    activeChatRef.on('child_removed', (snapshot) => {
+      document.getElementById('msg_' + snapshot.key)?.remove();
+    });
+  } finally {
+    openingChatId = null;
+  }
 };
 
 window.closeChat = function() {
@@ -825,6 +1166,9 @@ window.closeChat = function() {
   activeChatName = '';
 };
 
+/* ============================================================
+   РЕНДЕР СООБЩЕНИЯ
+   ============================================================ */
 function renderMessage(data, msgId) {
   if (!data) return;
   const isMe = data.from === currentUser;
@@ -835,14 +1179,14 @@ function renderMessage(data, msgId) {
   let content = '';
   if (data.type === 'sticker') {
     if (/^https?:\/\//i.test(String(data.text))) {
-      content = `<div class="msg sticker"><div class="sticker-content"><img src="${escapeAttr(safeUrl(data.text))}"></div></div>`;
+      content = `<div class="msg sticker"><div class="sticker-content"><img src="${escapeHtml(safeUrl(data.text))}" alt=""></div></div>`;
     } else {
       content = `<div class="msg sticker"><div class="sticker-content">${escapeHtml(data.text)}</div></div>`;
     }
   } else if (data.type === 'image' && data.url) {
-    content = `<div class="msg ${isMe?'me':'them'}"><img src="${escapeAttr(safeUrl(data.url))}" style="max-width:100%; border-radius:8px;"></div>`;
+    content = `<div class="msg ${isMe?'me':'them'}"><img src="${escapeHtml(safeUrl(data.url))}" alt=""></div>`;
   } else if (data.type === 'video' && data.url) {
-    content = `<div class="msg ${isMe?'me':'them'}"><video controls src="${escapeAttr(safeUrl(data.url))}" style="max-width:100%; border-radius:8px;"></video></div>`;
+    content = `<div class="msg ${isMe?'me':'them'}"><video controls src="${escapeHtml(safeUrl(data.url))}"></video></div>`;
   } else {
     content = `<div class="msg ${isMe?'me':'them'}">${escapeHtml(data.text || '')}</div>`;
   }
@@ -851,10 +1195,13 @@ function renderMessage(data, msgId) {
   const reaction = data.reaction ? `<div class="msg-reaction">${escapeHtml(data.reaction)}</div>` : '';
   const timeHtml = data.type === 'sticker' ? '' : `<div class="msg-time">${time}</div>`;
 
-  div.innerHTML = `${content}${timeHtml}${reaction}<div class="msg-actions-btn" onclick="window.showMsgActions('${msgId}', ${isMe})">⋯</div>`;
+  div.innerHTML = `${content}${timeHtml}${reaction}<div class="msg-actions-btn" data-msg-id="${escapeHtml(msgId)}" data-is-me="${isMe ? '1' : '0'}">⋯</div>`;
   document.getElementById('messages').appendChild(div);
 }
 
+/* ============================================================
+   ДЕЙСТВИЯ С СООБЩЕНИЯМИ
+   ============================================================ */
 window.showMsgActions = function(msgId, isMe) {
   activeMsgId = msgId;
   document.getElementById('msgActionModal').style.display = 'flex';
@@ -868,19 +1215,31 @@ window.deleteMsgForMe = function() {
   document.getElementById('msgActionModal').style.display = 'none';
 };
 
-window.deleteMsgForAll = function() {
-  if (!activeMsgId) return;
+window.deleteMsgForAll = async function() {
+  if (!activeMsgId || !activeChatId) return;
   if (!confirm('Удалить сообщение у всех? Это необратимо.')) return;
-  db.ref('messages/' + activeChatId + '/' + activeMsgId).remove();
+  try {
+    const snap = await db.ref('messages/' + activeChatId + '/' + activeMsgId).once('value');
+    const data = snap.val();
+    if (!data || data.from !== currentUser) return alert('Можно удалять только свои сообщения');
+    await db.ref('messages/' + activeChatId + '/' + activeMsgId).remove();
+  } catch(e) {
+    alert('Ошибка: ' + e.message);
+  }
   document.getElementById('msgActionModal').style.display = 'none';
 };
 
-window.addReactionTo = function(emoji) {
-  if (!activeMsgId) return;
-  db.ref('messages/' + activeChatId + '/' + activeMsgId).update({ reaction: emoji || null });
+window.addReactionTo = async function(emoji) {
+  if (!activeMsgId || !activeChatId) return;
+  try {
+    await db.ref('messages/' + activeChatId + '/' + activeMsgId).update({ reaction: emoji || null });
+  } catch(e) {}
   document.getElementById('msgActionModal').style.display = 'none';
 };
 
+/* ============================================================
+   СТИКЕРЫ
+   ============================================================ */
 function toggleStickers() {
   const p = document.getElementById('stickerPanel');
   p.style.display = p.style.display === 'grid' ? 'none' : 'grid';
@@ -888,28 +1247,36 @@ function toggleStickers() {
 
 window.sendSticker = function(sticker) {
   if (!activeChatId) return;
-  db.ref('messages/' + activeChatId).push({ from: currentUser, text: sticker, type: 'sticker', timestamp: Date.now() });
-  incrementUnread();
+  const chatId = activeChatId;
+  db.ref('messages/' + chatId).push({
+    from: currentUser, text: sticker, type: 'sticker',
+    timestamp: firebase.database.ServerValue.TIMESTAMP
+  });
+  incrementUnread(chatId);
   toggleStickers();
 };
 
-function incrementUnread() {
-  const chat = allChats.find(c => c.id === activeChatId);
-  if (!chat || !chat.members) return;
-  chat.members.forEach(m => {
-    if (m !== currentUser) {
-      db.ref('chats/' + activeChatId + '/unread/' + m).transaction(v => (v || 0) + 1);
-    }
-  });
+function incrementUnread(chatId) {
+  if (!chatId) return;
+  db.ref('chats/' + chatId + '/members').once('value').then(s => {
+    const members = s.val() || [];
+    members.forEach(m => {
+      if (m !== currentUser) {
+        db.ref('chats/' + chatId + '/unread/' + m).transaction(v => (v || 0) + 1);
+      }
+    });
+  }).catch(()=>{});
 }
 
 function renderStickers() {
   const panel = document.getElementById('stickerPanel');
-  let html = `<div onclick="window.addCustomSticker()" style="font-size:40px; text-align:center; cursor:pointer; color:var(--accent); border:2px dashed var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; height:60px;">+</div>`;
-  ['🐶','🐱','🔥','❤️'].forEach(s => { html += `<span onclick="window.sendSticker('${s}')">${s}</span>`; });
+  let html = `<div data-add-sticker="1" style="font-size:40px; text-align:center; cursor:pointer; color:var(--accent); border:2px dashed var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; height:60px;">+</div>`;
+  ['🐶','🐱','🔥','❤️'].forEach(s => {
+    html += `<span data-sticker="${escapeHtml(s)}">${s}</span>`;
+  });
   customStickers.forEach(url => {
     const safe = safeUrl(url);
-    if (safe) html += `<img src="${escapeAttr(safe)}" onclick="window.sendSticker('${escapeAttr(safe)}')">`;
+    if (safe) html += `<img src="${escapeHtml(safe)}" data-sticker="${escapeHtml(safe)}" alt="">`;
   });
   panel.innerHTML = html;
 }
@@ -924,53 +1291,76 @@ window.saveCustomSticker = async function() {
   if (!file) return alert('Выберите файл');
   if (!file.type.startsWith('image/')) return alert('Только изображения');
   if (file.size > 5 * 1024 * 1024) return alert('Максимум 5 МБ');
-  const url = await uploadToServer(file);
-  if (url) {
+  try {
+    const url = await uploadToServer(file);
     customStickers.push(url);
-    db.ref('users/' + currentUser + '/customStickers').set(customStickers);
+    await db.ref('users/' + currentUser + '/customStickers').set(customStickers);
     document.getElementById('customStickerModal').style.display = 'none';
     document.getElementById('stickerFileInput').value = '';
     renderStickers();
-  } else alert('Ошибка загрузки');
+  } catch(e) {
+    alert('Ошибка загрузки: ' + e.message);
+  }
 };
 
-window.sendMsg = function() {
+/* ============================================================
+   ОТПРАВКА СООБЩЕНИЙ
+   ============================================================ */
+window.sendMsg = async function() {
   const text = document.getElementById('msgInput').value.trim();
-  if (!text || !activeChatId) return;
+  if (!text) return;
+  const chatId = activeChatId;
+  if (!chatId) return;
   if (text.length > MAX_MSG_LEN) return alert(`Максимум ${MAX_MSG_LEN} символов`);
 
-  if (activeChatType === 'channel') {
-    const d = allChats.find(x => x.id === activeChatId);
-    if (d && d.owner !== currentUser && (!d.admins || !d.admins.includes(currentUser))) {
-      return alert('Только администраторы могут писать!');
+  try {
+    const snap = await db.ref('chats/' + chatId).once('value');
+    const d = snap.val();
+    if (!d) return;
+    if (d.type === 'channel') {
+      const isAdmin = d.owner === currentUser || (d.admins && d.admins.includes(currentUser));
+      if (!isAdmin) return alert('Только администраторы могут писать!');
     }
-  }
 
-  db.ref('messages/' + activeChatId).push({ from: currentUser, text, type: 'text', timestamp: Date.now() });
-  incrementUnread();
-  document.getElementById('msgInput').value = '';
+    await db.ref('messages/' + chatId).push({
+      from: currentUser, text, type: 'text',
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    incrementUnread(chatId);
+    document.getElementById('msgInput').value = '';
+  } catch(e) {
+    alert('Ошибка отправки: ' + e.message);
+  }
 };
 
 window.uploadFile = async function(input) {
   const file = input.files[0];
-  if (!file || !activeChatId) { input.value = ''; return; }
+  if (!file) return;
+  const chatId = activeChatId;
+  if (!chatId) { input.value = ''; return; }
   if (file.size > MAX_FILE_MB * 1024 * 1024) { input.value = ''; return alert(`Максимум ${MAX_FILE_MB} МБ`); }
   const isVideo = file.type.startsWith('video/');
   const isImage = file.type.startsWith('image/');
   if (!isVideo && !isImage) { input.value = ''; return alert('Только изображения и видео'); }
 
-  const tempRef = db.ref('messages/' + activeChatId).push();
-  await tempRef.set({ from: currentUser, text: '⏳ Загрузка...', type: 'text', timestamp: Date.now() });
-  const url = await uploadToServer(file);
-  if (url) {
-    await tempRef.update({ url, type: isVideo ? 'video' : 'image', text: '', timestamp: Date.now() });
-    incrementUnread();
-  } else {
-    await tempRef.update({ text: '❌ Ошибка загрузки' });
+  const tempRef = db.ref('messages/' + chatId).push();
+  await tempRef.set({
+    from: currentUser, text: '⏳ Загрузка...', type: 'text',
+    timestamp: firebase.database.ServerValue.TIMESTAMP
+  });
+  try {
+    const url = await uploadToServer(file);
+    await tempRef.update({ url, type: isVideo ? 'video' : 'image', text: '', timestamp: firebase.database.ServerValue.TIMESTAMP });
+    incrementUnread(chatId);
+  } catch(e) {
+    await tempRef.update({ text: '❌ Ошибка загрузки: ' + e.message });
   }
   input.value = '';
 };
 
+/* ============================================================
+   ИНФО О ЧАТЕ
+   ============================================================ */
 window.openChatInfo = function() {
   const modal = document.getElementById('chatInfoModal');
   const content = document.getElementById('chatInfoContent');
@@ -989,14 +1379,18 @@ window.openChatInfo = function() {
           ${u.regId ? `<div style="color:var(--accent); font-size:12px; margin-top:4px;">#${String(u.regId).padStart(11, '0')}</div>` : ''}
           <div style="color:var(--gray-text); font-size:14px; margin-top:8px;">${escapeHtml(u.bio || 'Без описания')}</div>
         </div>
-        <input id="renameInput" placeholder="Как назвать?" value="${escapeAttr(currentDisplayName)}">
-        <button onclick="window.renameUser()">Переименовать</button>
+        <input id="renameInput" placeholder="Как назвать?" value="${escapeHtml(currentDisplayName)}">
+        <button data-action="rename">Переименовать</button>
         <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:15px;">
-          <button onclick="window.clearUserChat()" style="background:var(--gray-text);">Очистить историю</button>
-          <button onclick="window.deleteUserChat()" style="background:var(--red);">Удалить чат</button>
+          <button data-action="clearChat" style="background:var(--gray-text);">Очистить историю</button>
+          <button data-action="deleteChat" style="background:var(--red);">Удалить чат</button>
         </div>
-        <button onclick="document.getElementById('chatInfoModal').style.display='none'" style="background:gray;">Закрыть</button>
+        <button data-action="close" style="background:gray;">Закрыть</button>
       `;
+      // Локальные обработчики для этой модалки
+      content.querySelector('[data-action="rename"]').addEventListener('click', window.renameUser);
+      content.querySelector('[data-action="clearChat"]').addEventListener('click', window.clearUserChat);
+      content.querySelector('[data-action="deleteChat"]').addEventListener('click', window.deleteUserChat);
     });
   } else {
     db.ref('chats/' + activeChatId).once('value').then(snap => {
@@ -1009,8 +1403,8 @@ window.openChatInfo = function() {
         const isCreator = d.owner === m;
         let actions = '';
         if (isOwner && !isCreator) {
-          if (!isAdmin) actions += `<button onclick="window.makeAdmin('${escapeAttr(m)}')" title="Назначить админом">👑</button>`;
-          actions += `<button onclick="window.removeMember('${escapeAttr(m)}')" title="Исключить" style="color:red;">❌</button>`;
+          if (!isAdmin) actions += `<button data-action="makeAdmin" data-user="${escapeHtml(m)}" title="Назначить админом">👑</button>`;
+          actions += `<button data-action="removeMember" data-user="${escapeHtml(m)}" title="Исключить" style="color:red;">❌</button>`;
         }
         membersHtml += `
           <div class="member-item">
@@ -1025,8 +1419,8 @@ window.openChatInfo = function() {
         addMemberBlock = `
           <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:15px;">
             <input id="addMemberInput" placeholder="Добавить @юзернейм">
-            <button onclick="window.addMember()" style="background:var(--green);">Добавить участника</button>
-            <button onclick="window.deleteGroup()" style="background:var(--red);">Удалить ${d.type === 'channel' ? 'канал' : 'группу'}</button>
+            <button data-action="addMember" style="background:var(--green);">Добавить участника</button>
+            <button data-action="deleteGroup" style="background:var(--red);">Удалить ${d.type === 'channel' ? 'канал' : 'группу'}</button>
           </div>
         `;
       }
@@ -1036,33 +1430,38 @@ window.openChatInfo = function() {
         <p style="color:gray; font-size:14px; margin-bottom:15px;">Тип: ${d.type === 'channel' ? 'Канал' : 'Группа'}</p>
         <div style="max-height:200px; overflow-y:auto; border-top:1px solid var(--border);">${membersHtml}</div>
         ${addMemberBlock}
-        <button onclick="document.getElementById('chatInfoModal').style.display='none'" style="background:gray; margin-top:15px;">Закрыть</button>
+        <button data-action="close" style="background:gray; margin-top:15px;">Закрыть</button>
       `;
+
+      content.querySelectorAll('[data-action]').forEach(btn => {
+        const a = btn.dataset.action;
+        if (a === 'addMember') btn.addEventListener('click', window.addMember);
+        else if (a === 'deleteGroup') btn.addEventListener('click', window.deleteGroup);
+      });
     });
   }
 };
 
-window.renameUser = function() {
-  const newName = document.getElementById('renameInput').value.trim();
-  db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null).then(() => {
-    document.getElementById('chatName').textContent = newName || activeChatName;
-    document.getElementById('chatInfoModal').style.display = 'none';
-    db.ref('users/' + currentUser).once('value').then(s => {
-      currentUserData = s.val() || {};
-      renderChatList(currentFilter);
-    });
-  });
+window.renameUser = async function() {
+  const input = document.getElementById('renameInput');
+  if (!input) return;
+  const newName = input.value.trim().slice(0, 50);
+  if (!activeChatName) return;
+  await db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null);
+  document.getElementById('chatName').textContent = newName || activeChatName;
+  document.getElementById('chatInfoModal').style.display = 'none';
+  // Список чатов обновится сам через listener на user
 };
 
 window.clearUserChat = function() {
   if (!confirm('Очистить всю историю сообщений?')) return;
   const id = activeChatId, type = activeChatType, name = activeChatName;
   if (!id) return;
-  db.ref('chats/' + id + '/clearedAt/' + currentUser).set(Date.now()).then(() => {
+  db.ref('chats/' + id + '/clearedAt/' + currentUser).set(firebase.database.ServerValue.TIMESTAMP).then(() => {
     document.getElementById('messages').innerHTML = '';
     document.getElementById('chatInfoModal').style.display = 'none';
     window.closeChat();
-    window.openChat(id, type, name);
+    setTimeout(() => window.openChat(id, type, name), 400);
   });
 };
 
@@ -1093,6 +1492,7 @@ window.addMember = function() {
 };
 
 window.makeAdmin = function(user) {
+  if (!user) return;
   db.ref('chats/' + activeChatId + '/admins').once('value').then(s => {
     let a = s.val() || [];
     if (!a.includes(user)) { a.push(user); db.ref('chats/' + activeChatId).update({ admins: a }).then(() => window.openChatInfo()); }
@@ -1100,7 +1500,7 @@ window.makeAdmin = function(user) {
 };
 
 window.removeMember = function(user) {
-  if (!confirm('Исключить ' + user + '?')) return;
+  if (!user || !confirm('Исключить ' + user + '?')) return;
   db.ref('chats/' + activeChatId).once('value').then(snap => {
     const d = snap.val() || {};
     const m = (d.members || []).filter(x => x !== user);
@@ -1117,184 +1517,371 @@ window.deleteGroup = function() {
   window.closeChat();
 };
 
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
 window.switchTab = function(tab) {
   ['chats', 'settings', 'profile'].forEach(t => { document.getElementById('tab-' + t).style.display = (t === tab) ? 'flex' : 'none'; });
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.getElementById('nav-' + tab)?.classList.add('active');
 };
 
-// ============ ЗВОНКИ ============
+/* ============================================================
+   ЗВОНКИ
+   ============================================================ */
+function makeCallId() {
+  return 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+}
+
 function listenForIncomingCalls() {
   db.ref('calls').on('value', snapshot => {
-    if (activeCallId) return; // уже в звонке
+    if (call.id) return; // уже в звонке
     snapshot.forEach(child => {
-      const callId = child.key;
       const data = child.val();
-      if (data && data.receiver === currentUser && data.status === 'ringing' && !isCaller) {
-        activeCallId = callId;
-        callDocRef = db.ref('calls/' + callId);
-        showIncomingCallUI(data.caller);
-        startCallTimeout();
+      if (data && data.receiver === currentUser && data.status === 'ringing') {
+        handleIncomingCall(child.key, data);
       }
     });
   });
 }
 
-function startCallTimeout() {
-  if (callTimer) clearTimeout(callTimer);
-  callTimer = setTimeout(() => {
-    if (callDocRef && activeCallId) {
-      callDocRef.update({ status: 'missed' }).catch(()=>{});
-      alert('Нет ответа');
-      endCallCleanup();
+function handleIncomingCall(callId, data) {
+  if (call.id) return;
+  call.id = callId;
+  call.ref = db.ref('calls/' + callId);
+  call.isCaller = false;
+  call.video = !!data.video;
+  call.remoteUser = data.caller;
+  call.candidateQueue = [];
+  call.remoteDescSet = false;
+
+  try { call.ref.onDisconnect().update({ status: 'ended' }); } catch(e){}
+
+  showCallUI(data.caller, call.video, 'incoming');
+  setupCallListener();
+
+  call.ringTimer = setTimeout(() => {
+    if (call.id && call.ref) {
+      call.ref.update({ status: 'missed' }).catch(()=>{});
+      cleanupCall();
     }
   }, CALL_TIMEOUT_MS);
 }
 
-function showIncomingCallUI(callerUsername) {
-  document.getElementById('callName').textContent = '@' + callerUsername;
-  document.getElementById('callStatus').textContent = 'Входящий звонок...';
-  document.getElementById('callAvatar').textContent = (callerUsername[0] || '?').toUpperCase();
-  document.getElementById('incomingCallActions').style.display = 'flex';
-  document.getElementById('activeCallActions').style.display = 'none';
-  document.getElementById('callModal').classList.add('active');
-}
-
-window.startCall = function() {
+window.startCall = function(video) {
   if (activeChatType !== 'user' || !activeChatName) return alert('Звонки доступны только в личных чатах!');
-  if (activeCallId) return alert('Вы уже в звонке');
-
+  if (call.id) return alert('Вы уже в звонке');
   const targetUser = activeChatName;
-  isCaller = true;
-  activeCallId = 'call_' + [currentUser, targetUser].sort().join('_');
-  callDocRef = db.ref('calls/' + activeCallId);
+  if (targetUser === currentUser) return alert('Нельзя звонить самому себе');
 
-  document.getElementById('callName').textContent = '@' + targetUser;
-  document.getElementById('callStatus').textContent = 'Звоним...';
-  document.getElementById('callAvatar').textContent = (targetUser[0] || '?').toUpperCase();
-  document.getElementById('incomingCallActions').style.display = 'none';
-  document.getElementById('activeCallActions').style.display = 'flex';
-  document.getElementById('callModal').classList.add('active');
+  call.id = makeCallId();
+  call.ref = db.ref('calls/' + call.id);
+  call.isCaller = true;
+  call.video = !!video;
+  call.remoteUser = targetUser;
+  call.candidateQueue = [];
+  call.remoteDescSet = false;
 
-  callDocRef.set({ caller: currentUser, receiver: targetUser, status: 'ringing', timestamp: Date.now() });
-  setupPeerConnection(targetUser);
-  startCallTimeout();
+  showCallUI(targetUser, call.video, 'outgoing');
+  document.getElementById('callStatus').textContent = video ? 'Видеозвонок...' : 'Звоним...';
 
-  callDocRef.on('value', snap => {
-    const data = snap.val();
-    if (!data) { endCallCleanup(); return; }
-    if (data.status === 'declined') { alert('Собеседник отклонил звонок.'); endCallCleanup(); }
-    else if (data.status === 'ended' || data.status === 'missed') { endCallCleanup(); }
-    else if (data.status === 'accepted' && isCaller) {
-      document.getElementById('callStatus').textContent = 'Соединение...';
-      if (callTimer) { clearTimeout(callTimer); callTimer = null; }
-    }
-  });
+  (async () => {
+    const ok = await setupPeer({ video });
+    if (!ok) { cleanupCall(); return; }
+
+    const offer = await call.peer.createOffer();
+    await call.peer.setLocalDescription(offer);
+
+    await call.ref.set({
+      caller: currentUser,
+      receiver: targetUser,
+      video: !!video,
+      status: 'ringing',
+      offer: { type: offer.type, sdp: offer.sdp },
+      timestamp: firebase.database.ServerValue.TIMESTAMP,
+    });
+
+    try { call.ref.onDisconnect().update({ status: 'ended' }); } catch(e){}
+
+    setupCallListener();
+
+    call.ringTimer = setTimeout(() => {
+      if (call.id && call.ref) {
+        call.ref.update({ status: 'missed' }).catch(()=>{});
+        alert('Нет ответа');
+        cleanupCall();
+      }
+    }, CALL_TIMEOUT_MS);
+  })().catch(e => { console.warn(e); cleanupCall(); });
 };
 
-window.acceptCall = function() {
-  if (!activeCallId) return;
-  if (callTimer) { clearTimeout(callTimer); callTimer = null; }
-  callDocRef.update({ status: 'accepted' });
-  document.getElementById('callStatus').textContent = 'Соединение...';
-  document.getElementById('incomingCallActions').style.display = 'none';
-  document.getElementById('activeCallActions').style.display = 'flex';
-  setupPeerConnection(null, true);
-};
-
-window.declineCall = function() {
-  if (callDocRef) callDocRef.update({ status: 'declined' }).catch(()=>{});
-  endCallCleanup();
-};
-
-window.endCall = function() {
-  if (callDocRef) callDocRef.update({ status: 'ended' }).catch(()=>{});
-  endCallCleanup();
-};
-
-function endCallCleanup() {
-  if (peerConnection) { try { peerConnection.close(); } catch(e){} peerConnection = null; }
-  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  if (callDocRef) { callDocRef.off(); callDocRef = null; }
-  if (callTimer) { clearTimeout(callTimer); callTimer = null; }
-
-  const toRemove = activeCallId;
-  activeCallId = null;
-  isCaller = false;
-
-  document.getElementById('callModal').classList.remove('active');
-  // Удаляем запись через 2с, чтобы вторая сторона увидела статус
-  if (toRemove) setTimeout(() => db.ref('calls/' + toRemove).remove().catch(()=>{}), 2000);
-}
-
-async function setupPeerConnection(targetUser, isReceiver = false) {
-  const configuration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-  peerConnection = new RTCPeerConnection(configuration);
+async function setupPeer({ video }) {
+  const config = { iceServers: ICE_SERVERS, iceCandidatePoolSize: 10 };
+  call.peer = new RTCPeerConnection(config);
 
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+    call.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
   } catch (err) {
-    alert('Нет доступа к микрофону!');
-    window.endCall();
+    alert('Нет доступа к ' + (video ? 'камере/микрофону' : 'микрофону') + '!');
+    return false;
+  }
+
+  call.localStream.getTracks().forEach(track => call.peer.addTrack(track, call.localStream));
+
+  if (video) {
+    const lv = document.getElementById('localVideo');
+    lv.srcObject = call.localStream;
+    lv.classList.add('active');
+  }
+
+  call.peer.ontrack = (e) => {
+    const stream = e.streams[0];
+    if (!stream) return;
+    if (call.video) {
+      const rv = document.getElementById('remoteVideo');
+      if (!rv.srcObject) rv.srcObject = new MediaStream();
+      rv.srcObject.addTrack(e.track);
+      rv.play().catch(()=>{});
+      document.getElementById('callModal').classList.add('video-active');
+    } else {
+      const ra = document.getElementById('remoteAudio');
+      if (!ra.srcObject) ra.srcObject = new MediaStream();
+      ra.srcObject.addTrack(e.track);
+      ra.play().catch(()=>{});
+    }
+    document.getElementById('callStatus').textContent = 'В разговоре';
+  };
+
+  call.peer.oniceconnectionstatechange = () => {
+    if (!call.peer) return;
+    const s = call.peer.iceConnectionState;
+    if (s === 'connected' || s === 'completed') {
+      document.getElementById('callStatus').textContent = 'В разговоре';
+    }
+    if (s === 'disconnected' || s === 'failed' || s === 'closed') {
+      cleanupCall();
+    }
+  };
+
+  call.peer.onicecandidate = (e) => {
+    if (e.candidate && call.ref) {
+      const key = call.isCaller ? 'callerCandidates' : 'receiverCandidates';
+      call.ref.child(key).push(e.candidate.toJSON());
+    }
+  };
+
+  // Удалённые ICE-кандидаты
+  const remoteKey = call.isCaller ? 'receiverCandidates' : 'callerCandidates';
+  call.remoteCandListener = call.ref.child(remoteKey).on('child_added', async (snap) => {
+    const cand = snap.val();
+    if (!cand) return;
+    if (!call.remoteDescSet) {
+      call.candidateQueue.push(cand);
+    } else if (call.peer) {
+      try { await call.peer.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
+    }
+  });
+
+  return true;
+}
+
+async function flushCandidates() {
+  while (call.candidateQueue.length && call.peer) {
+    const cand = call.candidateQueue.shift();
+    try { await call.peer.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
+  }
+}
+
+function setupCallListener() {
+  if (!call.ref) return;
+  if (call.peerListener) call.ref.off('value', call.peerListener);
+  call.peerListener = call.ref.on('value', async (snap) => {
+    const data = snap.val();
+    if (!data) { cleanupCall(); return; }
+
+    if (data.status === 'declined') {
+      if (call.isCaller) alert('Собеседник отклонил звонок');
+      cleanupCall();
+      return;
+    }
+    if (data.status === 'ended' || data.status === 'missed') {
+      cleanupCall();
+      return;
+    }
+
+    if (data.status === 'accepted') {
+      if (call.ringTimer) { clearTimeout(call.ringTimer); call.ringTimer = null; }
+      const st = document.getElementById('callStatus').textContent;
+      if (st === 'Звоним...' || st === 'Видеозвонок...') {
+        document.getElementById('callStatus').textContent = 'Соединение...';
+      }
+    }
+
+    // Caller: получить answer
+    if (call.isCaller && data.answer && call.peer && !call.remoteDescSet) {
+      try {
+        await call.peer.setRemoteDescription(new RTCSessionDescription(data.answer));
+        call.remoteDescSet = true;
+        flushCandidates();
+      } catch(e) { console.warn(e); }
+    }
+
+    // Receiver: обработать offer (если acceptCall ещё не сделал)
+    if (!call.isCaller && data.offer && call.peer && !call.remoteDescSet) {
+      try {
+        await call.peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+        call.remoteDescSet = true;
+        const answer = await call.peer.createAnswer();
+        await call.peer.setLocalDescription(answer);
+        await call.ref.update({ answer: { type: answer.type, sdp: answer.sdp } });
+        flushCandidates();
+      } catch(e) { console.warn(e); }
+    }
+  });
+}
+
+window.acceptCall = async function() {
+  if (!call.id) return;
+  if (call.ringTimer) { clearTimeout(call.ringTimer); call.ringTimer = null; }
+
+  const ok = await setupPeer({ video: call.video });
+  if (!ok) {
+    try { await call.ref.update({ status: 'declined' }); } catch(e){}
+    cleanupCall();
     return;
   }
 
-  peerConnection.ontrack = (event) => {
-    document.getElementById('remoteAudio').srcObject = event.streams[0];
-    document.getElementById('callStatus').textContent = 'Идет разговор...';
-  };
-
-  peerConnection.oniceconnectionstatechange = () => {
-    if (!peerConnection) return;
-    if (['disconnected', 'failed', 'closed'].includes(peerConnection.iceConnectionState)) {
-      endCallCleanup();
-    }
-  };
-
-  peerConnection.onicecandidate = (event) => {
-    if (event.candidate && callDocRef) {
-      callDocRef.child(isCaller ? 'callerCandidates' : 'receiverCandidates').push().set(event.candidate.toJSON());
-    }
-  };
-
-  if (isCaller) {
-    const offer = await peerConnection.createOffer();
-    await peerConnection.setLocalDescription(offer);
-    callDocRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
-
-    callDocRef.on('value', async snap => {
-      const data = snap.val();
-      if (!data || !data.answer) return;
-      if (peerConnection && !peerConnection.currentRemoteDescription) {
-        try { await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer)); } catch(e){}
-      }
-    });
-  } else {
-    const snap = await callDocRef.once('value');
+  try {
+    const snap = await call.ref.once('value');
     const data = snap.val();
     if (data && data.offer) {
-      try {
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-        callDocRef.update({ answer: { type: answer.type, sdp: answer.sdp } });
-      } catch(e){ console.warn(e); }
+      await call.peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+      call.remoteDescSet = true;
+      const answer = await call.peer.createAnswer();
+      await call.peer.setLocalDescription(answer);
+      await call.ref.update({ status: 'accepted', answer: { type: answer.type, sdp: answer.sdp } });
+      flushCandidates();
     }
+  } catch(e) { console.warn(e); }
+
+  document.getElementById('callStatus').textContent = 'Соединение...';
+  document.getElementById('incomingCallActions').style.display = 'none';
+  document.getElementById('activeCallActions').style.display = 'flex';
+  setupCallListener();
+};
+
+window.declineCall = function() {
+  if (call.ref) { try { call.ref.update({ status: 'declined' }); } catch(e){} }
+  cleanupCall();
+};
+
+window.endCall = function() {
+  if (call.ref) { try { call.ref.update({ status: 'ended' }); } catch(e){} }
+  cleanupCall();
+};
+
+function cleanupCall() {
+  if (call.peerListener && call.ref) {
+    try { call.ref.off('value', call.peerListener); } catch(e){}
+  }
+  if (call.remoteCandListener && call.ref) {
+    try {
+      call.ref.child('callerCandidates').off('child_added', call.remoteCandListener);
+      call.ref.child('receiverCandidates').off('child_added', call.remoteCandListener);
+    } catch(e){}
+  }
+  if (call.peer) { try { call.peer.close(); } catch(e){} }
+  if (call.localStream) { call.localStream.getTracks().forEach(t => t.stop()); }
+  if (call.ringTimer) { clearTimeout(call.ringTimer); }
+
+  // Снять onDisconnect и запланировать удаление
+  const refToRemove = call.ref;
+  if (refToRemove) {
+    try { refToRemove.onDisconnect().cancel(); } catch(e){}
+    setTimeout(() => { try { refToRemove.remove(); } catch(e){} }, 2000);
   }
 
-  const remoteCandidatesRef = callDocRef.child(isCaller ? 'receiverCandidates' : 'callerCandidates');
-  remoteCandidatesRef.on('child_added', async snap => {
-    const candidate = snap.val();
-    if (candidate && peerConnection) {
-      try { await peerConnection.addIceCandidate(new RTCIceCandidate(candidate)); } catch(e){}
-    }
-  });
+  // Сброс UI
+  const rv = document.getElementById('remoteVideo');
+  const ra = document.getElementById('remoteAudio');
+  const lv = document.getElementById('localVideo');
+  if (rv) { rv.srcObject = null; }
+  if (ra) { ra.srcObject = null; }
+  if (lv) { lv.srcObject = null; lv.classList.remove('active'); }
+  document.getElementById('callModal').classList.remove('active');
+  document.getElementById('callModal').classList.remove('video-active');
+
+  // Сброс состояния
+  call = {
+    id: null, ref: null, isCaller: false, video: false,
+    peer: null, localStream: null, remoteUser: null,
+    peerListener: null, ringTimer: null,
+    candidateQueue: [], remoteDescSet: false,
+    remoteCandListener: null
+  };
 }
 
+/* ============================================================
+   UI ЗВОНКА (аватар + декорации)
+   ============================================================ */
+function showCallUI(targetUser, video, mode) {
+  const avatarEl = document.getElementById('callAvatar');
+  const nameEl = document.getElementById('callName');
+  const statusEl = document.getElementById('callStatus');
+
+  nameEl.textContent = '@' + targetUser;
+  statusEl.textContent = mode === 'incoming'
+    ? 'Входящий звонок'
+    : (video ? 'Видеозвонок...' : 'Звоним...');
+  avatarEl.innerHTML = escapeHtml((targetUser[0] || '?').toUpperCase());
+  renderCallDecorations(DEFAULT_DECORATION);
+
+  // Подгружаем аватар и декорации собеседника
+  db.ref('users/' + targetUser).once('value').then(s => {
+    const u = s.val();
+    if (!u || call.remoteUser !== targetUser) return;
+    if (u.avatar) {
+      avatarEl.innerHTML = `<img src="${escapeHtml(safeUrl(u.avatar))}" alt="">`;
+    } else {
+      avatarEl.innerHTML = escapeHtml(((u.name || targetUser)[0] || '?').toUpperCase());
+    }
+    if (u.decoration) renderCallDecorations(u.decoration);
+  });
+
+  document.getElementById('incomingCallActions').style.display = mode === 'incoming' ? 'flex' : 'none';
+  document.getElementById('activeCallActions').style.display = mode === 'incoming' ? 'none' : 'flex';
+
+  document.getElementById('callVideoContainer').classList.toggle('active', video);
+  document.getElementById('callModal').classList.remove('video-active');
+  document.getElementById('localVideo').classList.remove('active');
+
+  document.getElementById('callModal').classList.add('active');
+}
+
+function renderCallDecorations(decoration) {
+  const container = document.getElementById('callDecorContainer');
+  const deco = decoration || DEFAULT_DECORATION;
+  const positions = [
+    { dx: '-60px', delay: '0s' },
+    { dx: '60px', delay: '0.5s' },
+    { dx: '-95px', delay: '1.0s' },
+    { dx: '95px', delay: '1.5s' },
+    { dx: '-30px', delay: '2.0s' },
+    { dx: '30px', delay: '2.5s' },
+  ];
+  let html = '';
+  positions.forEach(p => {
+    html += `<div class="call-decor-item" style="--dx:${p.dx}; animation-delay:${p.delay};">${escapeHtml(deco)}</div>`;
+  });
+  container.innerHTML = html;
+}
+
+/* ============================================================
+   BEFORE UNLOAD
+   ============================================================ */
 window.addEventListener('beforeunload', () => {
-  if (activeCallId && callDocRef) {
-    try { callDocRef.update({ status: 'ended' }); } catch(e){}
+  if (call.id && call.ref) {
+    try { call.ref.update({ status: 'ended' }); } catch(e){}
   }
 });
 </script>
