@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -47,10 +46,7 @@
   .avatar { width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold; flex-shrink:0; position:relative; overflow:visible; z-index:1; }
   .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
   
-  /* Текст поверх смайликов */
-  .chat-info { flex:1; overflow:hidden; position:relative; z-index:2; background:var(--white); padding-left: 2px; }
-  .chat-item:active .chat-info { background:var(--gray-bg); }
-  
+  .chat-info { flex:1; overflow:hidden; position:relative; z-index:2; pointer-events:none; }
   .chat-info .name { font-weight:700; font-size:17px; color:var(--black); margin-bottom:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .admin-badge { background:var(--red); color:var(--white); font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; }
   .danger-badge { background:orange; color:var(--white); font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; }
@@ -125,8 +121,7 @@
   .member-name { font-weight:600; font-size:15px; }
   .member-actions button { background:none; border:none; font-size:20px; cursor:pointer; margin-left:10px; padding:5px; }
 
-  /* Рандомные украшения аватара */
-  .decor-container { position:absolute; inset:-10px; pointer-events:none; overflow:visible; z-index:-1; }
+  .decor-container { position:absolute; inset:-10px; pointer-events:none; overflow:visible; z-index:3; }
   .decor-item { position:absolute; font-size:16px; animation: floatUpRandom 3s infinite ease-in-out; opacity:0; }
   
   @keyframes floatUpRandom {
@@ -136,7 +131,6 @@
     100% { transform: translate(calc(var(--dx, 0px) * 2), calc(var(--dy, -10px) * 2)) scale(0.8); opacity:0; }
   }
 
-  /* === CALL MODAL === */
   #callModal { position:fixed; inset:0; background:rgba(10,10,15,0.94); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:99999; color:white; overflow:hidden; }
   #callModal.active { display:flex; }
 
@@ -316,12 +310,12 @@
     <header class="glass">
       <span class="back" id="backBtn">←</span>
       <div class="avatar" id="chatAvatar" style="width:40px;height:40px;font-size:16px; background:var(--accent);">?</div>
-      <div id="chatInfoTrigger" style="cursor:pointer; position:relative; z-index:2;">
+      <div id="chatInfoTrigger" style="cursor:pointer; position:relative; z-index:4;">
         <div style="font-weight:700;font-size:16px;" id="chatName">Чат</div>
         <div style="color:var(--gray-text);font-size:12px; display:flex; align-items:center; gap:4px;" id="chatStatus"></div>
       </div>
       
-      <div style="display:flex; gap:6px; margin-left:auto; position:relative; z-index:2;">
+      <div style="display:flex; gap:6px; margin-left:auto; position:relative; z-index:4;">
         <div class="call-btn audio" id="callBtnAudio" title="Аудиозвонок" style="display:none;">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
         </div>
@@ -422,6 +416,1467 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <script>
-const _0x4ab144=_0x3f32;(function(_0x2e5743,_0xdd43a9){const _0x2bc438=_0x3f32,_0x370b88=_0x2e5743();while(!![]){try{const _0xe3f9b0=-parseInt(_0x2bc438(0x1ca))/0x1*(-parseInt(_0x2bc438(0x1a1))/0x2)+parseInt(_0x2bc438(0x275))/0x3+parseInt(_0x2bc438(0x17b))/0x4+parseInt(_0x2bc438(0x1bb))/0x5*(-parseInt(_0x2bc438(0x27a))/0x6)+parseInt(_0x2bc438(0x16c))/0x7+parseInt(_0x2bc438(0x244))/0x8*(parseInt(_0x2bc438(0x13d))/0x9)+parseInt(_0x2bc438(0xfb))/0xa*(-parseInt(_0x2bc438(0x18e))/0xb);if(_0xe3f9b0===_0xdd43a9)break;else _0x370b88['push'](_0x370b88['shift']());}catch(_0x4419f6){_0x370b88['push'](_0x370b88['shift']());}}}(_0x21ea,0x4f758));const firebaseConfig={'apiKey':_0x4ab144(0x17d),'authDomain':_0x4ab144(0x273),'databaseURL':_0x4ab144(0x2a0),'projectId':_0x4ab144(0x1d9),'storageBucket':_0x4ab144(0x127)};firebase[_0x4ab144(0x119)](firebaseConfig);const db=firebase[_0x4ab144(0x184)]();let storage=null;try{storage=firebase[_0x4ab144(0x10f)]();}catch(_0x5a4460){console[_0x4ab144(0x104)]('Storage\x20недоступен:',_0x5a4460);}const CASEY_USERNAME=_0x4ab144(0x197),MAX_STICKERS=0x32,MAX_MSG_LEN=0xfa0,MAX_FILE_MB=0x19,CALL_TIMEOUT_MS=0xea60,DEFAULT_DECORATION='✨',METERED_DOMAIN='caseychat.metered.live',METERED_API_KEY=_0x4ab144(0x27f);let ICE_SERVERS=[{'urls':'stun:stun.l.google.com:19302'},{'urls':_0x4ab144(0x1b3)}];fetch(_0x4ab144(0x229)[_0x4ab144(0x148)](METERED_DOMAIN,_0x4ab144(0x147))[_0x4ab144(0x148)](METERED_API_KEY))['then'](_0x7e5f67=>_0x7e5f67[_0x4ab144(0x220)]())['then'](_0x13fd3f=>{const _0x1113fc=_0x4ab144;Array[_0x1113fc(0x117)](_0x13fd3f)&&_0x13fd3f[_0x1113fc(0x11c)]&&(ICE_SERVERS=_0x13fd3f,console['log'](_0x1113fc(0x27e),_0x13fd3f[_0x1113fc(0x11c)]));})[_0x4ab144(0x1e2)](_0x2e1132=>console[_0x4ab144(0x104)]('[TURN]\x20Metered\x20fetch\x20failed,\x20using\x20STUN\x20fallback:',_0x2e1132));let currentUser=localStorage[_0x4ab144(0x152)](_0x4ab144(0x10a))||'',currentUserData={},activeChatId=null,activeChatType=_0x4ab144(0x13f),activeChatName='',activeChatRef=null,activeStatusRef=null,allChats=[],activeMsgId=null,currentFilter=_0x4ab144(0x1b9),customStickers=[],openingChatId=null,call={'id':null,'ref':null,'isCaller':![],'video':![],'peer':null,'localStream':null,'remoteUser':null,'peerListener':null,'ringTimer':null,'candidateQueue':[],'remoteDescSet':![],'remoteCandListener':null};function escapeHtml(_0x6e32f4){const _0x4c7465=_0x4ab144;return String(_0x6e32f4??'')[_0x4c7465(0x1ea)](/&/g,_0x4c7465(0x1fd))['replace'](/</g,'&lt;')['replace'](/>/g,_0x4c7465(0x1e1))[_0x4c7465(0x1ea)](/"/g,_0x4c7465(0x131))['replace'](/'/g,_0x4c7465(0x295));}function safeUrl(_0x405075){const _0x4f864e=_0x4ab144;if(!_0x405075)return'';const _0x11e343=String(_0x405075)['trim']();if(/^https?:\/\//i[_0x4f864e(0x1e5)](_0x11e343))return _0x11e343;return'';}function formatTime(_0x22631a){const _0x1b8cbd=_0x4ab144;if(!_0x22631a)return'';try{return new Date(_0x22631a)[_0x1b8cbd(0x231)]('ru-RU',{'hour':_0x1b8cbd(0x1ad),'minute':_0x1b8cbd(0x1ad)});}catch{return'';}}function generateSalt(){const _0x4dcab1=_0x4ab144,_0x24764f=crypto[_0x4dcab1(0x207)](new Uint8Array(0x10));return Array[_0x4dcab1(0x272)](_0x24764f)[_0x4dcab1(0x18a)](_0x29a045=>_0x29a045[_0x4dcab1(0x1ae)](0x10)[_0x4dcab1(0x23b)](0x2,'0'))[_0x4dcab1(0x293)]('');}async function hashPassword(_0x3b30fd,_0x1fedee){const _0x469a48=_0x4ab144;if(!crypto?.[_0x469a48(0x1a4)])return(_0x1fedee||'')+':'+_0x3b30fd;const _0x4a9473=new TextEncoder()['encode']((_0x1fedee||'')+_0x3b30fd),_0x531f60=await crypto[_0x469a48(0x1a4)][_0x469a48(0x21f)](_0x469a48(0x185),_0x4a9473);return Array[_0x469a48(0x272)](new Uint8Array(_0x531f60))['map'](_0x43f0c5=>_0x43f0c5[_0x469a48(0x1ae)](0x10)[_0x469a48(0x23b)](0x2,'0'))[_0x469a48(0x293)]('');}function looksLikeHash(_0x50d600){const _0x4c1f87=_0x4ab144;return typeof _0x50d600==='string'&&_0x50d600[_0x4c1f87(0x11c)]===0x40&&/^[0-9a-f]+$/['test'](_0x50d600);}function makeRegId(){const _0x48c6bf=_0x4ab144,_0x135f78=crypto[_0x48c6bf(0x207)](new Uint32Array(0x1))[0x0];return _0x135f78%0x174876e800;}async function uploadToServer(_0x33a65a){const _0x7e5ad5=_0x4ab144;if(!storage)throw new Error(_0x7e5ad5(0x195));const _0x41506e=(_0x33a65a[_0x7e5ad5(0x1f1)][_0x7e5ad5(0x15f)]('.')['pop']()||_0x7e5ad5(0x164))[_0x7e5ad5(0x15a)](),_0x43372f=_0x7e5ad5(0x19a)[_0x7e5ad5(0x148)](currentUser,'/')[_0x7e5ad5(0x148)](Date[_0x7e5ad5(0x262)](),'_')[_0x7e5ad5(0x148)](Math[_0x7e5ad5(0x100)]()[_0x7e5ad5(0x1ae)](0x24)[_0x7e5ad5(0x1f0)](0x2),'.')['concat'](_0x41506e),_0x2723ee=storage[_0x7e5ad5(0x175)](_0x43372f);return await _0x2723ee[_0x7e5ad5(0x190)](_0x33a65a),await _0x2723ee[_0x7e5ad5(0x13c)]();}function getAvatarHtml(_0x5a2a1f,_0x85db7){const _0x1433d5=_0x4ab144;if(!_0x5a2a1f)return escapeHtml(_0x85db7||'?');let _0x5cf24f=_0x5a2a1f[_0x1433d5(0x1a7)]?_0x1433d5(0x19b)[_0x1433d5(0x148)](escapeHtml(safeUrl(_0x5a2a1f[_0x1433d5(0x1a7)])),'\x22\x20alt=\x22\x22>'):escapeHtml(_0x85db7||'?'),_0x553acc='';if(_0x5a2a1f['decoration']){const _0x3bfa5a=escapeHtml(_0x5a2a1f[_0x1433d5(0x237)]);_0x553acc='<div\x20class=\x22decor-container\x22>';for(let _0x50c128=0x0;_0x50c128<0x2;_0x50c128++){const _0x5158fb=Math[_0x1433d5(0x100)]()*0x28+0x32,_0x5bdbe2=Math[_0x1433d5(0x100)]()*0x3c+0x14,_0x27cf55=(Math[_0x1433d5(0x100)]()*0x3)['toFixed'](0x1)+'s',_0x3a5785=(Math[_0x1433d5(0x100)]()*0x2+0x2)[_0x1433d5(0x1df)](0x1)+'s',_0x12677a=(Math[_0x1433d5(0x100)]()*0x14-0xa)[_0x1433d5(0x1df)](0x0)+'px',_0x53c207=(Math[_0x1433d5(0x100)]()*-0x14-0xa)['toFixed'](0x0)+'px';_0x553acc+=_0x1433d5(0x102)[_0x1433d5(0x148)](_0x5158fb,'%;\x0a\x20\x20\x20\x20\x20\x20\x20\x20left:\x20')['concat'](_0x5bdbe2,_0x1433d5(0x10c))[_0x1433d5(0x148)](_0x27cf55,';\x0a\x20\x20\x20\x20\x20\x20\x20\x20animation-duration:\x20')[_0x1433d5(0x148)](_0x3a5785,_0x1433d5(0x12c))[_0x1433d5(0x148)](_0x12677a,_0x1433d5(0x2b1))['concat'](_0x53c207,';\x0a\x20\x20\x20\x20\x20\x20\x22>')[_0x1433d5(0x148)](_0x3bfa5a,_0x1433d5(0x1fb));}_0x553acc+=_0x1433d5(0x1fb);}return _0x5cf24f+_0x553acc;}function setTheme(_0x52d497){const _0x2f0519=_0x4ab144;document[_0x2f0519(0x206)][_0x2f0519(0x2a2)][_0x2f0519(0x284)](_0x2f0519(0x25f),_0x52d497),localStorage[_0x2f0519(0x183)](_0x2f0519(0x22f),_0x52d497);}const savedTheme=localStorage[_0x4ab144(0x152)](_0x4ab144(0x22f));if(savedTheme)setTheme(savedTheme);window[_0x4ab144(0x122)]=async function(){const _0x5e6cc2=_0x4ab144,_0x5090fb=document[_0x5e6cc2(0x14d)](_0x5e6cc2(0x1fe))['value'][_0x5e6cc2(0x1cd)]()[_0x5e6cc2(0x15a)]()[_0x5e6cc2(0x1ea)](/[^a-z0-9_]/g,''),_0x3863c4=document[_0x5e6cc2(0x14d)](_0x5e6cc2(0x230))[_0x5e6cc2(0x161)];if(_0x5090fb[_0x5e6cc2(0x11c)]<0x3)return alert('Юзернейм\x20от\x203\x20символов');if(_0x3863c4[_0x5e6cc2(0x11c)]<0x3)return alert(_0x5e6cc2(0x25d));const _0xb81e68=document[_0x5e6cc2(0x14d)](_0x5e6cc2(0x23c));_0xb81e68[_0x5e6cc2(0x2a2)][_0x5e6cc2(0x108)]='flex',setTimeout(()=>_0xb81e68[_0x5e6cc2(0x156)][_0x5e6cc2(0x1c5)]('active'),0xa);try{const _0x2d6ec7=await db[_0x5e6cc2(0x175)]('users/'+_0x5090fb)['once'](_0x5e6cc2(0x161));if(_0x2d6ec7[_0x5e6cc2(0x116)]()){const _0x182340=_0x2d6ec7[_0x5e6cc2(0x1f9)]();if(_0x182340[_0x5e6cc2(0x1e9)])throw new Error('Вы\x20заблокированы\x20админом\x20Casey!');let _0x25932d=![],_0x185402=![],_0x14eb14=null,_0x4cdeb8=null;if(_0x182340[_0x5e6cc2(0x17e)]){const _0x1c7414=await hashPassword(_0x3863c4,_0x182340[_0x5e6cc2(0x17e)]);_0x25932d=_0x182340[_0x5e6cc2(0x234)]===_0x1c7414;}else{if(looksLikeHash(_0x182340['password'])){const _0x2a8375=await hashPassword(_0x3863c4,'');_0x25932d=_0x182340[_0x5e6cc2(0x234)]===_0x2a8375,_0x25932d&&(_0x185402=!![],_0x14eb14=generateSalt(),_0x4cdeb8=await hashPassword(_0x3863c4,_0x14eb14));}else _0x25932d=_0x182340[_0x5e6cc2(0x234)]===_0x3863c4,_0x25932d&&(_0x185402=!![],_0x14eb14=generateSalt(),_0x4cdeb8=await hashPassword(_0x3863c4,_0x14eb14));}if(!_0x25932d)throw new Error('Неверный\x20пароль!');_0x185402&&await db[_0x5e6cc2(0x175)]('users/'+_0x5090fb)[_0x5e6cc2(0x25b)]({'password':_0x4cdeb8,'passwordSalt':_0x14eb14}),currentUser=_0x5090fb,localStorage[_0x5e6cc2(0x183)](_0x5e6cc2(0x10a),_0x5090fb),currentUserData=_0x182340,setTimeout(()=>initApp(),0x258);}else{if(_0x5090fb===CASEY_USERNAME)throw new Error(_0x5e6cc2(0x20b));const _0x24e071=generateSalt(),_0x2584f8=await hashPassword(_0x3863c4,_0x24e071),_0x3cca44=makeRegId();currentUser=_0x5090fb,localStorage[_0x5e6cc2(0x183)]('kc_user',_0x5090fb),currentUserData={'name':_0x5090fb,'username':_0x5090fb,'bio':'','password':_0x2584f8,'passwordSalt':_0x24e071,'regId':_0x3cca44,'premium':![],'blocked':![],'hiddenMsgs':{}},await db[_0x5e6cc2(0x175)](_0x5e6cc2(0x21c)+_0x5090fb)[_0x5e6cc2(0x20e)](currentUserData),setTimeout(()=>initApp(),0x258);}}catch(_0x19a0e9){setTimeout(()=>{const _0x2eb4c9=_0x5e6cc2;_0xb81e68['classList']['remove'](_0x2eb4c9(0x120)),setTimeout(()=>_0xb81e68[_0x2eb4c9(0x2a2)]['display']=_0x2eb4c9(0x134),0x12c),alert(_0x19a0e9['message']);},0x190);}},window[_0x4ab144(0x133)]=function(){const _0x24dfcb=_0x4ab144;localStorage[_0x24dfcb(0x26d)]('kc_user'),window[_0x24dfcb(0x263)]['reload']();},window[_0x4ab144(0x19f)]=function(){const _0x509044=_0x4ab144;startTypewriter(),bindStaticEvents(),currentUser&&db[_0x509044(0x175)](_0x509044(0x21c)+currentUser)[_0x509044(0x1fa)]('value')[_0x509044(0x199)](_0x1c4aed=>{const _0x41250b=_0x509044;if(_0x1c4aed[_0x41250b(0x116)]())initApp();else localStorage[_0x41250b(0x26d)]('kc_user'),window[_0x41250b(0x263)][_0x41250b(0x17f)]();})[_0x509044(0x1e2)](()=>{const _0x257ddd=_0x509044;localStorage[_0x257ddd(0x26d)]('kc_user'),window[_0x257ddd(0x263)][_0x257ddd(0x17f)]();});};function startTypewriter(){const _0x351632=_0x4ab144,_0x225893=_0x351632(0x1e0),_0x3e6f50=document[_0x351632(0x14d)](_0x351632(0x111));_0x3e6f50[_0x351632(0xfd)]='',_0x3e6f50[_0x351632(0x156)]['add'](_0x351632(0x107));let _0x268671=0x0;function _0x11c2bd(){const _0x4d31dd=_0x351632;_0x268671<_0x225893['length']?(_0x3e6f50[_0x4d31dd(0xfd)]+=_0x225893['charAt'](_0x268671),_0x268671++,setTimeout(_0x11c2bd,0x50)):_0x3e6f50[_0x4d31dd(0x156)][_0x4d31dd(0x1cb)](_0x4d31dd(0x107));}setTimeout(_0x11c2bd,0x12c);}function initApp(){const _0x4ce83f=_0x4ab144;document[_0x4ce83f(0x14d)](_0x4ce83f(0x23c))[_0x4ce83f(0x156)]['remove']('active'),setTimeout(()=>{const _0x21f9ad=_0x4ce83f;document[_0x21f9ad(0x14d)]('loadingScreen')[_0x21f9ad(0x2a2)][_0x21f9ad(0x108)]=_0x21f9ad(0x134);},0x12c),document[_0x4ce83f(0x14d)]('loginScreen')['style'][_0x4ce83f(0x108)]=_0x4ce83f(0x134),document[_0x4ce83f(0x14d)]('mainApp')[_0x4ce83f(0x2a2)][_0x4ce83f(0x108)]='flex';const _0x107f05=db['ref'](_0x4ce83f(0x241));_0x107f05['on'](_0x4ce83f(0x161),_0x2f7443=>{const _0xbb01e6=_0x4ce83f;if(_0x2f7443[_0xbb01e6(0x1f9)]()===!![]){const _0x1c4a3e=db[_0xbb01e6(0x175)](_0xbb01e6(0x286)+currentUser);_0x1c4a3e[_0xbb01e6(0x283)]()[_0xbb01e6(0x20e)]({'state':'offline'}),_0x1c4a3e[_0xbb01e6(0x20e)]({'state':_0xbb01e6(0x16f)});}}),db[_0x4ce83f(0x175)](_0x4ce83f(0x21c)+currentUser)['on'](_0x4ce83f(0x161),_0x38ab00=>{const _0x2062ab=_0x4ce83f;currentUserData=_0x38ab00[_0x2062ab(0x1f9)]()||{};if(currentUserData[_0x2062ab(0x1e9)]){alert('Вы\x20заблокированы'),localStorage['removeItem'](_0x2062ab(0x10a)),window['location'][_0x2062ab(0x17f)]();return;}updateUI(),customStickers=Array[_0x2062ab(0x117)](currentUserData[_0x2062ab(0x14c)])?currentUserData['customStickers']:[],renderStickers(),renderChatList(currentFilter);}),currentUser===CASEY_USERNAME&&(document['getElementById'](_0x4ce83f(0x177))[_0x4ce83f(0x2a2)][_0x4ce83f(0x108)]=_0x4ce83f(0x142)),db[_0x4ce83f(0x175)](_0x4ce83f(0x18b))['on'](_0x4ce83f(0x161),_0x53c440=>{const _0x436939=_0x4ce83f;allChats=[],_0x53c440[_0x436939(0x12d)](_0x221268=>{const _0x3cc622=_0x436939,_0xffc1bf=_0x221268['val']();if(_0xffc1bf[_0x3cc622(0xf8)]&&_0xffc1bf[_0x3cc622(0xf8)][_0x3cc622(0x1d4)](currentUser))allChats[_0x3cc622(0x176)]({'id':_0x221268[_0x3cc622(0x158)],..._0xffc1bf});}),renderChatList(currentFilter);}),listenForIncomingCalls();}function _0x3f32(_0x322fa6,_0x92dfd7){_0x322fa6=_0x322fa6-0xf8;const _0x21ea21=_0x21ea();let _0x3f32bd=_0x21ea21[_0x322fa6];return _0x3f32bd;}function _0x21ea(){const _0x1e91eb=['replace','remoteDescSet','[data-action=\x22rename\x22]','stickerFileInput','className','cancelCreateBtn','slice','name','profUsername','appendChild','reaction','saveCustomSticker','image/','filterChats','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<input\x20id=\x22renameInput\x22\x20placeholder=\x22Как\x20назвать?\x22\x20value=\x22','val','once','</div>','Максимум\x205\x20МБ','&amp;','loginUser','call_','saveProfileBtn','\x22>⋯</div>','msgInput','child_changed','sendMsg','change','documentElement','getRandomValues','bio','[data-sticker]','declineCallBtn','Этот\x20юзернейм\x20защищён','uploadAvatar','profBio','set','div','renameUser','theme','микрофону','closed','Enter',';\x0a\x20\x20\x20\x20\x20\x20animation-duration:\x20','.tg-settings-item[data-tab=\x22profile\x22]','files','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22member-item\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div><span\x20class=\x22member-name\x22>@','addMemberInput','.name','[data-action]','users/','В\x20разговоре','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20','digest','json','unread','saveStickerBtn','channel','<button\x20data-action=\x22removeMember\x22\x20data-user=\x22','remoteCandListener','deleteUserChat','chatName','Исключить\x20','https://','createModal','click','url','\x22></video></div>','oniceconnectionstatechange','kc_theme_color','loginPass','toLocaleTimeString','chat-item','addMember','password','savedNames','callStatus','decoration','flex','querySelectorAll','offer','padStart','loadingScreen','size','searchUser','setDecoration','⭐\x20Админ','.info/connected','Входящий\x20звонок','peer','4482536ERKmfe','<div\x20style=\x22color:var(--accent);\x20font-size:12px;\x20margin-top:4px;\x22>#','child','user_','ontrack','owner','customStickerModal','<div\x20class=\x22avatar\x22>','Удалить\x20НАВСЕГДА?','Максимум\x20','createType','setName','answer','<div\x20class=\x22msg\x20sticker\x22><div\x20class=\x22sticker-content\x22>','\x20МБ','isMe','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22margin-top:15px;\x20border-top:1px\x20solid\x20var(--border);\x20padding-top:15px;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20id=\x22addMemberInput\x22\x20placeholder=\x22Добавить\x20@юзернейм\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20data-action=\x22addMember\x22\x20style=\x22background:var(--green);\x22>Добавить\x20участника</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20data-action=\x22deleteGroup\x22\x20style=\x22background:var(--red);\x22>Удалить\x20','Опасный!','Не\x20указано','profAvatar','declineCall','missed','makeAdmin','update','chatAvatar','Пароль\x20от\x203\x20символов','</div></div>','--accent','outgoing','clearUserChat','now','location','avatarUpload','markDangerous','<div\x20class=\x22call-decor-item\x22\x20style=\x22\x0a\x20\x20\x20\x20\x20\x20--dx:\x20','unblockUserInput','openChat','ringing','fileInput','getUserMedia','<div\x20class=\x22chat-info\x22><div\x20class=\x22name\x22>','removeItem','[data-add-sticker]','.name-text','messages/','❌\x20Ошибка\x20загрузки:\x20','from','caseychat.firebaseapp.com','unblockUserBtn','670602zpoVQh','sendSticker','video/','blockUser','admins','114QEyTef','Только\x20изображения\x20и\x20видео','.msg-actions-btn','/hiddenMsgs/','[TURN]\x20Metered\x20servers\x20loaded:','_9K7x67sTGQ6btOyoMD---myK_0BjX_P5aJbeb-Slx500Izz','/unread/','Не\x20удалось\x20загрузить\x20аватар:\x20','transaction','onDisconnect','setProperty','группа','status/','chatListContainer','Звоним...','deleteMsgForAll','onicecandidate','<div\x20class=\x22avatar\x22\x20style=\x22background:#007AFF\x22>📢</div>','<div\x20class=\x22msg\x20sticker\x22><div\x20class=\x22sticker-content\x22><img\x20src=\x22','Очистить\x20всю\x20историю\x20сообщений?','канал','setRemoteDescription','createElement','dangerUserInput','ringTimer','join','acceptCall','&#39;','Видеозвонок...','showMsgActions','innerHTML','<span\x20style=\x22width:8px;height:8px;background:gray;border-radius:50%;display:inline-block;\x22></span>\x20не\x20в\x20сети','profName','candidateQueue','insertAdjacentHTML','receiverCandidates','msgActionModal','stopPropagation','https://caseychat-default-rtdb.firebaseio.com','createOffer','style','them','timestamp','sticker','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22member-actions\x22>','[data-theme]','profile','remoteUser','beforeunload','video-active','calls','callerCandidates','incomingCallActions','Соединение...','\x20<span\x20class=\x22danger-badge\x22>⚠️</span>',';\x0a\x20\x20\x20\x20\x20\x20\x20\x20--dy:\x20','.avatar','.filters\x20button','members','chatStatus','\x20символов','20830rgDVMK','startsWith','textContent','Ошибка\x20отправки:\x20','isCaller','random','group','<div\x20class=\x22decor-item\x22\x20style=\x22\x0a\x20\x20\x20\x20\x20\x20\x20\x20top:\x20','receiver','warn','text','remoteAudio','cursor','display','callAvatar','kc_user','addCustomSticker','%;\x0a\x20\x20\x20\x20\x20\x20\x20\x20animation-delay:\x20','toJSON','Заблокирован!','storage',';\x0a\x20\x20\x20\x20\x20\x20margin-left:\x20','typewriterText','logoutBtn','switchTab','track','filter','exists','isArray','Звонки\x20доступны\x20только\x20в\x20личных\x20чатах!','initializeApp','<div\x20class=\x22msg-actions-btn\x22\x20data-msg-id=\x22','backBtn','length','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20','decorSelect','candidate','active','\x22\x20title=\x22Назначить\x20админом\x22>👑</button>','doLogin','tab','incoming','sendBtn','isConnected','caseychat.appspot.com','stickerPanel','grid','Не\x20найдено!','msg_',';\x0a\x20\x20\x20\x20\x20\x20\x20\x20--dx:\x20','forEach','setBio','messages','nav-','&quot;','Нельзя!','logout','none','querySelector','unblockUser','\x22><img\x20src=\x22','startSearch','blockUserInput','isDangerous','acceptCallBtn','getDownloadURL','9TMUqhE','completed','user','mediaDevices','state','block','.danger-badge','chatInfoModal','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22color:var(--gray-text);\x22>@','Только\x20администраторы\x20могут\x20писать!','/api/v1/turn/credentials?apiKey=','concat','</span>','<span\x20style=\x22width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;\x22></span>\x20в\x20сети','blockUserBtn','customStickers','getElementById','target','callModal','openChatInfo','regId','getItem','Личный\x20чат','Только\x20изображения','closest','classList','srcObject','key','<div\x20class=\x22avatar\x22\x20style=\x22background:#5856D6\x22>👥</div>','toLowerCase','Уже\x20в\x20группе!','video','addReactionTo','deleteForAllBtn','split','Канал','value','calls/','Без\x20описания','bin','ended','nav\x20button','cancelStickerBtn','closeChat','\x0a\x20\x20\x20\x20\x20\x20\x20\x20<h3>Профиль</h3>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22text-align:center;\x20margin-bottom:15px;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22avatar\x22\x20style=\x22width:80px;height:80px;font-size:32px;margin:0\x20auto\x2010px;\x22>','close','createGroup','2890993LlarHR','off','toUpperCase','online','sort','getTracks','Чат\x20не\x20найден','declined','startCall','ref','push','adminSecretPanel','\x20стикеров','Разблокирован!','\x22\x20alt=\x22\x22>','1374372wHjeJj','uploadFile','AIzaSyCky4oagSJTfXbPxPX9J4kdyEGweU-M8','passwordSalt','reload','msgId','deleteMsgForMe','connected','setItem','database','SHA-256','caller','group_','message','removeMember','map','chats','<div\x20data-add-sticker=\x221\x22\x20style=\x22font-size:40px;\x20text-align:center;\x20cursor:pointer;\x20color:var(--accent);\x20border:2px\x20dashed\x20var(--accent);\x20border-radius:10px;\x20display:flex;\x20align-items:center;\x20justify-content:center;\x20height:60px;\x22>+</div>','hiddenMsgs','8591ZECRxR','msgActionCancelBtn','put','\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<button\x20data-action=\x22rename\x22>Переименовать</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22margin-top:15px;\x20border-top:1px\x20solid\x20var(--border);\x20padding-top:15px;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20data-action=\x22clearChat\x22\x20style=\x22background:var(--gray-text);\x22>Очистить\x20историю</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20data-action=\x22deleteChat\x22\x20style=\x22background:var(--red);\x22>Удалить\x20чат</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<button\x20data-action=\x22close\x22\x20style=\x22background:gray;\x22>Закрыть</button>\x0a\x20\x20\x20\x20\x20\x20','<div\x20class=\x22msg-reaction\x22>','peerListener','/customStickers','Firebase\x20Storage\x20недоступен','adminOnlyNotice','casey','Нельзя\x20звонить\x20самому\x20себе','then','uploads/','<img\x20src=\x22','<div\x20class=\x22msg\x20','.chat-item','stop','onload','<button\x20data-action=\x22makeAdmin\x22\x20data-user=\x22','40090zPawUk','localStream','chats/','subtle','dataset','setLocalDescription','avatar','settings','renameInput','Ошибка\x20загрузки:\x20','status','chatInfoContent','2-digit','toString','/members','toggle','endCall','<span\x20data-sticker=\x22','stun:stun1.l.google.com:19302','remoteVideo','<span\x20class=\x22name-text\x22>','iceConnectionState','sdp','deleteGroup','all','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22font-weight:700;\x20font-size:18px;\x22>','18220ARnsOP','saveProfile','deleteForMeBtn','profRegId','addEventListener','beforeend','keydown','callBtnAudio','image','Имя\x20слишком\x20длинное','add','createAnswer','</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22max-height:200px;\x20overflow-y:auto;\x20border-top:1px\x20solid\x20var(--border);\x22>','\x20<span\x20class=\x22unread-badge\x22>','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22color:var(--gray-text);\x20font-size:14px;\x20margin-top:8px;\x22>','24fRZdQc','remove','shift','trim','Группа','</span>\x20','\x20<span\x20class=\x22admin-badge\x22>Админ</span>','callBtnVideo','type','activeCallActions','includes','ServerValue','\x22\x20title=\x22Исключить\x22\x20style=\x22color:red;\x22>❌</button>','группу','chatInfoTrigger','caseychat','createName','child_added','__key','Вы\x20не\x20участник\x20этого\x20чата','addTrack','toFixed','Войдите\x20или\x20зарегистрируйтесь','&gt;','catch','Не\x20найден!','callDecorContainer','test','callName','localVideo','TIMESTAMP','blocked'];_0x21ea=function(){return _0x1e91eb;};return _0x21ea();}let staticEventsBound=![];function bindStaticEvents(){const _0x5eed60=_0x4ab144;if(staticEventsBound)return;staticEventsBound=!![],document[_0x5eed60(0x14d)](_0x5eed60(0x230))['addEventListener'](_0x5eed60(0x1c1),_0x50f50f=>{const _0x57d5c0=_0x5eed60;if(_0x50f50f['key']===_0x57d5c0(0x214))window['doLogin']();}),document[_0x5eed60(0x239)](_0x5eed60(0x2b3))[_0x5eed60(0x12d)](_0x576940=>{const _0x31253e=_0x5eed60;_0x576940[_0x31253e(0x1bf)](_0x31253e(0x22b),()=>window[_0x31253e(0x1f7)](_0x576940[_0x31253e(0x1a5)][_0x31253e(0x115)],_0x576940));}),document[_0x5eed60(0x239)](_0x5eed60(0x166))['forEach'](_0x59bf03=>{const _0x44ec63=_0x5eed60;_0x59bf03['addEventListener'](_0x44ec63(0x22b),()=>window[_0x44ec63(0x113)](_0x59bf03[_0x44ec63(0x1a5)][_0x44ec63(0x123)]));}),document[_0x5eed60(0x135)](_0x5eed60(0x216))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),()=>window[_0x5eed60(0x113)](_0x5eed60(0x2a8))),document[_0x5eed60(0x14d)]('searchUser')[_0x5eed60(0x1bf)](_0x5eed60(0x1c1),_0x474cbb=>{const _0x35794=_0x5eed60;if(_0x474cbb[_0x35794(0x158)]===_0x35794(0x214))window[_0x35794(0x138)]();}),document[_0x5eed60(0x14d)]('createFab')['addEventListener'](_0x5eed60(0x22b),()=>document[_0x5eed60(0x14d)](_0x5eed60(0x22a))[_0x5eed60(0x2a2)][_0x5eed60(0x108)]=_0x5eed60(0x238)),document[_0x5eed60(0x14d)](_0x5eed60(0x200))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),window[_0x5eed60(0x1bc)]),document[_0x5eed60(0x14d)](_0x5eed60(0x11e))[_0x5eed60(0x1bf)]('change',_0x5ddfc2=>window['setDecoration'](_0x5ddfc2['target'][_0x5eed60(0x161)])),document[_0x5eed60(0x239)](_0x5eed60(0x2a7))['forEach'](_0x260556=>_0x260556[_0x5eed60(0x1bf)](_0x5eed60(0x22b),()=>setTheme(_0x260556[_0x5eed60(0x1a5)][_0x5eed60(0x211)]))),document[_0x5eed60(0x14d)](_0x5eed60(0x112))[_0x5eed60(0x1bf)]('click',window['logout']),document[_0x5eed60(0x14d)](_0x5eed60(0x257))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),()=>document[_0x5eed60(0x14d)](_0x5eed60(0x264))[_0x5eed60(0x22b)]()),document['getElementById'](_0x5eed60(0x264))[_0x5eed60(0x1bf)](_0x5eed60(0x205),_0x4b8780=>window[_0x5eed60(0x20c)](_0x4b8780[_0x5eed60(0x14e)])),document[_0x5eed60(0x14d)](_0x5eed60(0x14b))['addEventListener'](_0x5eed60(0x22b),window[_0x5eed60(0x278)]),document[_0x5eed60(0x14d)](_0x5eed60(0x274))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),window[_0x5eed60(0x136)]),document[_0x5eed60(0x14d)]('markDangerousBtn')['addEventListener'](_0x5eed60(0x22b),window[_0x5eed60(0x265)]),document[_0x5eed60(0x14d)](_0x5eed60(0x11b))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),window[_0x5eed60(0x168)]),document[_0x5eed60(0x14d)](_0x5eed60(0x1d8))[_0x5eed60(0x1bf)]('click',window['openChatInfo']),document[_0x5eed60(0x14d)](_0x5eed60(0x1c2))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),_0x4d8fde=>{const _0x57875f=_0x5eed60;_0x4d8fde['stopPropagation'](),window[_0x57875f(0x174)](![]);}),document['getElementById'](_0x5eed60(0x1d1))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),_0xccf925=>{const _0x13d527=_0x5eed60;_0xccf925[_0x13d527(0x29f)](),window[_0x13d527(0x174)](!![]);}),document[_0x5eed60(0x14d)]('stickerBtn')['addEventListener']('click',toggleStickers),document['getElementById']('attachBtn')[_0x5eed60(0x1bf)](_0x5eed60(0x22b),()=>document[_0x5eed60(0x14d)](_0x5eed60(0x26a))['click']()),document['getElementById'](_0x5eed60(0x26a))['addEventListener']('change',_0x236654=>window[_0x5eed60(0x17c)](_0x236654[_0x5eed60(0x14e)])),document[_0x5eed60(0x14d)](_0x5eed60(0x125))['addEventListener'](_0x5eed60(0x22b),window['sendMsg']),document[_0x5eed60(0x14d)](_0x5eed60(0x202))[_0x5eed60(0x1bf)](_0x5eed60(0x1c1),_0x4c34b0=>{const _0x17d0c1=_0x5eed60;if(_0x4c34b0[_0x17d0c1(0x158)]===_0x17d0c1(0x214))window[_0x17d0c1(0x204)]();}),document[_0x5eed60(0x14d)](_0x5eed60(0x287))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),_0x20ac1f=>{const _0x2a43ba=_0x5eed60,_0x3a26bd=_0x20ac1f[_0x2a43ba(0x14e)]['closest'](_0x2a43ba(0x19d));if(!_0x3a26bd)return;window['openChat'](_0x3a26bd[_0x2a43ba(0x1a5)]['id'],_0x3a26bd[_0x2a43ba(0x1a5)][_0x2a43ba(0x1d2)],_0x3a26bd[_0x2a43ba(0x1a5)][_0x2a43ba(0x1f1)]);}),document[_0x5eed60(0x14d)](_0x5eed60(0x12f))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),_0x21e54b=>{const _0x57bd22=_0x5eed60,_0x58c877=_0x21e54b[_0x57bd22(0x14e)][_0x57bd22(0x155)](_0x57bd22(0x27c));if(!_0x58c877)return;window[_0x57bd22(0x297)](_0x58c877[_0x57bd22(0x1a5)][_0x57bd22(0x180)],_0x58c877[_0x57bd22(0x1a5)][_0x57bd22(0x253)]==='1');}),document['querySelectorAll']('#msgActionModal\x20[data-reaction]')[_0x5eed60(0x12d)](_0xe779b7=>{const _0x392cac=_0x5eed60;_0xe779b7['addEventListener'](_0x392cac(0x22b),()=>window['addReactionTo'](_0xe779b7[_0x392cac(0x1a5)][_0x392cac(0x1f4)]));}),document[_0x5eed60(0x14d)](_0x5eed60(0x1bd))[_0x5eed60(0x1bf)]('click',window[_0x5eed60(0x181)]),document['getElementById'](_0x5eed60(0x15e))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),window['deleteMsgForAll']),document['getElementById'](_0x5eed60(0x18f))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),()=>document[_0x5eed60(0x14d)](_0x5eed60(0x29e))[_0x5eed60(0x2a2)][_0x5eed60(0x108)]=_0x5eed60(0x134)),document[_0x5eed60(0x14d)](_0x5eed60(0x128))['addEventListener']('click',_0x841f=>{const _0x544b44=_0x5eed60;if(_0x841f[_0x544b44(0x14e)]['closest'](_0x544b44(0x26e))){window[_0x544b44(0x10b)]();return;}const _0x129937=_0x841f['target'][_0x544b44(0x155)](_0x544b44(0x209));if(_0x129937)window[_0x544b44(0x276)](_0x129937[_0x544b44(0x1a5)]['sticker']);}),document[_0x5eed60(0x14d)](_0x5eed60(0x222))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),window[_0x5eed60(0x1f5)]),document[_0x5eed60(0x14d)](_0x5eed60(0x167))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),()=>document[_0x5eed60(0x14d)](_0x5eed60(0x24a))[_0x5eed60(0x2a2)][_0x5eed60(0x108)]=_0x5eed60(0x134)),document[_0x5eed60(0x14d)]('createGroupBtn')[_0x5eed60(0x1bf)](_0x5eed60(0x22b),window[_0x5eed60(0x16b)]),document[_0x5eed60(0x14d)](_0x5eed60(0x1ef))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),()=>document[_0x5eed60(0x14d)](_0x5eed60(0x22a))[_0x5eed60(0x2a2)][_0x5eed60(0x108)]='none'),document[_0x5eed60(0x14d)](_0x5eed60(0x1ac))[_0x5eed60(0x1bf)](_0x5eed60(0x22b),_0x3fb4cb=>{const _0x464837=_0x5eed60,_0x3404f1=_0x3fb4cb[_0x464837(0x14e)][_0x464837(0x155)](_0x464837(0x21b));if(!_0x3404f1)return;const _0x3c2023=_0x3404f1['dataset']['action'],_0x25a8dd=_0x3404f1[_0x464837(0x1a5)][_0x464837(0x13f)];if(_0x3c2023==='makeAdmin')window[_0x464837(0x25a)](_0x25a8dd);else{if(_0x3c2023===_0x464837(0x189))window[_0x464837(0x189)](_0x25a8dd);else{if(_0x3c2023===_0x464837(0x16a))document[_0x464837(0x14d)](_0x464837(0x144))[_0x464837(0x2a2)][_0x464837(0x108)]=_0x464837(0x134);}}}),document['getElementById'](_0x5eed60(0x13b))[_0x5eed60(0x1bf)]('click',window[_0x5eed60(0x294)]),document['getElementById'](_0x5eed60(0x20a))[_0x5eed60(0x1bf)]('click',window[_0x5eed60(0x258)]),document[_0x5eed60(0x14d)]('endCallBtn')[_0x5eed60(0x1bf)](_0x5eed60(0x22b),window[_0x5eed60(0x1b1)]);}function updateUI(){const _0x251768=_0x4ab144;if(!currentUserData[_0x251768(0x1f1)])return;const _0x58bdab=(String(currentUserData[_0x251768(0x1f1)])[0x0]||'?')[_0x251768(0x16e)]();document[_0x251768(0x14d)](_0x251768(0x257))[_0x251768(0x298)]=getAvatarHtml(currentUserData,_0x58bdab),document[_0x251768(0x14d)](_0x251768(0x29a))[_0x251768(0x298)]=escapeHtml(currentUserData['name'])+(currentUser===CASEY_USERNAME?_0x251768(0x1d0):''),document[_0x251768(0x14d)](_0x251768(0x1f2))[_0x251768(0xfd)]='@'+currentUser,document['getElementById'](_0x251768(0x1be))[_0x251768(0xfd)]='#'+String(currentUserData[_0x251768(0x151)]||0x0)['padStart'](0xb,'0'),document[_0x251768(0x14d)](_0x251768(0x20d))[_0x251768(0xfd)]=currentUserData[_0x251768(0x208)]||_0x251768(0x256),document[_0x251768(0x14d)](_0x251768(0x24f))['value']=currentUserData[_0x251768(0x1f1)]||'',document['getElementById'](_0x251768(0x12e))[_0x251768(0x161)]=currentUserData['bio']||'',document[_0x251768(0x14d)](_0x251768(0x11e))[_0x251768(0x161)]=currentUserData[_0x251768(0x237)]||'';}window[_0x4ab144(0x23f)]=function(_0x3c301e){const _0x3ec706=_0x4ab144;db[_0x3ec706(0x175)](_0x3ec706(0x21c)+currentUser)[_0x3ec706(0x25b)]({'decoration':_0x3c301e||null});},window[_0x4ab144(0x20c)]=async function(_0x5942f1){const _0x42e844=_0x4ab144,_0x43ccee=_0x5942f1[_0x42e844(0x217)][0x0];if(!_0x43ccee)return;if(!_0x43ccee[_0x42e844(0x1d2)][_0x42e844(0xfc)](_0x42e844(0x1f6)))return _0x5942f1[_0x42e844(0x161)]='',alert('Только\x20изображения');if(_0x43ccee[_0x42e844(0x23d)]>MAX_FILE_MB*0x400*0x400)return _0x5942f1[_0x42e844(0x161)]='',alert('Максимум\x20'['concat'](MAX_FILE_MB,_0x42e844(0x252)));try{const _0x867e74=await uploadToServer(_0x43ccee);await db[_0x42e844(0x175)](_0x42e844(0x21c)+currentUser)[_0x42e844(0x25b)]({'avatar':_0x867e74});}catch(_0x2a5380){alert(_0x42e844(0x281)+_0x2a5380[_0x42e844(0x188)]);}_0x5942f1[_0x42e844(0x161)]='';},window[_0x4ab144(0x1bc)]=function(){const _0x4c9db7=_0x4ab144,_0x260877=document[_0x4c9db7(0x14d)](_0x4c9db7(0x24f))[_0x4c9db7(0x161)]['trim']();if(!_0x260877)return alert('Имя\x20не\x20может\x20быть\x20пустым');if(_0x260877[_0x4c9db7(0x11c)]>0x32)return alert(_0x4c9db7(0x1c4));const _0x14ba7b=document['getElementById']('setBio')[_0x4c9db7(0x161)]['trim']()[_0x4c9db7(0x1f0)](0x0,0xc8);db[_0x4c9db7(0x175)]('users/'+currentUser)[_0x4c9db7(0x25b)]({'name':_0x260877,'bio':_0x14ba7b}),alert('Сохранено!');},window[_0x4ab144(0x278)]=function(){const _0x36e0c5=_0x4ab144,_0x449afb=document['getElementById'](_0x36e0c5(0x139))['value'][_0x36e0c5(0x1cd)]()['toLowerCase']()[_0x36e0c5(0x1ea)]('@','');if(!_0x449afb||_0x449afb===CASEY_USERNAME)return alert(_0x36e0c5(0x132));db[_0x36e0c5(0x175)](_0x36e0c5(0x21c)+_0x449afb)[_0x36e0c5(0x1fa)]('value')[_0x36e0c5(0x199)](_0x5d2e02=>{const _0x1852c3=_0x36e0c5;if(!_0x5d2e02[_0x1852c3(0x116)]())return alert('Не\x20найден!');db[_0x1852c3(0x175)](_0x1852c3(0x21c)+_0x449afb)['update']({'blocked':!![]})[_0x1852c3(0x199)](()=>{const _0x115e38=_0x1852c3;alert(_0x115e38(0x10e)),document[_0x115e38(0x14d)](_0x115e38(0x139))[_0x115e38(0x161)]='';});});},window[_0x4ab144(0x136)]=function(){const _0x4926e5=_0x4ab144,_0x5ced0e=document[_0x4926e5(0x14d)]('unblockUserInput')[_0x4926e5(0x161)][_0x4926e5(0x1cd)]()['toLowerCase']()[_0x4926e5(0x1ea)]('@','');if(!_0x5ced0e)return;db['ref'](_0x4926e5(0x21c)+_0x5ced0e)[_0x4926e5(0x1fa)]('value')[_0x4926e5(0x199)](_0x779729=>{const _0x5eee0c=_0x4926e5;if(!_0x779729[_0x5eee0c(0x116)]())return alert(_0x5eee0c(0x1e3));db[_0x5eee0c(0x175)](_0x5eee0c(0x21c)+_0x5ced0e)['update']({'blocked':![]})[_0x5eee0c(0x199)](()=>{const _0x1f776a=_0x5eee0c;alert(_0x1f776a(0x179)),document['getElementById'](_0x1f776a(0x267))[_0x1f776a(0x161)]='';});});},window[_0x4ab144(0x265)]=function(){const _0x21db7e=_0x4ab144,_0x130c15=document['getElementById'](_0x21db7e(0x291))[_0x21db7e(0x161)][_0x21db7e(0x1cd)]()[_0x21db7e(0x15a)]()['replace']('@','');if(!_0x130c15)return;db[_0x21db7e(0x175)]('users/'+_0x130c15)[_0x21db7e(0x1fa)]('value')[_0x21db7e(0x199)](_0x5ab856=>{const _0x1dbbc7=_0x21db7e;if(!_0x5ab856['exists']())return alert('Не\x20найден!');db[_0x1dbbc7(0x175)](_0x1dbbc7(0x21c)+_0x130c15)[_0x1dbbc7(0x25b)]({'isDangerous':!![]})[_0x1dbbc7(0x199)](()=>{const _0x225f86=_0x1dbbc7;alert(_0x225f86(0x255)),document[_0x225f86(0x14d)]('dangerUserInput')[_0x225f86(0x161)]='';});});},window[_0x4ab144(0x1f7)]=function(_0x3cb7db,_0xd6be7f){const _0x2d8d70=_0x4ab144;currentFilter=_0x3cb7db,document['querySelectorAll'](_0x2d8d70(0x2b3))[_0x2d8d70(0x12d)](_0x2d3122=>_0x2d3122[_0x2d8d70(0x156)]['remove'](_0x2d8d70(0x120)));if(_0xd6be7f)_0xd6be7f[_0x2d8d70(0x156)]['add']('active');renderChatList(_0x3cb7db);};function renderChatList(_0x14b7f9){const _0x58b307=_0x4ab144,_0x54da68=document[_0x58b307(0x14d)](_0x58b307(0x287));_0x54da68[_0x58b307(0x298)]='';let _0x527c4e=allChats;if(_0x14b7f9==='groups')_0x527c4e=allChats[_0x58b307(0x115)](_0x58b499=>_0x58b499['type']===_0x58b307(0x101)||_0x58b499['type']===_0x58b307(0x223));_0x527c4e[_0x58b307(0x12d)](_0x4a7e17=>{const _0x2316dc=_0x58b307,_0x39bb93=_0x4a7e17['type']===_0x2316dc(0x13f)?(_0x4a7e17[_0x2316dc(0xf8)]||[])['find'](_0x473b79=>_0x473b79!==currentUser)||_0x4a7e17[_0x2316dc(0x1f1)]:_0x4a7e17[_0x2316dc(0x1f1)],_0x1149ce=document['createElement'](_0x2316dc(0x20f));_0x1149ce['className']=_0x2316dc(0x232),_0x1149ce['dataset']['id']=_0x4a7e17['id'],_0x1149ce[_0x2316dc(0x1a5)][_0x2316dc(0x1d2)]=_0x4a7e17[_0x2316dc(0x1d2)],_0x1149ce[_0x2316dc(0x1a5)]['name']=_0x39bb93;const _0x365758=_0x4a7e17[_0x2316dc(0x221)]&&_0x4a7e17[_0x2316dc(0x221)][currentUser]||0x0,_0x19b5fd=_0x4a7e17[_0x2316dc(0x1d2)]===_0x2316dc(0x13f)&&currentUserData[_0x2316dc(0x235)]&&currentUserData[_0x2316dc(0x235)][_0x39bb93]||null;let _0x4cb24a=_0x2316dc(0x1b5)[_0x2316dc(0x148)](escapeHtml(_0x19b5fd||_0x39bb93),_0x2316dc(0x149));_0x4a7e17[_0x2316dc(0x1d2)]===_0x2316dc(0x13f)&&_0x39bb93===CASEY_USERNAME&&(_0x4cb24a+=_0x2316dc(0x1d0));if(_0x365758>0x0)_0x4cb24a+=_0x2316dc(0x1c8)['concat'](_0x365758,_0x2316dc(0x149));const _0x6e706e=_0x4a7e17[_0x2316dc(0x1d2)]===_0x2316dc(0x13f)?_0x2316dc(0x24b)['concat'](escapeHtml((_0x39bb93[0x0]||'?')['toUpperCase']()),'</div>'):_0x4a7e17[_0x2316dc(0x1d2)]==='channel'?_0x2316dc(0x28b):_0x2316dc(0x159),_0x18aaca=_0x4a7e17[_0x2316dc(0x1d2)]===_0x2316dc(0x13f)?_0x2316dc(0x153):_0x4a7e17[_0x2316dc(0x1d2)]===_0x2316dc(0x223)?_0x2316dc(0x160):_0x2316dc(0x1ce);_0x1149ce[_0x2316dc(0x298)]=''['concat'](_0x6e706e,_0x2316dc(0x26c))[_0x2316dc(0x148)](_0x4cb24a,'</div><div\x20class=\x22last\x22>')[_0x2316dc(0x148)](_0x18aaca,_0x2316dc(0x25e)),_0x54da68[_0x2316dc(0x1f3)](_0x1149ce),_0x4a7e17[_0x2316dc(0x1d2)]===_0x2316dc(0x13f)&&db[_0x2316dc(0x175)](_0x2316dc(0x21c)+_0x39bb93)[_0x2316dc(0x1fa)](_0x2316dc(0x161))[_0x2316dc(0x199)](_0x4f32bd=>{const _0x4ab3fb=_0x2316dc;if(!_0x1149ce[_0x4ab3fb(0x126)])return;const _0x4d720e=_0x4f32bd[_0x4ab3fb(0x1f9)]();if(!_0x4d720e)return;const _0x26403f=_0x1149ce[_0x4ab3fb(0x135)](_0x4ab3fb(0x26f));if(_0x26403f&&!_0x19b5fd&&_0x4d720e[_0x4ab3fb(0x1f1)])_0x26403f[_0x4ab3fb(0xfd)]=_0x4d720e[_0x4ab3fb(0x1f1)];if(_0x4d720e[_0x4ab3fb(0x13a)]){const _0x485073=_0x1149ce['querySelector'](_0x4ab3fb(0x21a));_0x485073&&!_0x485073[_0x4ab3fb(0x135)](_0x4ab3fb(0x143))&&_0x485073[_0x4ab3fb(0x29c)](_0x4ab3fb(0x1c0),_0x4ab3fb(0x2b0));}const _0xef9c1e=_0x1149ce[_0x4ab3fb(0x135)](_0x4ab3fb(0x2b2));if(_0xef9c1e)_0xef9c1e[_0x4ab3fb(0x298)]=getAvatarHtml(_0x4d720e,(_0x4d720e['name']||_0x39bb93)[0x0]['toUpperCase']());});});}window[_0x4ab144(0x138)]=function(){const _0x4e7b42=_0x4ab144,_0x6f8c02=document[_0x4e7b42(0x14d)](_0x4e7b42(0x23e))[_0x4e7b42(0x161)]['trim']()[_0x4e7b42(0x15a)]()['replace']('@','');if(!_0x6f8c02)return;db[_0x4e7b42(0x175)](_0x4e7b42(0x21c)+_0x6f8c02)[_0x4e7b42(0x1fa)](_0x4e7b42(0x161))['then'](_0x1f6a28=>{const _0x30fc5d=_0x4e7b42;if(_0x1f6a28['exists']()){const _0x147376=_0x30fc5d(0x247)+[currentUser,_0x6f8c02][_0x30fc5d(0x170)]()['join']('_');db[_0x30fc5d(0x175)](_0x30fc5d(0x1a3)+_0x147376)[_0x30fc5d(0x1fa)](_0x30fc5d(0x161))[_0x30fc5d(0x199)](_0x715c3f=>{const _0x1e2fdc=_0x30fc5d;if(!_0x715c3f[_0x1e2fdc(0x116)]())db[_0x1e2fdc(0x175)](_0x1e2fdc(0x1a3)+_0x147376)['set']({'name':_0x6f8c02,'type':_0x1e2fdc(0x13f),'members':[currentUser,_0x6f8c02]});window[_0x1e2fdc(0x268)](_0x147376,_0x1e2fdc(0x13f),_0x6f8c02);}),document[_0x30fc5d(0x14d)](_0x30fc5d(0x23e))[_0x30fc5d(0x161)]='';return;}db[_0x30fc5d(0x175)]('chats')[_0x30fc5d(0x1fa)]('value')[_0x30fc5d(0x199)](_0xee0669=>{const _0x5ef0b9=_0x30fc5d;let _0x1e9113=null;_0xee0669[_0x5ef0b9(0x12d)](_0x16fd72=>{const _0x4cbb53=_0x5ef0b9,_0x239cf5=_0x16fd72['val']();_0x239cf5['type']===_0x4cbb53(0x223)&&String(_0x239cf5[_0x4cbb53(0x1f1)]||'')[_0x4cbb53(0x15a)]()[_0x4cbb53(0x1d4)](_0x6f8c02)&&(_0x1e9113={'id':_0x16fd72[_0x4cbb53(0x158)],..._0x239cf5});});if(_0x1e9113)window[_0x5ef0b9(0x268)](_0x1e9113['id'],'channel',_0x1e9113['name']),document[_0x5ef0b9(0x14d)]('searchUser')['value']='';else alert(_0x5ef0b9(0x12a));});});},window[_0x4ab144(0x16b)]=function(){const _0x3d239e=_0x4ab144,_0x3073ae=document['getElementById'](_0x3d239e(0x1da))[_0x3d239e(0x161)][_0x3d239e(0x1cd)]();if(!_0x3073ae)return alert('Введите\x20название');if(_0x3073ae[_0x3d239e(0x11c)]>0x32)return alert('Название\x20слишком\x20длинное');const _0x514e0e=document['getElementById'](_0x3d239e(0x24e))[_0x3d239e(0x161)],_0x53814a=_0x3d239e(0x187)+Date[_0x3d239e(0x262)]()+'_'+Math[_0x3d239e(0x100)]()[_0x3d239e(0x1ae)](0x24)[_0x3d239e(0x1f0)](0x2,0x6);db[_0x3d239e(0x175)](_0x3d239e(0x1a3)+_0x53814a)[_0x3d239e(0x20e)]({'name':_0x3073ae,'type':_0x514e0e,'owner':currentUser,'admins':[currentUser],'members':[currentUser]})[_0x3d239e(0x199)](()=>{const _0x18ee0e=_0x3d239e;document[_0x18ee0e(0x14d)](_0x18ee0e(0x22a))['style'][_0x18ee0e(0x108)]=_0x18ee0e(0x134),document[_0x18ee0e(0x14d)](_0x18ee0e(0x1da))[_0x18ee0e(0x161)]='',window[_0x18ee0e(0x268)](_0x53814a,_0x514e0e,_0x3073ae);});},window[_0x4ab144(0x268)]=async function(_0x1bee2b,_0x174b5e,_0x3a7a33){const _0x8a91fc=_0x4ab144;if(openingChatId===_0x1bee2b)return;openingChatId=_0x1bee2b;try{const _0x51ffde=await db[_0x8a91fc(0x175)](_0x8a91fc(0x1a3)+_0x1bee2b)['once'](_0x8a91fc(0x161)),_0x21c9b3=_0x51ffde[_0x8a91fc(0x1f9)]();if(!_0x21c9b3)return alert(_0x8a91fc(0x172));if(!_0x21c9b3[_0x8a91fc(0xf8)]||!_0x21c9b3['members']['includes'](currentUser)){if(_0x21c9b3['type']!==_0x8a91fc(0x223))return alert(_0x8a91fc(0x1dd));}activeChatId=_0x1bee2b,activeChatType=_0x174b5e,activeChatName=_0x3a7a33;const _0x5ccdb3=document['getElementById']('chatWindow');_0x5ccdb3[_0x8a91fc(0x2a2)][_0x8a91fc(0x108)]='flex',setTimeout(()=>_0x5ccdb3[_0x8a91fc(0x156)][_0x8a91fc(0x1c5)](_0x8a91fc(0x120)),0xa),document[_0x8a91fc(0x14d)](_0x8a91fc(0x12f))[_0x8a91fc(0x298)]='';const _0x334ec6=document['getElementById'](_0x8a91fc(0x227)),_0x50d07c=document['getElementById'](_0x8a91fc(0x25c)),_0x39d7ca=document['getElementById'](_0x8a91fc(0x1c2)),_0xccfe6a=document[_0x8a91fc(0x14d)](_0x8a91fc(0x1d1));if(_0x174b5e===_0x8a91fc(0x13f)){_0x39d7ca['style'][_0x8a91fc(0x108)]=_0x8a91fc(0x238),_0xccfe6a['style'][_0x8a91fc(0x108)]=_0x8a91fc(0x238);const _0x133eda=currentUserData[_0x8a91fc(0x235)]&&currentUserData[_0x8a91fc(0x235)][_0x3a7a33]||null;_0x334ec6[_0x8a91fc(0xfd)]=_0x133eda||_0x3a7a33,_0x50d07c['innerHTML']=escapeHtml((_0x3a7a33[0x0]||'?')['toUpperCase']()),db[_0x8a91fc(0x175)](_0x8a91fc(0x21c)+_0x3a7a33)[_0x8a91fc(0x1fa)]('value')[_0x8a91fc(0x199)](_0x2a5b3f=>{const _0x370497=_0x8a91fc;if(activeChatId!==_0x1bee2b)return;const _0x787659=_0x2a5b3f[_0x370497(0x1f9)]();if(!_0x787659)return;if(!_0x133eda&&_0x787659['name'])_0x334ec6[_0x370497(0xfd)]=_0x787659['name'];if(_0x787659[_0x370497(0x13a)])_0x334ec6[_0x370497(0x29c)](_0x370497(0x1c0),'\x20<span\x20class=\x22danger-badge\x22\x20style=\x22font-size:12px;\x22>⚠️</span>');_0x50d07c['innerHTML']=getAvatarHtml(_0x787659,(_0x787659[_0x370497(0x1f1)]||_0x3a7a33)[0x0][_0x370497(0x16e)]());});}else _0x39d7ca[_0x8a91fc(0x2a2)][_0x8a91fc(0x108)]=_0x8a91fc(0x134),_0xccfe6a[_0x8a91fc(0x2a2)]['display']=_0x8a91fc(0x134),_0x334ec6[_0x8a91fc(0xfd)]=_0x3a7a33,_0x50d07c['textContent']=_0x174b5e===_0x8a91fc(0x223)?'📢':'👥';const _0x178f61=document['getElementById'](_0x8a91fc(0xf9));activeStatusRef&&(activeStatusRef[_0x8a91fc(0x16d)](),activeStatusRef=null);_0x174b5e===_0x8a91fc(0x13f)?(activeStatusRef=db[_0x8a91fc(0x175)]('status/'+_0x3a7a33),activeStatusRef['on'](_0x8a91fc(0x161),_0x285bb8=>{const _0x16cd0d=_0x8a91fc,_0x58c4d6=_0x285bb8[_0x16cd0d(0x1f9)]();_0x178f61['innerHTML']=_0x58c4d6&&_0x58c4d6[_0x16cd0d(0x141)]===_0x16cd0d(0x16f)?_0x16cd0d(0x14a):_0x16cd0d(0x299);})):_0x178f61['textContent']=_0x174b5e===_0x8a91fc(0x223)?_0x8a91fc(0x28e):_0x8a91fc(0x285);const _0x4c7de8=_0x21c9b3[_0x8a91fc(0x249)]===currentUser||_0x21c9b3[_0x8a91fc(0x279)]&&_0x21c9b3['admins'][_0x8a91fc(0x1d4)](currentUser);_0x21c9b3[_0x8a91fc(0x1d2)]===_0x8a91fc(0x223)&&!_0x4c7de8?(document['getElementById']('inputBar')[_0x8a91fc(0x2a2)][_0x8a91fc(0x108)]=_0x8a91fc(0x134),document[_0x8a91fc(0x14d)]('adminOnlyNotice')[_0x8a91fc(0x2a2)][_0x8a91fc(0x108)]=_0x8a91fc(0x142)):(document[_0x8a91fc(0x14d)]('inputBar')['style'][_0x8a91fc(0x108)]='flex',document[_0x8a91fc(0x14d)](_0x8a91fc(0x196))[_0x8a91fc(0x2a2)]['display']='none');db[_0x8a91fc(0x175)]('chats/'+_0x1bee2b+_0x8a91fc(0x280)+currentUser)['set'](0x0);activeChatRef&&(activeChatRef[_0x8a91fc(0x16d)](),activeChatRef=null);activeChatRef=db[_0x8a91fc(0x175)](_0x8a91fc(0x270)+_0x1bee2b);let _0x4920c0=0x0;try{const _0x5845b1=await db[_0x8a91fc(0x175)]('chats/'+_0x1bee2b+'/clearedAt/'+currentUser)['once'](_0x8a91fc(0x161));_0x4920c0=_0x5845b1['val']()||0x0;}catch(_0x183811){}const _0x20386c=_0x1bee2b,_0x23ef05=document['getElementById'](_0x8a91fc(0x12f));function _0x208562(_0x1620d0){const _0x18b5ef=_0x8a91fc;if(!_0x1620d0)return!![];if(_0x1620d0[_0x18b5ef(0x2a4)]&&_0x1620d0['timestamp']<_0x4920c0)return!![];if(currentUserData['hiddenMsgs']&&currentUserData[_0x18b5ef(0x18d)][_0x1620d0['__key']])return!![];return![];}activeChatRef['on'](_0x8a91fc(0x1db),_0x319dfa=>{const _0x3162f3=_0x8a91fc;if(activeChatId!==_0x20386c)return;const _0x8ba367=_0x319dfa[_0x3162f3(0x1f9)]();if(!_0x8ba367)return;_0x8ba367[_0x3162f3(0x1dc)]=_0x319dfa[_0x3162f3(0x158)];if(_0x208562(_0x8ba367))return;renderMessage(_0x8ba367,_0x319dfa['key']),_0x23ef05['scrollTop']=_0x23ef05['scrollHeight'],_0x8ba367['from']!==currentUser&&db['ref'](_0x3162f3(0x1a3)+_0x20386c+_0x3162f3(0x280)+currentUser)['set'](0x0);}),activeChatRef['on'](_0x8a91fc(0x203),_0x51722e=>{const _0x42a78a=_0x8a91fc;if(activeChatId!==_0x20386c)return;const _0x45539b=_0x51722e['val'](),_0x3ab8ea=document[_0x42a78a(0x14d)](_0x42a78a(0x12b)+_0x51722e[_0x42a78a(0x158)]);if(!_0x45539b){_0x3ab8ea?.[_0x42a78a(0x1cb)]();return;}_0x45539b[_0x42a78a(0x1dc)]=_0x51722e[_0x42a78a(0x158)];if(_0x208562(_0x45539b)){_0x3ab8ea?.[_0x42a78a(0x1cb)]();return;}if(_0x3ab8ea)_0x3ab8ea['remove']();renderMessage(_0x45539b,_0x51722e[_0x42a78a(0x158)]);}),activeChatRef['on']('child_removed',_0x46734f=>{const _0x208529=_0x8a91fc;document[_0x208529(0x14d)](_0x208529(0x12b)+_0x46734f[_0x208529(0x158)])?.[_0x208529(0x1cb)]();});}finally{openingChatId=null;}},window[_0x4ab144(0x168)]=function(){const _0x1e5727=_0x4ab144,_0x480ba3=document[_0x1e5727(0x14d)]('chatWindow');_0x480ba3[_0x1e5727(0x156)]['remove'](_0x1e5727(0x120)),setTimeout(()=>{const _0x5cba14=_0x1e5727;_0x480ba3[_0x5cba14(0x2a2)][_0x5cba14(0x108)]=_0x5cba14(0x134);},0x15e),activeChatRef&&(activeChatRef[_0x1e5727(0x16d)](),activeChatRef=null),activeStatusRef&&(activeStatusRef[_0x1e5727(0x16d)](),activeStatusRef=null),activeChatId=null,activeChatType=_0x1e5727(0x13f),activeChatName='';};function renderMessage(_0x33154b,_0x288924){const _0x412b73=_0x4ab144;if(!_0x33154b)return;const _0x36b7c4=_0x33154b[_0x412b73(0x272)]===currentUser,_0x515713=document[_0x412b73(0x290)](_0x412b73(0x20f));_0x515713[_0x412b73(0x1ee)]='msg-wrapper\x20'[_0x412b73(0x148)](_0x36b7c4?'me':_0x412b73(0x2a3)),_0x515713['id']=_0x412b73(0x12b)+_0x288924;let _0x2955a8='';if(_0x33154b['type']==='sticker')/^https?:\/\//i[_0x412b73(0x1e5)](String(_0x33154b['text']))?_0x2955a8=_0x412b73(0x28c)[_0x412b73(0x148)](escapeHtml(safeUrl(_0x33154b[_0x412b73(0x105)])),'\x22\x20alt=\x22\x22></div></div>'):_0x2955a8=_0x412b73(0x251)[_0x412b73(0x148)](escapeHtml(_0x33154b[_0x412b73(0x105)]),_0x412b73(0x25e));else{if(_0x33154b[_0x412b73(0x1d2)]===_0x412b73(0x1c3)&&_0x33154b[_0x412b73(0x22c)])_0x2955a8=_0x412b73(0x19c)[_0x412b73(0x148)](_0x36b7c4?'me':_0x412b73(0x2a3),_0x412b73(0x137))[_0x412b73(0x148)](escapeHtml(safeUrl(_0x33154b[_0x412b73(0x22c)])),'\x22\x20alt=\x22\x22></div>');else _0x33154b[_0x412b73(0x1d2)]===_0x412b73(0x15c)&&_0x33154b[_0x412b73(0x22c)]?_0x2955a8='<div\x20class=\x22msg\x20'[_0x412b73(0x148)](_0x36b7c4?'me':'them','\x22><video\x20controls\x20src=\x22')[_0x412b73(0x148)](escapeHtml(safeUrl(_0x33154b[_0x412b73(0x22c)])),_0x412b73(0x22d)):_0x2955a8='<div\x20class=\x22msg\x20'['concat'](_0x36b7c4?'me':_0x412b73(0x2a3),'\x22>')[_0x412b73(0x148)](escapeHtml(_0x33154b['text']||''),'</div>');}const _0x29aeb7=formatTime(_0x33154b[_0x412b73(0x2a4)]),_0x1d79ca=_0x33154b[_0x412b73(0x1f4)]?_0x412b73(0x192)[_0x412b73(0x148)](escapeHtml(_0x33154b[_0x412b73(0x1f4)]),'</div>'):'',_0x9e8755=_0x33154b[_0x412b73(0x1d2)]===_0x412b73(0x2a5)?'':'<div\x20class=\x22msg-time\x22>'['concat'](_0x29aeb7,'</div>');_0x515713[_0x412b73(0x298)]=''[_0x412b73(0x148)](_0x2955a8)[_0x412b73(0x148)](_0x9e8755)['concat'](_0x1d79ca,_0x412b73(0x11a))[_0x412b73(0x148)](escapeHtml(_0x288924),'\x22\x20data-is-me=\x22')['concat'](_0x36b7c4?'1':'0',_0x412b73(0x201)),document['getElementById'](_0x412b73(0x12f))[_0x412b73(0x1f3)](_0x515713);}window['showMsgActions']=function(_0x315969,_0x1c5de4){const _0x273003=_0x4ab144;activeMsgId=_0x315969,document[_0x273003(0x14d)](_0x273003(0x29e))[_0x273003(0x2a2)][_0x273003(0x108)]=_0x273003(0x238),document['getElementById'](_0x273003(0x15e))[_0x273003(0x2a2)][_0x273003(0x108)]=_0x1c5de4?_0x273003(0x142):_0x273003(0x134);},window['deleteMsgForMe']=function(){const _0x431605=_0x4ab144;if(!activeMsgId)return;db[_0x431605(0x175)]('users/'+currentUser+_0x431605(0x27d)+activeMsgId)['set'](!![]),document[_0x431605(0x14d)]('msg_'+activeMsgId)?.[_0x431605(0x1cb)](),document[_0x431605(0x14d)](_0x431605(0x29e))[_0x431605(0x2a2)]['display']='none';},window[_0x4ab144(0x289)]=async function(){const _0x342e4a=_0x4ab144;if(!activeMsgId||!activeChatId)return;if(!confirm('Удалить\x20сообщение\x20у\x20всех?\x20Это\x20необратимо.'))return;try{const _0x39efdb=await db[_0x342e4a(0x175)](_0x342e4a(0x270)+activeChatId+'/'+activeMsgId)[_0x342e4a(0x1fa)](_0x342e4a(0x161)),_0x1433a6=_0x39efdb['val']();if(!_0x1433a6||_0x1433a6['from']!==currentUser)return alert('Можно\x20удалять\x20только\x20свои\x20сообщения');await db[_0x342e4a(0x175)]('messages/'+activeChatId+'/'+activeMsgId)[_0x342e4a(0x1cb)]();}catch(_0x55ae36){alert('Ошибка:\x20'+_0x55ae36[_0x342e4a(0x188)]);}document[_0x342e4a(0x14d)](_0x342e4a(0x29e))[_0x342e4a(0x2a2)][_0x342e4a(0x108)]='none';},window[_0x4ab144(0x15d)]=async function(_0x12c76e){const _0x412a4c=_0x4ab144;if(!activeMsgId||!activeChatId)return;try{await db[_0x412a4c(0x175)](_0x412a4c(0x270)+activeChatId+'/'+activeMsgId)[_0x412a4c(0x25b)]({'reaction':_0x12c76e||null});}catch(_0x20228f){}document['getElementById'](_0x412a4c(0x29e))[_0x412a4c(0x2a2)][_0x412a4c(0x108)]='none';};function toggleStickers(){const _0xde9200=_0x4ab144,_0x5eae38=document['getElementById']('stickerPanel');_0x5eae38[_0xde9200(0x2a2)][_0xde9200(0x108)]=_0x5eae38[_0xde9200(0x2a2)]['display']===_0xde9200(0x129)?_0xde9200(0x134):_0xde9200(0x129);}window[_0x4ab144(0x276)]=function(_0x1b00d1){const _0x146255=_0x4ab144;if(!activeChatId)return;const _0x7703cd=activeChatId;db[_0x146255(0x175)](_0x146255(0x270)+_0x7703cd)[_0x146255(0x176)]({'from':currentUser,'text':_0x1b00d1,'type':_0x146255(0x2a5),'timestamp':firebase[_0x146255(0x184)][_0x146255(0x1d5)][_0x146255(0x1e8)]}),incrementUnread(_0x7703cd),toggleStickers();};function incrementUnread(_0x437998){const _0x32bfc5=_0x4ab144;if(!_0x437998)return;db[_0x32bfc5(0x175)](_0x32bfc5(0x1a3)+_0x437998+_0x32bfc5(0x1af))[_0x32bfc5(0x1fa)](_0x32bfc5(0x161))[_0x32bfc5(0x199)](_0x22631f=>{const _0x576ad6=_0x32bfc5,_0x59dfeb=_0x22631f[_0x576ad6(0x1f9)]()||[];_0x59dfeb[_0x576ad6(0x12d)](_0x524a56=>{const _0x3a4518=_0x576ad6;_0x524a56!==currentUser&&db[_0x3a4518(0x175)](_0x3a4518(0x1a3)+_0x437998+'/unread/'+_0x524a56)[_0x3a4518(0x282)](_0x142772=>(_0x142772||0x0)+0x1);});})[_0x32bfc5(0x1e2)](()=>{});}function renderStickers(){const _0x310bec=_0x4ab144,_0x291cfe=document['getElementById'](_0x310bec(0x128));let _0x59b28c=_0x310bec(0x18c);['🐶','🐱','🔥','❤️'][_0x310bec(0x12d)](_0x2558d1=>{const _0x1e190=_0x310bec;_0x59b28c+=_0x1e190(0x1b2)[_0x1e190(0x148)](escapeHtml(_0x2558d1),'\x22>')['concat'](_0x2558d1,_0x1e190(0x149));}),customStickers[_0x310bec(0x12d)](_0x39aca6=>{const _0x3c34bc=_0x310bec,_0x2c04c3=safeUrl(_0x39aca6);if(_0x2c04c3)_0x59b28c+=_0x3c34bc(0x19b)[_0x3c34bc(0x148)](escapeHtml(_0x2c04c3),'\x22\x20data-sticker=\x22')[_0x3c34bc(0x148)](escapeHtml(_0x2c04c3),_0x3c34bc(0x17a));}),_0x291cfe['innerHTML']=_0x59b28c;}window[_0x4ab144(0x10b)]=function(){const _0x2b4597=_0x4ab144;if(customStickers[_0x2b4597(0x11c)]>=MAX_STICKERS)return alert('Максимум\x20'['concat'](MAX_STICKERS,_0x2b4597(0x178)));document[_0x2b4597(0x14d)](_0x2b4597(0x24a))[_0x2b4597(0x2a2)]['display']=_0x2b4597(0x238);},window[_0x4ab144(0x1f5)]=async function(){const _0x2edc9d=_0x4ab144,_0x297b8e=document['getElementById'](_0x2edc9d(0x1ed))['files'][0x0];if(!_0x297b8e)return alert('Выберите\x20файл');if(!_0x297b8e['type']['startsWith'](_0x2edc9d(0x1f6)))return alert(_0x2edc9d(0x154));if(_0x297b8e['size']>0x5*0x400*0x400)return alert(_0x2edc9d(0x1fc));try{const _0x33ce2b=await uploadToServer(_0x297b8e);customStickers['push'](_0x33ce2b),await db['ref'](_0x2edc9d(0x21c)+currentUser+_0x2edc9d(0x194))['set'](customStickers),document[_0x2edc9d(0x14d)](_0x2edc9d(0x24a))[_0x2edc9d(0x2a2)][_0x2edc9d(0x108)]=_0x2edc9d(0x134),document[_0x2edc9d(0x14d)](_0x2edc9d(0x1ed))[_0x2edc9d(0x161)]='',renderStickers();}catch(_0x21c450){alert(_0x2edc9d(0x1aa)+_0x21c450[_0x2edc9d(0x188)]);}},window['sendMsg']=async function(){const _0x5ec33a=_0x4ab144,_0x1c3274=document[_0x5ec33a(0x14d)](_0x5ec33a(0x202))[_0x5ec33a(0x161)]['trim']();if(!_0x1c3274)return;const _0x2813e1=activeChatId;if(!_0x2813e1)return;if(_0x1c3274[_0x5ec33a(0x11c)]>MAX_MSG_LEN)return alert(_0x5ec33a(0x24d)[_0x5ec33a(0x148)](MAX_MSG_LEN,_0x5ec33a(0xfa)));try{const _0x549689=await db[_0x5ec33a(0x175)](_0x5ec33a(0x1a3)+_0x2813e1)[_0x5ec33a(0x1fa)](_0x5ec33a(0x161)),_0x1cf11e=_0x549689[_0x5ec33a(0x1f9)]();if(!_0x1cf11e)return;if(_0x1cf11e['type']===_0x5ec33a(0x223)){const _0x40f304=_0x1cf11e['owner']===currentUser||_0x1cf11e['admins']&&_0x1cf11e[_0x5ec33a(0x279)]['includes'](currentUser);if(!_0x40f304)return alert(_0x5ec33a(0x146));}await db['ref'](_0x5ec33a(0x270)+_0x2813e1)[_0x5ec33a(0x176)]({'from':currentUser,'text':_0x1c3274,'type':'text','timestamp':firebase[_0x5ec33a(0x184)]['ServerValue'][_0x5ec33a(0x1e8)]}),incrementUnread(_0x2813e1),document['getElementById'](_0x5ec33a(0x202))[_0x5ec33a(0x161)]='';}catch(_0x187050){alert(_0x5ec33a(0xfe)+_0x187050['message']);}},window[_0x4ab144(0x17c)]=async function(_0x798c24){const _0x1bbccc=_0x4ab144,_0x296a7b=_0x798c24[_0x1bbccc(0x217)][0x0];if(!_0x296a7b)return;const _0x473dba=activeChatId;if(!_0x473dba){_0x798c24[_0x1bbccc(0x161)]='';return;}if(_0x296a7b['size']>MAX_FILE_MB*0x400*0x400)return _0x798c24['value']='',alert(_0x1bbccc(0x24d)[_0x1bbccc(0x148)](MAX_FILE_MB,_0x1bbccc(0x252)));const _0x512888=_0x296a7b['type']['startsWith'](_0x1bbccc(0x277)),_0x4fd54b=_0x296a7b[_0x1bbccc(0x1d2)]['startsWith'](_0x1bbccc(0x1f6));if(!_0x512888&&!_0x4fd54b)return _0x798c24[_0x1bbccc(0x161)]='',alert(_0x1bbccc(0x27b));const _0x1fa1c0=db['ref']('messages/'+_0x473dba)['push']();await _0x1fa1c0[_0x1bbccc(0x20e)]({'from':currentUser,'text':'⏳\x20Загрузка...','type':_0x1bbccc(0x105),'timestamp':firebase['database'][_0x1bbccc(0x1d5)][_0x1bbccc(0x1e8)]});try{const _0x3fd2bd=await uploadToServer(_0x296a7b);await _0x1fa1c0['update']({'url':_0x3fd2bd,'type':_0x512888?'video':_0x1bbccc(0x1c3),'text':'','timestamp':firebase[_0x1bbccc(0x184)][_0x1bbccc(0x1d5)][_0x1bbccc(0x1e8)]}),incrementUnread(_0x473dba);}catch(_0x20f746){await _0x1fa1c0[_0x1bbccc(0x25b)]({'text':_0x1bbccc(0x271)+_0x20f746[_0x1bbccc(0x188)]});}_0x798c24[_0x1bbccc(0x161)]='';},window[_0x4ab144(0x150)]=function(){const _0x2a8531=_0x4ab144,_0x7f61a3=document['getElementById'](_0x2a8531(0x144)),_0x580611=document[_0x2a8531(0x14d)]('chatInfoContent');_0x7f61a3[_0x2a8531(0x2a2)][_0x2a8531(0x108)]=_0x2a8531(0x238);if(activeChatType===_0x2a8531(0x13f)){const _0x58c4a9=currentUserData[_0x2a8531(0x235)]?.[activeChatName]||activeChatName;db[_0x2a8531(0x175)](_0x2a8531(0x21c)+activeChatName)[_0x2a8531(0x1fa)](_0x2a8531(0x161))[_0x2a8531(0x199)](_0x46f499=>{const _0x2c7051=_0x2a8531,_0x115042=_0x46f499[_0x2c7051(0x1f9)]()||{};_0x580611[_0x2c7051(0x298)]=_0x2c7051(0x169)[_0x2c7051(0x148)](getAvatarHtml(_0x115042,(_0x115042['name']||activeChatName)[0x0][_0x2c7051(0x16e)]()),_0x2c7051(0x1ba))[_0x2c7051(0x148)](escapeHtml(_0x115042['name']||activeChatName),_0x2c7051(0x145))[_0x2c7051(0x148)](escapeHtml(activeChatName),_0x2c7051(0x21e))[_0x2c7051(0x148)](_0x115042[_0x2c7051(0x151)]?_0x2c7051(0x245)['concat'](String(_0x115042[_0x2c7051(0x151)])['padStart'](0xb,'0'),'</div>'):'',_0x2c7051(0x1c9))['concat'](escapeHtml(_0x115042[_0x2c7051(0x208)]||_0x2c7051(0x163)),_0x2c7051(0x1f8))[_0x2c7051(0x148)](escapeHtml(_0x58c4a9),_0x2c7051(0x191)),_0x580611[_0x2c7051(0x135)](_0x2c7051(0x1ec))['addEventListener'](_0x2c7051(0x22b),window[_0x2c7051(0x210)]),_0x580611['querySelector']('[data-action=\x22clearChat\x22]')[_0x2c7051(0x1bf)](_0x2c7051(0x22b),window[_0x2c7051(0x261)]),_0x580611[_0x2c7051(0x135)]('[data-action=\x22deleteChat\x22]')[_0x2c7051(0x1bf)]('click',window[_0x2c7051(0x226)]);});}else db[_0x2a8531(0x175)](_0x2a8531(0x1a3)+activeChatId)[_0x2a8531(0x1fa)](_0x2a8531(0x161))['then'](_0x285b11=>{const _0x5542b6=_0x2a8531,_0x53eb23=_0x285b11[_0x5542b6(0x1f9)]()||{},_0x379bd7=_0x53eb23['owner']===currentUser||currentUser===CASEY_USERNAME;let _0x47f2af='';(_0x53eb23[_0x5542b6(0xf8)]||[])['forEach'](_0xa6288a=>{const _0x441434=_0x5542b6,_0x35a39a=(_0x53eb23[_0x441434(0x279)]||[])[_0x441434(0x1d4)](_0xa6288a),_0xaaa36d=_0x53eb23[_0x441434(0x249)]===_0xa6288a;let _0x36fcb5='';if(_0x379bd7&&!_0xaaa36d){if(!_0x35a39a)_0x36fcb5+=_0x441434(0x1a0)['concat'](escapeHtml(_0xa6288a),_0x441434(0x121));_0x36fcb5+=_0x441434(0x224)[_0x441434(0x148)](escapeHtml(_0xa6288a),_0x441434(0x1d6));}_0x47f2af+=_0x441434(0x218)[_0x441434(0x148)](escapeHtml(_0xa6288a),_0x441434(0x1cf))['concat'](_0xaaa36d?'👑\x20Создатель':_0x35a39a?_0x441434(0x240):'',_0x441434(0x2a6))[_0x441434(0x148)](_0x36fcb5,'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20');});let _0x38681c='';_0x379bd7&&(_0x38681c=_0x5542b6(0x254)[_0x5542b6(0x148)](_0x53eb23[_0x5542b6(0x1d2)]==='channel'?_0x5542b6(0x28e):_0x5542b6(0x1d7),'</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20')),_0x580611[_0x5542b6(0x298)]='\x0a\x20\x20\x20\x20\x20\x20\x20\x20<h3>'[_0x5542b6(0x148)](escapeHtml(_0x53eb23[_0x5542b6(0x1f1)]),'</h3>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<p\x20style=\x22color:gray;\x20font-size:14px;\x20margin-bottom:15px;\x22>Тип:\x20')['concat'](_0x53eb23[_0x5542b6(0x1d2)]===_0x5542b6(0x223)?'Канал':_0x5542b6(0x1ce),_0x5542b6(0x1c7))['concat'](_0x47f2af,_0x5542b6(0x11d))[_0x5542b6(0x148)](_0x38681c,'\x0a\x20\x20\x20\x20\x20\x20\x20\x20<button\x20data-action=\x22close\x22\x20style=\x22background:gray;\x20margin-top:15px;\x22>Закрыть</button>\x0a\x20\x20\x20\x20\x20\x20'),_0x580611[_0x5542b6(0x239)]('[data-action]')[_0x5542b6(0x12d)](_0x4ec4c4=>{const _0x2ac5ec=_0x5542b6,_0x1315cb=_0x4ec4c4[_0x2ac5ec(0x1a5)]['action'];if(_0x1315cb===_0x2ac5ec(0x233))_0x4ec4c4[_0x2ac5ec(0x1bf)](_0x2ac5ec(0x22b),window[_0x2ac5ec(0x233)]);else{if(_0x1315cb===_0x2ac5ec(0x1b8))_0x4ec4c4[_0x2ac5ec(0x1bf)](_0x2ac5ec(0x22b),window[_0x2ac5ec(0x1b8)]);}});});},window[_0x4ab144(0x210)]=async function(){const _0x4a781d=_0x4ab144,_0x54db04=document[_0x4a781d(0x14d)](_0x4a781d(0x1a9));if(!_0x54db04)return;const _0x1ac200=_0x54db04[_0x4a781d(0x161)][_0x4a781d(0x1cd)]()['slice'](0x0,0x32);if(!activeChatName)return;await db[_0x4a781d(0x175)](_0x4a781d(0x21c)+currentUser+'/savedNames/'+activeChatName)[_0x4a781d(0x20e)](_0x1ac200||null),document[_0x4a781d(0x14d)](_0x4a781d(0x227))[_0x4a781d(0xfd)]=_0x1ac200||activeChatName,document[_0x4a781d(0x14d)](_0x4a781d(0x144))[_0x4a781d(0x2a2)][_0x4a781d(0x108)]=_0x4a781d(0x134);},window[_0x4ab144(0x261)]=function(){const _0x5516ff=_0x4ab144;if(!confirm(_0x5516ff(0x28d)))return;const _0x1522b9=activeChatId,_0x124ee8=activeChatType,_0x11b0cc=activeChatName;if(!_0x1522b9)return;db[_0x5516ff(0x175)]('chats/'+_0x1522b9+'/clearedAt/'+currentUser)[_0x5516ff(0x20e)](firebase[_0x5516ff(0x184)][_0x5516ff(0x1d5)][_0x5516ff(0x1e8)])[_0x5516ff(0x199)](()=>{const _0x8174ad=_0x5516ff;document['getElementById']('messages')['innerHTML']='',document['getElementById']('chatInfoModal')[_0x8174ad(0x2a2)]['display']=_0x8174ad(0x134),window[_0x8174ad(0x168)](),setTimeout(()=>window[_0x8174ad(0x268)](_0x1522b9,_0x124ee8,_0x11b0cc),0x190);});},window[_0x4ab144(0x226)]=function(){const _0x4cdd96=_0x4ab144;if(!confirm('Удалить\x20чат?\x20Он\x20исчезнет\x20из\x20вашего\x20списка.'))return;if(!activeChatId)return;db[_0x4cdd96(0x175)](_0x4cdd96(0x1a3)+activeChatId+_0x4cdd96(0x1af))['once'](_0x4cdd96(0x161))[_0x4cdd96(0x199)](_0x52e7e5=>{const _0xd4911e=_0x4cdd96;let _0x519afd=_0x52e7e5[_0xd4911e(0x1f9)]()||[];_0x519afd=_0x519afd[_0xd4911e(0x115)](_0x1641c5=>_0x1641c5!==currentUser),db['ref'](_0xd4911e(0x1a3)+activeChatId)[_0xd4911e(0x25b)]({'members':_0x519afd}),document[_0xd4911e(0x14d)](_0xd4911e(0x144))[_0xd4911e(0x2a2)][_0xd4911e(0x108)]=_0xd4911e(0x134),window[_0xd4911e(0x168)]();});},window[_0x4ab144(0x233)]=function(){const _0x5d7675=_0x4ab144,_0x5ab01e=document[_0x5d7675(0x14d)](_0x5d7675(0x219))[_0x5d7675(0x161)][_0x5d7675(0x1cd)]()['toLowerCase']()[_0x5d7675(0x1ea)]('@','');if(!_0x5ab01e)return;db['ref'](_0x5d7675(0x21c)+_0x5ab01e)[_0x5d7675(0x1fa)](_0x5d7675(0x161))[_0x5d7675(0x199)](_0x3bc077=>{const _0x5ed5e3=_0x5d7675;if(!_0x3bc077[_0x5ed5e3(0x116)]())return alert('Пользователь\x20не\x20найден');db[_0x5ed5e3(0x175)](_0x5ed5e3(0x1a3)+activeChatId+_0x5ed5e3(0x1af))['once'](_0x5ed5e3(0x161))[_0x5ed5e3(0x199)](_0x5362ba=>{const _0x31b537=_0x5ed5e3;let _0x5c187b=_0x5362ba['val']()||[];if(_0x5c187b[_0x31b537(0x1d4)](_0x5ab01e))return alert(_0x31b537(0x15b));_0x5c187b[_0x31b537(0x176)](_0x5ab01e),db['ref'](_0x31b537(0x1a3)+activeChatId)[_0x31b537(0x25b)]({'members':_0x5c187b})[_0x31b537(0x199)](()=>window['openChatInfo']());});});},window[_0x4ab144(0x25a)]=function(_0x4713e3){const _0x52b7a5=_0x4ab144;if(!_0x4713e3)return;db['ref'](_0x52b7a5(0x1a3)+activeChatId+'/admins')[_0x52b7a5(0x1fa)](_0x52b7a5(0x161))[_0x52b7a5(0x199)](_0x2db9f5=>{const _0xc3a3be=_0x52b7a5;let _0x38619a=_0x2db9f5[_0xc3a3be(0x1f9)]()||[];!_0x38619a[_0xc3a3be(0x1d4)](_0x4713e3)&&(_0x38619a[_0xc3a3be(0x176)](_0x4713e3),db['ref'](_0xc3a3be(0x1a3)+activeChatId)[_0xc3a3be(0x25b)]({'admins':_0x38619a})[_0xc3a3be(0x199)](()=>window[_0xc3a3be(0x150)]()));});},window['removeMember']=function(_0x18d47d){const _0x1b80bd=_0x4ab144;if(!_0x18d47d||!confirm(_0x1b80bd(0x228)+_0x18d47d+'?'))return;db[_0x1b80bd(0x175)]('chats/'+activeChatId)['once'](_0x1b80bd(0x161))[_0x1b80bd(0x199)](_0x5595a7=>{const _0x1222cf=_0x1b80bd,_0x5ea2e2=_0x5595a7['val']()||{},_0x32ad08=(_0x5ea2e2['members']||[])[_0x1222cf(0x115)](_0x44ea58=>_0x44ea58!==_0x18d47d),_0x25fbf8=(_0x5ea2e2[_0x1222cf(0x279)]||[])[_0x1222cf(0x115)](_0x2956ec=>_0x2956ec!==_0x18d47d);db['ref'](_0x1222cf(0x1a3)+activeChatId)[_0x1222cf(0x25b)]({'members':_0x32ad08,'admins':_0x25fbf8})[_0x1222cf(0x199)](()=>window[_0x1222cf(0x150)]());});},window[_0x4ab144(0x1b8)]=function(){const _0x109d04=_0x4ab144;if(!confirm(_0x109d04(0x24c)))return;db[_0x109d04(0x175)](_0x109d04(0x1a3)+activeChatId)['remove'](),db[_0x109d04(0x175)]('messages/'+activeChatId)['remove'](),document[_0x109d04(0x14d)](_0x109d04(0x144))['style'][_0x109d04(0x108)]=_0x109d04(0x134),window[_0x109d04(0x168)]();},window[_0x4ab144(0x113)]=function(_0x129d40){const _0x4f5760=_0x4ab144;[_0x4f5760(0x18b),_0x4f5760(0x1a8),_0x4f5760(0x2a8)][_0x4f5760(0x12d)](_0x3c5630=>{const _0x3ba4ad=_0x4f5760;document[_0x3ba4ad(0x14d)]('tab-'+_0x3c5630)[_0x3ba4ad(0x2a2)][_0x3ba4ad(0x108)]=_0x3c5630===_0x129d40?'flex':_0x3ba4ad(0x134);}),document['querySelectorAll'](_0x4f5760(0x166))[_0x4f5760(0x12d)](_0x47bdf9=>_0x47bdf9[_0x4f5760(0x156)][_0x4f5760(0x1cb)](_0x4f5760(0x120))),document[_0x4f5760(0x14d)](_0x4f5760(0x130)+_0x129d40)?.[_0x4f5760(0x156)][_0x4f5760(0x1c5)](_0x4f5760(0x120));};function makeCallId(){const _0x10bfa0=_0x4ab144;return _0x10bfa0(0x1ff)+Date[_0x10bfa0(0x262)]()+'_'+Math[_0x10bfa0(0x100)]()[_0x10bfa0(0x1ae)](0x24)['slice'](0x2,0x8);}function listenForIncomingCalls(){const _0x13ed41=_0x4ab144;db['ref'](_0x13ed41(0x2ac))['on'](_0x13ed41(0x161),_0x301f56=>{const _0x364654=_0x13ed41;if(call['id'])return;_0x301f56[_0x364654(0x12d)](_0xc62955=>{const _0x286c17=_0x364654,_0x28f4cd=_0xc62955[_0x286c17(0x1f9)]();_0x28f4cd&&_0x28f4cd[_0x286c17(0x103)]===currentUser&&_0x28f4cd[_0x286c17(0x1ab)]===_0x286c17(0x269)&&handleIncomingCall(_0xc62955[_0x286c17(0x158)],_0x28f4cd);});});}function handleIncomingCall(_0x46b41c,_0x30dade){const _0x4a61d3=_0x4ab144;if(call['id'])return;call['id']=_0x46b41c,call[_0x4a61d3(0x175)]=db['ref'](_0x4a61d3(0x162)+_0x46b41c),call[_0x4a61d3(0xff)]=![],call[_0x4a61d3(0x15c)]=!!_0x30dade[_0x4a61d3(0x15c)],call[_0x4a61d3(0x2a9)]=_0x30dade[_0x4a61d3(0x186)],call[_0x4a61d3(0x29b)]=[],call['remoteDescSet']=![];try{call[_0x4a61d3(0x175)][_0x4a61d3(0x283)]()['update']({'status':_0x4a61d3(0x165)});}catch(_0x93d0be){}showCallUI(_0x30dade['caller'],call[_0x4a61d3(0x15c)],_0x4a61d3(0x124)),setupCallListener(),call[_0x4a61d3(0x292)]=setTimeout(()=>{const _0x48457e=_0x4a61d3;call['id']&&call[_0x48457e(0x175)]&&(call[_0x48457e(0x175)]['update']({'status':'missed'})[_0x48457e(0x1e2)](()=>{}),cleanupCall());},CALL_TIMEOUT_MS);}window[_0x4ab144(0x174)]=function(_0x3110fc){const _0x17dd2d=_0x4ab144;if(activeChatType!=='user'||!activeChatName)return alert(_0x17dd2d(0x118));if(call['id'])return alert('Вы\x20уже\x20в\x20звонке');const _0x386fd0=activeChatName;if(_0x386fd0===currentUser)return alert(_0x17dd2d(0x198));call['id']=makeCallId(),call[_0x17dd2d(0x175)]=db[_0x17dd2d(0x175)](_0x17dd2d(0x162)+call['id']),call[_0x17dd2d(0xff)]=!![],call['video']=!!_0x3110fc,call['remoteUser']=_0x386fd0,call[_0x17dd2d(0x29b)]=[],call[_0x17dd2d(0x1eb)]=![],showCallUI(_0x386fd0,call[_0x17dd2d(0x15c)],_0x17dd2d(0x260)),document['getElementById'](_0x17dd2d(0x236))[_0x17dd2d(0xfd)]=_0x3110fc?_0x17dd2d(0x296):'Звоним...',(async()=>{const _0x16261e=_0x17dd2d,_0x48828c=await setupPeer({'video':_0x3110fc});if(!_0x48828c){cleanupCall();return;}const _0x1ca6e3=await call[_0x16261e(0x243)][_0x16261e(0x2a1)]();await call[_0x16261e(0x243)]['setLocalDescription'](_0x1ca6e3),await call[_0x16261e(0x175)][_0x16261e(0x20e)]({'caller':currentUser,'receiver':_0x386fd0,'video':!!_0x3110fc,'status':'ringing','offer':{'type':_0x1ca6e3[_0x16261e(0x1d2)],'sdp':_0x1ca6e3['sdp']},'timestamp':firebase[_0x16261e(0x184)][_0x16261e(0x1d5)][_0x16261e(0x1e8)]});try{call['ref'][_0x16261e(0x283)]()[_0x16261e(0x25b)]({'status':'ended'});}catch(_0x549cba){}setupCallListener(),call[_0x16261e(0x292)]=setTimeout(()=>{const _0x3085b0=_0x16261e;call['id']&&call['ref']&&(call[_0x3085b0(0x175)][_0x3085b0(0x25b)]({'status':'missed'})[_0x3085b0(0x1e2)](()=>{}),alert('Нет\x20ответа'),cleanupCall());},CALL_TIMEOUT_MS);})()[_0x17dd2d(0x1e2)](_0x467832=>{const _0x19956a=_0x17dd2d;console[_0x19956a(0x104)](_0x467832),cleanupCall();});};async function setupPeer({video:_0x34488e}){const _0xab3e19=_0x4ab144,_0x823d0d={'iceServers':ICE_SERVERS,'iceCandidatePoolSize':0xa};call[_0xab3e19(0x243)]=new RTCPeerConnection(_0x823d0d);try{call[_0xab3e19(0x1a2)]=await navigator[_0xab3e19(0x140)][_0xab3e19(0x26b)]({'audio':!![],'video':_0x34488e});}catch(_0x3b25d6){return alert('Нет\x20доступа\x20к\x20'+(_0x34488e?'камере/микрофону':_0xab3e19(0x212))+'!'),![];}call['localStream'][_0xab3e19(0x171)]()[_0xab3e19(0x12d)](_0x1d215f=>call[_0xab3e19(0x243)][_0xab3e19(0x1de)](_0x1d215f,call['localStream']));if(_0x34488e){const _0x413fe8=document[_0xab3e19(0x14d)](_0xab3e19(0x1e7));_0x413fe8[_0xab3e19(0x157)]=call[_0xab3e19(0x1a2)],_0x413fe8[_0xab3e19(0x156)][_0xab3e19(0x1c5)](_0xab3e19(0x120));}call[_0xab3e19(0x243)][_0xab3e19(0x248)]=_0x13e4c2=>{const _0x305dd0=_0xab3e19,_0x2f2749=_0x13e4c2['streams'][0x0];if(!_0x2f2749)return;if(call[_0x305dd0(0x15c)]){const _0x83d953=document[_0x305dd0(0x14d)](_0x305dd0(0x1b4));if(!_0x83d953[_0x305dd0(0x157)])_0x83d953[_0x305dd0(0x157)]=new MediaStream();_0x83d953['srcObject'][_0x305dd0(0x1de)](_0x13e4c2['track']),_0x83d953['play']()[_0x305dd0(0x1e2)](()=>{}),document[_0x305dd0(0x14d)](_0x305dd0(0x14f))[_0x305dd0(0x156)][_0x305dd0(0x1c5)](_0x305dd0(0x2ab));}else{const _0x1861c0=document['getElementById'](_0x305dd0(0x106));if(!_0x1861c0[_0x305dd0(0x157)])_0x1861c0[_0x305dd0(0x157)]=new MediaStream();_0x1861c0[_0x305dd0(0x157)][_0x305dd0(0x1de)](_0x13e4c2[_0x305dd0(0x114)]),_0x1861c0['play']()['catch'](()=>{});}document['getElementById'](_0x305dd0(0x236))[_0x305dd0(0xfd)]=_0x305dd0(0x21d);},call[_0xab3e19(0x243)][_0xab3e19(0x22e)]=()=>{const _0xb2cb53=_0xab3e19;if(!call['peer'])return;const _0x37262e=call[_0xb2cb53(0x243)][_0xb2cb53(0x1b6)];(_0x37262e===_0xb2cb53(0x182)||_0x37262e===_0xb2cb53(0x13e))&&(document['getElementById'](_0xb2cb53(0x236))[_0xb2cb53(0xfd)]='В\x20разговоре'),(_0x37262e==='disconnected'||_0x37262e==='failed'||_0x37262e===_0xb2cb53(0x213))&&cleanupCall();},call[_0xab3e19(0x243)][_0xab3e19(0x28a)]=_0x11cc8a=>{const _0xb5c5f5=_0xab3e19;if(_0x11cc8a[_0xb5c5f5(0x11f)]&&call[_0xb5c5f5(0x175)]){const _0x52712d=call[_0xb5c5f5(0xff)]?_0xb5c5f5(0x2ad):_0xb5c5f5(0x29d);call['ref'][_0xb5c5f5(0x246)](_0x52712d)['push'](_0x11cc8a[_0xb5c5f5(0x11f)][_0xb5c5f5(0x10d)]());}};const _0x67b151=call['isCaller']?_0xab3e19(0x29d):'callerCandidates';return call[_0xab3e19(0x225)]=call[_0xab3e19(0x175)][_0xab3e19(0x246)](_0x67b151)['on']('child_added',async _0x5ebd36=>{const _0x38babb=_0xab3e19,_0xb9f143=_0x5ebd36[_0x38babb(0x1f9)]();if(!_0xb9f143)return;if(!call[_0x38babb(0x1eb)])call['candidateQueue'][_0x38babb(0x176)](_0xb9f143);else{if(call[_0x38babb(0x243)])try{await call[_0x38babb(0x243)]['addIceCandidate'](new RTCIceCandidate(_0xb9f143));}catch(_0x5c8db4){}}}),!![];}async function flushCandidates(){const _0x5d0b06=_0x4ab144;while(call['candidateQueue'][_0x5d0b06(0x11c)]&&call[_0x5d0b06(0x243)]){const _0x2871cb=call[_0x5d0b06(0x29b)][_0x5d0b06(0x1cc)]();try{await call['peer']['addIceCandidate'](new RTCIceCandidate(_0x2871cb));}catch(_0x1935d7){}}}function setupCallListener(){const _0x2a17d9=_0x4ab144;if(!call[_0x2a17d9(0x175)])return;if(call[_0x2a17d9(0x193)])call[_0x2a17d9(0x175)][_0x2a17d9(0x16d)](_0x2a17d9(0x161),call[_0x2a17d9(0x193)]);call[_0x2a17d9(0x193)]=call['ref']['on']('value',async _0x127fe2=>{const _0x2fbd47=_0x2a17d9,_0x1a1b69=_0x127fe2[_0x2fbd47(0x1f9)]();if(!_0x1a1b69){cleanupCall();return;}if(_0x1a1b69['status']==='declined'){if(call['isCaller'])alert('Собеседник\x20отклонил\x20звонок');cleanupCall();return;}if(_0x1a1b69[_0x2fbd47(0x1ab)]===_0x2fbd47(0x165)||_0x1a1b69[_0x2fbd47(0x1ab)]===_0x2fbd47(0x259)){cleanupCall();return;}if(_0x1a1b69['status']==='accepted'){call[_0x2fbd47(0x292)]&&(clearTimeout(call['ringTimer']),call['ringTimer']=null);const _0x572b7e=document[_0x2fbd47(0x14d)](_0x2fbd47(0x236))[_0x2fbd47(0xfd)];(_0x572b7e===_0x2fbd47(0x288)||_0x572b7e===_0x2fbd47(0x296))&&(document[_0x2fbd47(0x14d)]('callStatus')[_0x2fbd47(0xfd)]='Соединение...');}if(call[_0x2fbd47(0xff)]&&_0x1a1b69[_0x2fbd47(0x250)]&&call[_0x2fbd47(0x243)]&&!call['remoteDescSet'])try{await call[_0x2fbd47(0x243)][_0x2fbd47(0x28f)](new RTCSessionDescription(_0x1a1b69['answer'])),call[_0x2fbd47(0x1eb)]=!![],flushCandidates();}catch(_0x158a6a){console[_0x2fbd47(0x104)](_0x158a6a);}if(!call['isCaller']&&_0x1a1b69[_0x2fbd47(0x23a)]&&call['peer']&&!call[_0x2fbd47(0x1eb)])try{await call[_0x2fbd47(0x243)][_0x2fbd47(0x28f)](new RTCSessionDescription(_0x1a1b69['offer'])),call[_0x2fbd47(0x1eb)]=!![];const _0xd8ffb=await call[_0x2fbd47(0x243)]['createAnswer']();await call[_0x2fbd47(0x243)][_0x2fbd47(0x1a6)](_0xd8ffb),await call[_0x2fbd47(0x175)]['update']({'answer':{'type':_0xd8ffb[_0x2fbd47(0x1d2)],'sdp':_0xd8ffb[_0x2fbd47(0x1b7)]}}),flushCandidates();}catch(_0x3f6b58){console[_0x2fbd47(0x104)](_0x3f6b58);}});}window[_0x4ab144(0x294)]=async function(){const _0x3e9fe2=_0x4ab144;if(!call['id'])return;call['ringTimer']&&(clearTimeout(call[_0x3e9fe2(0x292)]),call[_0x3e9fe2(0x292)]=null);const _0x2fae3b=await setupPeer({'video':call[_0x3e9fe2(0x15c)]});if(!_0x2fae3b){try{await call['ref']['update']({'status':_0x3e9fe2(0x173)});}catch(_0x1e4b4e){}cleanupCall();return;}try{const _0x5ca3ff=await call['ref']['once'](_0x3e9fe2(0x161)),_0x480130=_0x5ca3ff[_0x3e9fe2(0x1f9)]();if(_0x480130&&_0x480130['offer']){await call['peer']['setRemoteDescription'](new RTCSessionDescription(_0x480130[_0x3e9fe2(0x23a)])),call['remoteDescSet']=!![];const _0x16938d=await call[_0x3e9fe2(0x243)][_0x3e9fe2(0x1c6)]();await call[_0x3e9fe2(0x243)][_0x3e9fe2(0x1a6)](_0x16938d),await call['ref'][_0x3e9fe2(0x25b)]({'status':'accepted','answer':{'type':_0x16938d[_0x3e9fe2(0x1d2)],'sdp':_0x16938d[_0x3e9fe2(0x1b7)]}}),flushCandidates();}}catch(_0x591488){console[_0x3e9fe2(0x104)](_0x591488);}document['getElementById'](_0x3e9fe2(0x236))[_0x3e9fe2(0xfd)]=_0x3e9fe2(0x2af),document[_0x3e9fe2(0x14d)](_0x3e9fe2(0x2ae))[_0x3e9fe2(0x2a2)][_0x3e9fe2(0x108)]=_0x3e9fe2(0x134),document[_0x3e9fe2(0x14d)]('activeCallActions')[_0x3e9fe2(0x2a2)]['display']=_0x3e9fe2(0x238),setupCallListener();},window[_0x4ab144(0x258)]=function(){const _0x5ab2f6=_0x4ab144;if(call[_0x5ab2f6(0x175)])try{call[_0x5ab2f6(0x175)][_0x5ab2f6(0x25b)]({'status':'declined'});}catch(_0x2d52fb){}cleanupCall();},window[_0x4ab144(0x1b1)]=function(){const _0x45a385=_0x4ab144;if(call[_0x45a385(0x175)])try{call[_0x45a385(0x175)][_0x45a385(0x25b)]({'status':'ended'});}catch(_0x203c1b){}cleanupCall();};function cleanupCall(){const _0x4490d5=_0x4ab144;if(call['peerListener']&&call['ref'])try{call[_0x4490d5(0x175)][_0x4490d5(0x16d)]('value',call[_0x4490d5(0x193)]);}catch(_0x2bd18b){}if(call[_0x4490d5(0x225)]&&call[_0x4490d5(0x175)])try{call[_0x4490d5(0x175)]['child'](_0x4490d5(0x2ad))[_0x4490d5(0x16d)](_0x4490d5(0x1db),call[_0x4490d5(0x225)]),call[_0x4490d5(0x175)][_0x4490d5(0x246)](_0x4490d5(0x29d))['off'](_0x4490d5(0x1db),call[_0x4490d5(0x225)]);}catch(_0x5e0155){}if(call[_0x4490d5(0x243)])try{call[_0x4490d5(0x243)][_0x4490d5(0x16a)]();}catch(_0x487341){}call[_0x4490d5(0x1a2)]&&call[_0x4490d5(0x1a2)]['getTracks']()[_0x4490d5(0x12d)](_0x5b360f=>_0x5b360f[_0x4490d5(0x19e)]());call[_0x4490d5(0x292)]&&clearTimeout(call[_0x4490d5(0x292)]);const _0x202ae0=call[_0x4490d5(0x175)];if(_0x202ae0){try{_0x202ae0[_0x4490d5(0x283)]()['cancel']();}catch(_0x57c566){}setTimeout(()=>{const _0x271161=_0x4490d5;try{_0x202ae0[_0x271161(0x1cb)]();}catch(_0x181775){}},0x7d0);}const _0x3b769c=document[_0x4490d5(0x14d)](_0x4490d5(0x1b4)),_0x2bf7ad=document['getElementById'](_0x4490d5(0x106)),_0x4b5f09=document[_0x4490d5(0x14d)](_0x4490d5(0x1e7));_0x3b769c&&(_0x3b769c['srcObject']=null),_0x2bf7ad&&(_0x2bf7ad['srcObject']=null),_0x4b5f09&&(_0x4b5f09[_0x4490d5(0x157)]=null,_0x4b5f09[_0x4490d5(0x156)][_0x4490d5(0x1cb)]('active')),document[_0x4490d5(0x14d)](_0x4490d5(0x14f))[_0x4490d5(0x156)][_0x4490d5(0x1cb)](_0x4490d5(0x120)),document['getElementById'](_0x4490d5(0x14f))[_0x4490d5(0x156)][_0x4490d5(0x1cb)](_0x4490d5(0x2ab)),call={'id':null,'ref':null,'isCaller':![],'video':![],'peer':null,'localStream':null,'remoteUser':null,'peerListener':null,'ringTimer':null,'candidateQueue':[],'remoteDescSet':![],'remoteCandListener':null};}function showCallUI(_0x3d6c57,_0x230cf3,_0xb510a7){const _0x245b83=_0x4ab144,_0x5abfde=document[_0x245b83(0x14d)](_0x245b83(0x109)),_0x36b0a7=document[_0x245b83(0x14d)](_0x245b83(0x1e6)),_0x5b4534=document[_0x245b83(0x14d)](_0x245b83(0x236));_0x36b0a7[_0x245b83(0xfd)]='@'+_0x3d6c57,_0x5b4534[_0x245b83(0xfd)]=_0xb510a7==='incoming'?_0x245b83(0x242):_0x230cf3?'Видеозвонок...':_0x245b83(0x288),_0x5abfde[_0x245b83(0x298)]=escapeHtml((_0x3d6c57[0x0]||'?')[_0x245b83(0x16e)]()),renderCallDecorations(DEFAULT_DECORATION),db[_0x245b83(0x175)](_0x245b83(0x21c)+_0x3d6c57)[_0x245b83(0x1fa)]('value')[_0x245b83(0x199)](_0x321dd7=>{const _0x4a1b85=_0x245b83,_0x135eb6=_0x321dd7['val']();if(!_0x135eb6||call[_0x4a1b85(0x2a9)]!==_0x3d6c57)return;_0x135eb6[_0x4a1b85(0x1a7)]?_0x5abfde[_0x4a1b85(0x298)]=_0x4a1b85(0x19b)[_0x4a1b85(0x148)](escapeHtml(safeUrl(_0x135eb6[_0x4a1b85(0x1a7)])),_0x4a1b85(0x17a)):_0x5abfde[_0x4a1b85(0x298)]=escapeHtml(((_0x135eb6[_0x4a1b85(0x1f1)]||_0x3d6c57)[0x0]||'?')['toUpperCase']());if(_0x135eb6['decoration'])renderCallDecorations(_0x135eb6['decoration']);}),document[_0x245b83(0x14d)](_0x245b83(0x2ae))['style'][_0x245b83(0x108)]=_0xb510a7===_0x245b83(0x124)?'flex':_0x245b83(0x134),document['getElementById'](_0x245b83(0x1d3))[_0x245b83(0x2a2)][_0x245b83(0x108)]=_0xb510a7===_0x245b83(0x124)?_0x245b83(0x134):'flex',document[_0x245b83(0x14d)]('callVideoContainer')[_0x245b83(0x156)][_0x245b83(0x1b0)](_0x245b83(0x120),_0x230cf3),document[_0x245b83(0x14d)](_0x245b83(0x14f))['classList'][_0x245b83(0x1cb)](_0x245b83(0x2ab)),document[_0x245b83(0x14d)]('localVideo')['classList']['remove'](_0x245b83(0x120)),document['getElementById']('callModal')[_0x245b83(0x156)][_0x245b83(0x1c5)](_0x245b83(0x120));}function renderCallDecorations(_0x3bfc65){const _0x19094d=_0x4ab144,_0x466e44=document[_0x19094d(0x14d)](_0x19094d(0x1e4)),_0x1368d8=_0x3bfc65||DEFAULT_DECORATION;let _0x15e31f='';for(let _0xf23d20=0x0;_0xf23d20<0x6;_0xf23d20++){const _0x445348=(Math['random']()*0xa0-0x50)['toFixed'](0x0)+'px',_0x5c942c=(Math[_0x19094d(0x100)]()*0x3)['toFixed'](0x1)+'s',_0x546ed4=(Math['random']()*0x2+2.5)['toFixed'](0x1)+'s',_0x2a9af5=(Math[_0x19094d(0x100)]()*0x28-0x14)['toFixed'](0x0)+'px',_0x4114c8=(Math['random']()*0x28-0x14)['toFixed'](0x0)+'px';_0x15e31f+=_0x19094d(0x266)[_0x19094d(0x148)](_0x445348,';\x0a\x20\x20\x20\x20\x20\x20animation-delay:\x20')[_0x19094d(0x148)](_0x5c942c,_0x19094d(0x215))[_0x19094d(0x148)](_0x546ed4,';\x0a\x20\x20\x20\x20\x20\x20margin-top:\x20')[_0x19094d(0x148)](_0x2a9af5,_0x19094d(0x110))[_0x19094d(0x148)](_0x4114c8,';\x0a\x20\x20\x20\x20\x22>')[_0x19094d(0x148)](escapeHtml(_0x1368d8),_0x19094d(0x1fb));}_0x466e44['innerHTML']=_0x15e31f;}window[_0x4ab144(0x1bf)](_0x4ab144(0x2aa),()=>{const _0x1b5f0f=_0x4ab144;if(call['id']&&call[_0x1b5f0f(0x175)])try{call['ref'][_0x1b5f0f(0x25b)]({'status':_0x1b5f0f(0x165)});}catch(_0x5f1bea){}}),bindStaticEvents();</script>
+/* ============================================================
+   FIREBASE
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCky4oagSJTfXbPxPX9J4kdyEGweU-M8",
+  authDomain: "case-6c.firebaseapp.com",
+  databaseURL: "https://case-6c-default-rtdb.firebaseio.com",
+  projectId: "case-6c",
+  storageBucket: "case-6c.firebasestorage.app",
+  messagingSenderId: "554722363818",
+  appId: "1:554722363818:web:8288303fb810ff9154c3d3"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+let storage = null;
+try { storage = firebase.storage(); } catch(e) { console.warn('Storage недоступен:', e); }
+
+/* ============================================================
+   КОНСТАНТЫ
+   ============================================================ */
+const CASEY_USERNAME = "casey";
+const MAX_STICKERS = 50;
+const MAX_MSG_LEN = 4000;
+const MAX_FILE_MB = 25;
+const CALL_TIMEOUT_MS = 60000;
+const DEFAULT_DECORATION = '✨';
+
+// === ИСПРАВЛЕНИЕ: Добавлены TURN-серверы для звонков между разными сетями ===
+// Open Relay (Metered.ca) - бесплатный тариф 20 ГБ/мес. Поддерживает TCP/TLS для обхода блокировок.
+const ICE_SERVERS = [
+  // STUN (для определения публичного IP)
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  // TURN (ретранслятор, когда прямое соединение невозможно)
+  {
+    urls: 'turn:openrelay.metered.ca:80',
+    username: 'openrelayproject',
+    credential: 'openrelayproject'
+  },
+  {
+    urls: 'turn:openrelay.metered.ca:443',
+    username: 'openrelayproject',
+    credential: 'openrelayproject'
+  },
+  {
+    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+    username: 'openrelayproject',
+    credential: 'openrelayproject'
+  }
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+let currentUser = localStorage.getItem('kc_user') || '';
+let currentUserData = {};
+let activeChatId = null;
+let activeChatType = 'user';
+let activeChatName = '';
+let activeChatRef = null;
+let activeStatusRef = null;
+let allChats = [];
+let activeMsgId = null;
+let currentFilter = 'all';
+let customStickers = [];
+let openingChatId = null;
+
+let call = {
+  id: null, ref: null, isCaller: false, video: false,
+  peer: null, localStream: null, remoteUser: null,
+  peerListener: null, ringTimer: null,
+  candidateQueue: [], remoteDescSet: false,
+  remoteCandListener: null
+};
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeUrl(url) {
+  if (!url) return '';
+  const s = String(url).trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+function formatTime(ts) {
+  if (!ts) return '';
+  try { return new Date(ts).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }
+  catch { return ''; }
+}
+function generateSalt() {
+  const arr = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function hashPassword(p, salt) {
+  if (!crypto?.subtle) return (salt || '') + ':' + p;
+  const data = new TextEncoder().encode((salt || '') + p);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function looksLikeHash(s) {
+  return typeof s === 'string' && s.length === 64 && /^[0-9a-f]+$/.test(s);
+}
+function makeRegId() {
+  const rnd = crypto.getRandomValues(new Uint32Array(1))[0];
+  return (rnd % 100000000000);
+}
+async function uploadToServer(file) {
+  if (!storage) throw new Error('Firebase Storage недоступен');
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+  const path = `uploads/${currentUser}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+  const ref = storage.ref(path);
+  await ref.put(file);
+  return await ref.getDownloadURL();
+}
+function getAvatarHtml(userData, defaultText) {
+  if (!userData) return escapeHtml(defaultText || '?');
+  let img = userData.avatar
+    ? `<img src="${escapeHtml(safeUrl(userData.avatar))}" alt="">`
+    : escapeHtml(defaultText || '?');
+
+  let decor = '';
+  if (userData.decoration) {
+    const d = escapeHtml(userData.decoration);
+    decor = `<div class="decor-container">`;
+    for (let i = 0; i < 2; i++) {
+      const top = Math.random() * 40 + 50; 
+      const left = Math.random() * 60 + 20;
+      const delay = (Math.random() * 3).toFixed(1) + 's';
+      const duration = (Math.random() * 2 + 2).toFixed(1) + 's';
+      const dx = (Math.random() * 20 - 10).toFixed(0) + 'px';
+      const dy = (Math.random() * -20 - 10).toFixed(0) + 'px';
+
+      decor += `<div class="decor-item" style="
+        top: ${top}%;
+        left: ${left}%;
+        animation-delay: ${delay};
+        animation-duration: ${duration};
+        --dx: ${dx};
+        --dy: ${dy};
+      ">${d}</div>`;
+    }
+    decor += `</div>`;
+  }
+  return img + decor;
+}
+
+/* ============================================================
+   ТЕМА
+   ============================================================ */
+function setTheme(color) {
+  document.documentElement.style.setProperty('--accent', color);
+  localStorage.setItem('kc_theme_color', color);
+}
+const savedTheme = localStorage.getItem('kc_theme_color');
+if (savedTheme) setTheme(savedTheme);
+
+/* ============================================================
+   ВХОД
+   ============================================================ */
+window.doLogin = async function() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  const p = document.getElementById('loginPass').value;
+  if (u.length < 3) return alert('Юзернейм от 3 символов');
+  if (p.length < 3) return alert('Пароль от 3 символов');
+
+  const loader = document.getElementById('loadingScreen');
+  loader.style.display = 'flex';
+  setTimeout(() => loader.classList.add('active'), 10);
+
+  try {
+    const snapshot = await db.ref('users/' + u).once('value');
+
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+      if (data.blocked) throw new Error('Вы заблокированы админом Casey!');
+
+      let match = false;
+      let shouldMigrate = false;
+      let newSalt = null;
+      let newHash = null;
+
+      if (data.passwordSalt) {
+        const pHash = await hashPassword(p, data.passwordSalt);
+        match = data.password === pHash;
+      } else if (looksLikeHash(data.password)) {
+        const pHash = await hashPassword(p, '');
+        match = data.password === pHash;
+        if (match) { shouldMigrate = true; newSalt = generateSalt(); newHash = await hashPassword(p, newSalt); }
+      } else {
+        match = data.password === p;
+        if (match) { shouldMigrate = true; newSalt = generateSalt(); newHash = await hashPassword(p, newSalt); }
+      }
+
+      if (!match) throw new Error('Неверный пароль!');
+
+      if (shouldMigrate) {
+        await db.ref('users/' + u).update({ password: newHash, passwordSalt: newSalt });
+      }
+
+      currentUser = u;
+      localStorage.setItem('kc_user', u);
+      currentUserData = data;
+      setTimeout(() => initApp(), 600);
+    } else {
+      if (u === CASEY_USERNAME) {
+        throw new Error('Этот юзернейм защищён');
+      }
+
+      const salt = generateSalt();
+      const pHash = await hashPassword(p, salt);
+      const id = makeRegId();
+
+      currentUser = u;
+      localStorage.setItem('kc_user', u);
+      currentUserData = {
+        name: u, username: u, bio: '',
+        password: pHash, passwordSalt: salt,
+        regId: id, premium: false, blocked: false, hiddenMsgs: {}
+      };
+
+      await db.ref('users/' + u).set(currentUserData);
+      setTimeout(() => initApp(), 600);
+    }
+  } catch(err) {
+    setTimeout(() => {
+      loader.classList.remove('active');
+      setTimeout(() => loader.style.display = 'none', 300);
+      alert(err.message);
+    }, 400);
+  }
+};
+
+window.logout = function() {
+  localStorage.removeItem('kc_user');
+  window.location.reload();
+};
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+window.onload = function() {
+  startTypewriter();
+  bindStaticEvents();
+  if (currentUser) {
+    db.ref('users/' + currentUser).once('value').then(s => {
+      if (s.exists()) initApp();
+      else { localStorage.removeItem('kc_user'); window.location.reload(); }
+    }).catch(() => {
+      localStorage.removeItem('kc_user');
+      window.location.reload();
+    });
+  }
+};
+
+function startTypewriter() {
+  const text = "Войдите или зарегистрируйтесь";
+  const el = document.getElementById('typewriterText');
+  el.textContent = '';
+  el.classList.add('cursor');
+  let i = 0;
+  function type() {
+    if (i < text.length) { el.textContent += text.charAt(i); i++; setTimeout(type, 80); }
+    else { el.classList.remove('cursor'); }
+  }
+  setTimeout(type, 300);
+}
+
+function initApp() {
+  document.getElementById('loadingScreen').classList.remove('active');
+  setTimeout(() => { document.getElementById('loadingScreen').style.display = 'none'; }, 300);
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+
+  const connectedRef = db.ref('.info/connected');
+  connectedRef.on('value', (snap) => {
+    if (snap.val() === true) {
+      const myStatus = db.ref('status/' + currentUser);
+      myStatus.onDisconnect().set({ state: 'offline' });
+      myStatus.set({ state: 'online' });
+    }
+  });
+
+  db.ref('users/' + currentUser).on('value', (snap) => {
+    currentUserData = snap.val() || {};
+    if (currentUserData.blocked) {
+      alert('Вы заблокированы');
+      localStorage.removeItem('kc_user');
+      window.location.reload();
+      return;
+    }
+    updateUI();
+    customStickers = Array.isArray(currentUserData.customStickers) ? currentUserData.customStickers : [];
+    renderStickers();
+    renderChatList(currentFilter);
+  });
+
+  if (currentUser === CASEY_USERNAME) {
+    document.getElementById('adminSecretPanel').style.display = 'block';
+  }
+
+  db.ref('chats').on('value', (snapshot) => {
+    allChats = [];
+    snapshot.forEach(child => {
+      const data = child.val();
+      if (data.members && data.members.includes(currentUser)) allChats.push({ id: child.key, ...data });
+    });
+    renderChatList(currentFilter);
+  });
+
+  listenForIncomingCalls();
+}
+
+/* ============================================================
+   ПРИВЯЗКА СТАТИЧЕСКИХ СОБЫТИЙ
+   ============================================================ */
+let staticEventsBound = false;
+function bindStaticEvents() {
+  if (staticEventsBound) return;
+  staticEventsBound = true;
+
+  document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') window.doLogin(); });
+
+  document.querySelectorAll('.filters button').forEach(btn => {
+    btn.addEventListener('click', () => window.filterChats(btn.dataset.filter, btn));
+  });
+
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
+  });
+  document.querySelector('.tg-settings-item[data-tab="profile"]').addEventListener('click', () => window.switchTab('profile'));
+
+  document.getElementById('searchUser').addEventListener('keydown', e => { if (e.key === 'Enter') window.startSearch(); });
+
+  document.getElementById('createFab').addEventListener('click', () => document.getElementById('createModal').style.display = 'flex');
+
+  document.getElementById('saveProfileBtn').addEventListener('click', window.saveProfile);
+  document.getElementById('decorSelect').addEventListener('change', e => window.setDecoration(e.target.value));
+  document.querySelectorAll('[data-theme]').forEach(d => d.addEventListener('click', () => setTheme(d.dataset.theme)));
+  document.getElementById('logoutBtn').addEventListener('click', window.logout);
+  document.getElementById('profAvatar').addEventListener('click', () => document.getElementById('avatarUpload').click());
+  document.getElementById('avatarUpload').addEventListener('change', e => window.uploadAvatar(e.target));
+
+  document.getElementById('blockUserBtn').addEventListener('click', window.blockUser);
+  document.getElementById('unblockUserBtn').addEventListener('click', window.unblockUser);
+  document.getElementById('markDangerousBtn').addEventListener('click', window.markDangerous);
+
+  document.getElementById('backBtn').addEventListener('click', window.closeChat);
+  document.getElementById('chatInfoTrigger').addEventListener('click', window.openChatInfo);
+  document.getElementById('callBtnAudio').addEventListener('click', (e) => { e.stopPropagation(); window.startCall(false); });
+  document.getElementById('callBtnVideo').addEventListener('click', (e) => { e.stopPropagation(); window.startCall(true); });
+
+  document.getElementById('stickerBtn').addEventListener('click', toggleStickers);
+  document.getElementById('attachBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change', e => window.uploadFile(e.target));
+  document.getElementById('sendBtn').addEventListener('click', window.sendMsg);
+  document.getElementById('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') window.sendMsg(); });
+
+  document.getElementById('chatListContainer').addEventListener('click', (e) => {
+    const item = e.target.closest('.chat-item');
+    if (!item) return;
+    window.openChat(item.dataset.id, item.dataset.type, item.dataset.name);
+  });
+
+  document.getElementById('messages').addEventListener('click', (e) => {
+    const btn = e.target.closest('.msg-actions-btn');
+    if (!btn) return;
+    window.showMsgActions(btn.dataset.msgId, btn.dataset.isMe === '1');
+  });
+
+  document.querySelectorAll('#msgActionModal [data-reaction]').forEach(b => {
+    b.addEventListener('click', () => window.addReactionTo(b.dataset.reaction));
+  });
+  document.getElementById('deleteForMeBtn').addEventListener('click', window.deleteMsgForMe);
+  document.getElementById('deleteForAllBtn').addEventListener('click', window.deleteMsgForAll);
+  document.getElementById('msgActionCancelBtn').addEventListener('click', () => document.getElementById('msgActionModal').style.display = 'none');
+
+  document.getElementById('stickerPanel').addEventListener('click', (e) => {
+    if (e.target.closest('[data-add-sticker]')) { window.addCustomSticker(); return; }
+    const t = e.target.closest('[data-sticker]');
+    if (t) window.sendSticker(t.dataset.sticker);
+  });
+  document.getElementById('saveStickerBtn').addEventListener('click', window.saveCustomSticker);
+  document.getElementById('cancelStickerBtn').addEventListener('click', () => document.getElementById('customStickerModal').style.display = 'none');
+
+  document.getElementById('createGroupBtn').addEventListener('click', window.createGroup);
+  document.getElementById('cancelCreateBtn').addEventListener('click', () => document.getElementById('createModal').style.display = 'none');
+
+  document.getElementById('chatInfoContent').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const user = btn.dataset.user;
+    if (action === 'makeAdmin') window.makeAdmin(user);
+    else if (action === 'removeMember') window.removeMember(user);
+    else if (action === 'close') document.getElementById('chatInfoModal').style.display = 'none';
+  });
+
+  document.getElementById('acceptCallBtn').addEventListener('click', window.acceptCall);
+  document.getElementById('declineCallBtn').addEventListener('click', window.declineCall);
+  document.getElementById('endCallBtn').addEventListener('click', window.endCall);
+}
+
+/* ============================================================
+   UI ПРОФИЛЯ
+   ============================================================ */
+function updateUI() {
+  if (!currentUserData.name) return;
+  const initial = (String(currentUserData.name)[0] || '?').toUpperCase();
+  document.getElementById('profAvatar').innerHTML = getAvatarHtml(currentUserData, initial);
+
+  document.getElementById('profName').innerHTML =
+    escapeHtml(currentUserData.name) + (currentUser === CASEY_USERNAME ? ' <span class="admin-badge">Админ</span>' : '');
+  document.getElementById('profUsername').textContent = '@' + currentUser;
+  document.getElementById('profRegId').textContent = '#' + String(currentUserData.regId || 0).padStart(11, '0');
+  document.getElementById('profBio').textContent = currentUserData.bio || 'Не указано';
+  document.getElementById('setName').value = currentUserData.name || '';
+  document.getElementById('setBio').value = currentUserData.bio || '';
+  document.getElementById('decorSelect').value = currentUserData.decoration || '';
+}
+
+window.setDecoration = function(emoji) { db.ref('users/' + currentUser).update({ decoration: emoji || null }); };
+
+window.uploadAvatar = async function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { input.value=''; return alert('Только изображения'); }
+  if (file.size > MAX_FILE_MB * 1024 * 1024) { input.value=''; return alert(`Максимум ${MAX_FILE_MB} МБ`); }
+  try {
+    const url = await uploadToServer(file);
+    await db.ref('users/' + currentUser).update({ avatar: url });
+  } catch(e) {
+    alert('Не удалось загрузить аватар: ' + e.message);
+  }
+  input.value = '';
+};
+
+window.saveProfile = function() {
+  const name = document.getElementById('setName').value.trim();
+  if (!name) return alert('Имя не может быть пустым');
+  if (name.length > 50) return alert('Имя слишком длинное');
+  const bio = document.getElementById('setBio').value.trim().slice(0, 200);
+  db.ref('users/' + currentUser).update({ name, bio });
+  alert('Сохранено!');
+};
+
+/* ============================================================
+   АДМИН-ПАНЕЛЬ
+   ============================================================ */
+window.blockUser = function() {
+  const target = document.getElementById('blockUserInput').value.trim().toLowerCase().replace('@', '');
+  if (!target || target === CASEY_USERNAME) return alert('Нельзя!');
+  db.ref('users/' + target).once('value').then(snap => {
+    if (!snap.exists()) return alert('Не найден!');
+    db.ref('users/' + target).update({ blocked: true }).then(() => {
+      alert('Заблокирован!'); document.getElementById('blockUserInput').value = '';
+    });
+  });
+};
+
+window.unblockUser = function() {
+  const target = document.getElementById('unblockUserInput').value.trim().toLowerCase().replace('@', '');
+  if (!target) return;
+  db.ref('users/' + target).once('value').then(snap => {
+    if (!snap.exists()) return alert('Не найден!');
+    db.ref('users/' + target).update({ blocked: false }).then(() => {
+      alert('Разблокирован!'); document.getElementById('unblockUserInput').value = '';
+    });
+  });
+};
+
+window.markDangerous = function() {
+  const target = document.getElementById('dangerUserInput').value.trim().toLowerCase().replace('@', '');
+  if (!target) return;
+  db.ref('users/' + target).once('value').then(snap => {
+    if (!snap.exists()) return alert('Не найден!');
+    db.ref('users/' + target).update({ isDangerous: true }).then(() => {
+      alert('Опасный!'); document.getElementById('dangerUserInput').value = '';
+    });
+  });
+};
+
+/* ============================================================
+   СПИСОК ЧАТОВ
+   ============================================================ */
+window.filterChats = function(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderChatList(type);
+};
+
+function renderChatList(filter) {
+  const container = document.getElementById('chatListContainer');
+  container.innerHTML = '';
+  let filtered = allChats;
+  if (filter === 'groups') filtered = allChats.filter(c => c.type === 'group' || c.type === 'channel');
+
+  filtered.forEach(c => {
+    const other = c.type === 'user'
+      ? (c.members || []).find(m => m !== currentUser) || c.name
+      : c.name;
+
+    const div = document.createElement('div');
+    div.className = 'chat-item';
+    div.dataset.id = c.id;
+    div.dataset.type = c.type;
+    div.dataset.name = other;
+
+    const unread = (c.unread && c.unread[currentUser]) || 0;
+    const custom = (c.type === 'user' && currentUserData.savedNames && currentUserData.savedNames[other]) || null;
+
+    let nameHtml = `<span class="name-text">${escapeHtml(custom || other)}</span>`;
+
+    if (c.type === 'user' && other === CASEY_USERNAME) {
+      nameHtml += ' <span class="admin-badge">Админ</span>';
+    }
+    if (unread > 0) nameHtml += ` <span class="unread-badge">${unread}</span>`;
+
+    const avatar = c.type === 'user'
+      ? `<div class="avatar">${escapeHtml((other[0] || '?').toUpperCase())}</div>`
+      : (c.type === 'channel'
+        ? `<div class="avatar" style="background:#007AFF">📢</div>`
+        : `<div class="avatar" style="background:#5856D6">👥</div>`);
+
+    const subtitle = c.type === 'user' ? 'Личный чат' : (c.type === 'channel' ? 'Канал' : 'Группа');
+
+    div.innerHTML = `${avatar}<div class="chat-info"><div class="name">${nameHtml}</div><div class="last">${subtitle}</div></div>`;
+    container.appendChild(div);
+
+    if (c.type === 'user') {
+      db.ref('users/' + other).once('value').then(s => {
+        if (!div.isConnected) return;
+        const u = s.val();
+        if (!u) return;
+        const nameEl = div.querySelector('.name-text');
+        if (nameEl && !custom && u.name) nameEl.textContent = u.name;
+        if (u.isDangerous) {
+          const nameContainer = div.querySelector('.name');
+          if (nameContainer && !nameContainer.querySelector('.danger-badge')) {
+            nameContainer.insertAdjacentHTML('beforeend', ' <span class="danger-badge">⚠️</span>');
+          }
+        }
+        const avEl = div.querySelector('.avatar');
+        if (avEl) avEl.innerHTML = getAvatarHtml(u, (u.name || other)[0].toUpperCase());
+      });
+    }
+  });
+}
+
+/* ============================================================
+   ПОИСК
+   ============================================================ */
+window.startSearch = function() {
+  const query = document.getElementById('searchUser').value.trim().toLowerCase().replace('@', '');
+  if (!query) return;
+
+  db.ref('users/' + query).once('value').then(s => {
+    if (s.exists()) {
+      const chatId = 'user_' + [currentUser, query].sort().join('_');
+      db.ref('chats/' + chatId).once('value').then(cs => {
+        if (!cs.exists()) db.ref('chats/' + chatId).set({ name: query, type: 'user', members: [currentUser, query] });
+        window.openChat(chatId, 'user', query);
+      });
+      document.getElementById('searchUser').value = '';
+      return;
+    }
+
+    db.ref('chats').once('value').then(chatsSnap => {
+      let foundChannel = null;
+      chatsSnap.forEach(child => {
+        const data = child.val();
+        if (data.type === 'channel' && String(data.name || '').toLowerCase().includes(query)) {
+          foundChannel = { id: child.key, ...data };
+        }
+      });
+      if (foundChannel) {
+        window.openChat(foundChannel.id, 'channel', foundChannel.name);
+        document.getElementById('searchUser').value = '';
+      } else alert('Не найдено!');
+    });
+  });
+};
+
+/* ============================================================
+   СОЗДАНИЕ ГРУППЫ
+   ============================================================ */
+window.createGroup = function() {
+  const name = document.getElementById('createName').value.trim();
+  if (!name) return alert('Введите название');
+  if (name.length > 50) return alert('Название слишком длинное');
+  const type = document.getElementById('createType').value;
+  const chatId = 'group_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+  db.ref('chats/' + chatId).set({
+    name, type, owner: currentUser, admins: [currentUser], members: [currentUser]
+  }).then(() => {
+    document.getElementById('createModal').style.display = 'none';
+    document.getElementById('createName').value = '';
+    window.openChat(chatId, type, name);
+  });
+};
+
+/* ============================================================
+   ОТКРЫТИЕ ЧАТА
+   ============================================================ */
+window.openChat = async function(id, type, name) {
+  if (openingChatId === id) return;
+  openingChatId = id;
+  try {
+    const snap = await db.ref('chats/' + id).once('value');
+    const chatData = snap.val();
+    if (!chatData) return alert('Чат не найден');
+    if (!chatData.members || !chatData.members.includes(currentUser)) {
+      if (chatData.type !== 'channel') return alert('Вы не участник этого чата');
+    }
+
+    activeChatId = id;
+    activeChatType = type;
+    activeChatName = name;
+
+    const win = document.getElementById('chatWindow');
+    win.style.display = 'flex';
+    setTimeout(() => win.classList.add('active'), 10);
+
+    document.getElementById('messages').innerHTML = '';
+
+    const chatNameEl = document.getElementById('chatName');
+    const chatAvatarEl = document.getElementById('chatAvatar');
+    const callAudio = document.getElementById('callBtnAudio');
+    const callVideo = document.getElementById('callBtnVideo');
+
+    if (type === 'user') {
+      callAudio.style.display = 'flex';
+      callVideo.style.display = 'flex';
+      const custom = (currentUserData.savedNames && currentUserData.savedNames[name]) || null;
+      chatNameEl.textContent = custom || name;
+      chatAvatarEl.innerHTML = escapeHtml((name[0] || '?').toUpperCase());
+
+      db.ref('users/' + name).once('value').then(s => {
+        if (activeChatId !== id) return;
+        const u = s.val();
+        if (!u) return;
+        if (!custom && u.name) chatNameEl.textContent = u.name;
+        if (u.isDangerous) chatNameEl.insertAdjacentHTML('beforeend', ' <span class="danger-badge" style="font-size:12px;">⚠️</span>');
+        chatAvatarEl.innerHTML = getAvatarHtml(u, (u.name || name)[0].toUpperCase());
+      });
+    } else {
+      callAudio.style.display = 'none';
+      callVideo.style.display = 'none';
+      chatNameEl.textContent = name;
+      chatAvatarEl.textContent = type === 'channel' ? '📢' : '👥';
+    }
+
+    const statusEl = document.getElementById('chatStatus');
+    if (activeStatusRef) { activeStatusRef.off(); activeStatusRef = null; }
+    if (type === 'user') {
+      activeStatusRef = db.ref('status/' + name);
+      activeStatusRef.on('value', s => {
+        const st = s.val();
+        statusEl.innerHTML = (st && st.state === 'online')
+          ? '<span style="width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block;"></span> в сети'
+          : '<span style="width:8px;height:8px;background:gray;border-radius:50%;display:inline-block;"></span> не в сети';
+      });
+    } else {
+      statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
+    }
+
+    const isAdmin = chatData.owner === currentUser || (chatData.admins && chatData.admins.includes(currentUser));
+    if (chatData.type === 'channel' && !isAdmin) {
+      document.getElementById('inputBar').style.display = 'none';
+      document.getElementById('adminOnlyNotice').style.display = 'block';
+    } else {
+      document.getElementById('inputBar').style.display = 'flex';
+      document.getElementById('adminOnlyNotice').style.display = 'none';
+    }
+
+    db.ref('chats/' + id + '/unread/' + currentUser).set(0);
+
+    if (activeChatRef) { activeChatRef.off(); activeChatRef = null; }
+    activeChatRef = db.ref('messages/' + id);
+
+    let clearedAt = 0;
+    try {
+      const cs = await db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value');
+      clearedAt = cs.val() || 0;
+    } catch(e){}
+
+    const chatIdAtOpen = id;
+    const messagesEl = document.getElementById('messages');
+
+    function shouldHide(data) {
+      if (!data) return true;
+      if (data.timestamp && data.timestamp < clearedAt) return true;
+      if (currentUserData.hiddenMsgs && currentUserData.hiddenMsgs[data.__key]) return true;
+      return false;
+    }
+
+    activeChatRef.on('child_added', (snapshot) => {
+      if (activeChatId !== chatIdAtOpen) return;
+      const data = snapshot.val();
+      if (!data) return;
+      data.__key = snapshot.key;
+      if (shouldHide(data)) return;
+      renderMessage(data, snapshot.key);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (data.from !== currentUser) {
+        db.ref('chats/' + chatIdAtOpen + '/unread/' + currentUser).set(0);
+      }
+    });
+
+    activeChatRef.on('child_changed', (snapshot) => {
+      if (activeChatId !== chatIdAtOpen) return;
+      const data = snapshot.val();
+      const old = document.getElementById('msg_' + snapshot.key);
+      if (!data) { old?.remove(); return; }
+      data.__key = snapshot.key;
+      if (shouldHide(data)) { old?.remove(); return; }
+      if (old) old.remove();
+      renderMessage(data, snapshot.key);
+    });
+
+    activeChatRef.on('child_removed', (snapshot) => {
+      document.getElementById('msg_' + snapshot.key)?.remove();
+    });
+  } finally {
+    openingChatId = null;
+  }
+};
+
+window.closeChat = function() {
+  const win = document.getElementById('chatWindow');
+  win.classList.remove('active');
+  setTimeout(() => { win.style.display = 'none'; }, 350);
+  if (activeChatRef) { activeChatRef.off(); activeChatRef = null; }
+  if (activeStatusRef) { activeStatusRef.off(); activeStatusRef = null; }
+  activeChatId = null;
+  activeChatType = 'user';
+  activeChatName = '';
+};
+
+/* ============================================================
+   РЕНДЕР СООБЩЕНИЯ
+   ============================================================ */
+function renderMessage(data, msgId) {
+  if (!data) return;
+  const isMe = data.from === currentUser;
+  const div = document.createElement('div');
+  div.className = `msg-wrapper ${isMe ? 'me' : 'them'}`;
+  div.id = 'msg_' + msgId;
+
+  let content = '';
+  if (data.type === 'sticker') {
+    if (/^https?:\/\//i.test(String(data.text))) {
+      content = `<div class="msg sticker"><div class="sticker-content"><img src="${escapeHtml(safeUrl(data.text))}" alt=""></div></div>`;
+    } else {
+      content = `<div class="msg sticker"><div class="sticker-content">${escapeHtml(data.text)}</div></div>`;
+    }
+  } else if (data.type === 'image' && data.url) {
+    content = `<div class="msg ${isMe?'me':'them'}"><img src="${escapeHtml(safeUrl(data.url))}" alt=""></div>`;
+  } else if (data.type === 'video' && data.url) {
+    content = `<div class="msg ${isMe?'me':'them'}"><video controls src="${escapeHtml(safeUrl(data.url))}"></video></div>`;
+  } else {
+    content = `<div class="msg ${isMe?'me':'them'}">${escapeHtml(data.text || '')}</div>`;
+  }
+
+  const time = formatTime(data.timestamp);
+  const reaction = data.reaction ? `<div class="msg-reaction">${escapeHtml(data.reaction)}</div>` : '';
+  const timeHtml = data.type === 'sticker' ? '' : `<div class="msg-time">${time}</div>`;
+
+  div.innerHTML = `${content}${timeHtml}${reaction}<div class="msg-actions-btn" data-msg-id="${escapeHtml(msgId)}" data-is-me="${isMe ? '1' : '0'}">⋯</div>`;
+  document.getElementById('messages').appendChild(div);
+}
+
+/* ============================================================
+   ДЕЙСТВИЯ С СООБЩЕНИЯМИ
+   ============================================================ */
+window.showMsgActions = function(msgId, isMe) {
+  activeMsgId = msgId;
+  document.getElementById('msgActionModal').style.display = 'flex';
+  document.getElementById('deleteForAllBtn').style.display = isMe ? 'block' : 'none';
+};
+
+window.deleteMsgForMe = function() {
+  if (!activeMsgId) return;
+  db.ref('users/' + currentUser + '/hiddenMsgs/' + activeMsgId).set(true);
+  document.getElementById('msg_' + activeMsgId)?.remove();
+  document.getElementById('msgActionModal').style.display = 'none';
+};
+
+window.deleteMsgForAll = async function() {
+  if (!activeMsgId || !activeChatId) return;
+  if (!confirm('Удалить сообщение у всех? Это необратимо.')) return;
+  try {
+    const snap = await db.ref('messages/' + activeChatId + '/' + activeMsgId).once('value');
+    const data = snap.val();
+    if (!data || data.from !== currentUser) return alert('Можно удалять только свои сообщения');
+    await db.ref('messages/' + activeChatId + '/' + activeMsgId).remove();
+  } catch(e) {
+    alert('Ошибка: ' + e.message);
+  }
+  document.getElementById('msgActionModal').style.display = 'none';
+};
+
+window.addReactionTo = async function(emoji) {
+  if (!activeMsgId || !activeChatId) return;
+  try {
+    await db.ref('messages/' + activeChatId + '/' + activeMsgId).update({ reaction: emoji || null });
+  } catch(e) {}
+  document.getElementById('msgActionModal').style.display = 'none';
+};
+
+/* ============================================================
+   СТИКЕРЫ
+   ============================================================ */
+function toggleStickers() {
+  const p = document.getElementById('stickerPanel');
+  p.style.display = p.style.display === 'grid' ? 'none' : 'grid';
+}
+
+window.sendSticker = function(sticker) {
+  if (!activeChatId) return;
+  const chatId = activeChatId;
+  db.ref('messages/' + chatId).push({
+    from: currentUser, text: sticker, type: 'sticker',
+    timestamp: firebase.database.ServerValue.TIMESTAMP
+  });
+  incrementUnread(chatId);
+  toggleStickers();
+};
+
+function incrementUnread(chatId) {
+  if (!chatId) return;
+  db.ref('chats/' + chatId + '/members').once('value').then(s => {
+    const members = s.val() || [];
+    members.forEach(m => {
+      if (m !== currentUser) {
+        db.ref('chats/' + chatId + '/unread/' + m).transaction(v => (v || 0) + 1);
+      }
+    });
+  }).catch(()=>{});
+}
+
+function renderStickers() {
+  const panel = document.getElementById('stickerPanel');
+  let html = `<div data-add-sticker="1" style="font-size:40px; text-align:center; cursor:pointer; color:var(--accent); border:2px dashed var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; height:60px;">+</div>`;
+  ['🐶','🐱','🔥','❤️'].forEach(s => {
+    html += `<span data-sticker="${escapeHtml(s)}">${s}</span>`;
+  });
+  customStickers.forEach(url => {
+    const safe = safeUrl(url);
+    if (safe) html += `<img src="${escapeHtml(safe)}" data-sticker="${escapeHtml(safe)}" alt="">`;
+  });
+  panel.innerHTML = html;
+}
+
+window.addCustomSticker = function() {
+  if (customStickers.length >= MAX_STICKERS) return alert(`Максимум ${MAX_STICKERS} стикеров`);
+  document.getElementById('customStickerModal').style.display = 'flex';
+};
+
+window.saveCustomSticker = async function() {
+  const file = document.getElementById('stickerFileInput').files[0];
+  if (!file) return alert('Выберите файл');
+  if (!file.type.startsWith('image/')) return alert('Только изображения');
+  if (file.size > 5 * 1024 * 1024) return alert('Максимум 5 МБ');
+  try {
+    const url = await uploadToServer(file);
+    customStickers.push(url);
+    await db.ref('users/' + currentUser + '/customStickers').set(customStickers);
+    document.getElementById('customStickerModal').style.display = 'none';
+    document.getElementById('stickerFileInput').value = '';
+    renderStickers();
+  } catch(e) {
+    alert('Ошибка загрузки: ' + e.message);
+  }
+};
+
+/* ============================================================
+   ОТПРАВКА СООБЩЕНИЙ
+   ============================================================ */
+window.sendMsg = async function() {
+  const text = document.getElementById('msgInput').value.trim();
+  if (!text) return;
+  const chatId = activeChatId;
+  if (!chatId) return;
+  if (text.length > MAX_MSG_LEN) return alert(`Максимум ${MAX_MSG_LEN} символов`);
+
+  try {
+    const snap = await db.ref('chats/' + chatId).once('value');
+    const d = snap.val();
+    if (!d) return;
+    if (d.type === 'channel') {
+      const isAdmin = d.owner === currentUser || (d.admins && d.admins.includes(currentUser));
+      if (!isAdmin) return alert('Только администраторы могут писать!');
+    }
+
+    await db.ref('messages/' + chatId).push({
+      from: currentUser, text, type: 'text',
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    incrementUnread(chatId);
+    document.getElementById('msgInput').value = '';
+  } catch(e) {
+    alert('Ошибка отправки: ' + e.message);
+  }
+};
+
+window.uploadFile = async function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const chatId = activeChatId;
+  if (!chatId) { input.value = ''; return; }
+  if (file.size > MAX_FILE_MB * 1024 * 1024) { input.value = ''; return alert(`Максимум ${MAX_FILE_MB} МБ`); }
+  const isVideo = file.type.startsWith('video/');
+  const isImage = file.type.startsWith('image/');
+  if (!isVideo && !isImage) { input.value = ''; return alert('Только изображения и видео'); }
+
+  const tempRef = db.ref('messages/' + chatId).push();
+  await tempRef.set({
+    from: currentUser, text: '⏳ Загрузка...', type: 'text',
+    timestamp: firebase.database.ServerValue.TIMESTAMP
+  });
+  try {
+    const url = await uploadToServer(file);
+    await tempRef.update({ url, type: isVideo ? 'video' : 'image', text: '', timestamp: firebase.database.ServerValue.TIMESTAMP });
+    incrementUnread(chatId);
+  } catch(e) {
+    await tempRef.update({ text: '❌ Ошибка загрузки: ' + e.message });
+  }
+  input.value = '';
+};
+
+/* ============================================================
+   ИНФО О ЧАТЕ
+   ============================================================ */
+window.openChatInfo = function() {
+  const modal = document.getElementById('chatInfoModal');
+  const content = document.getElementById('chatInfoContent');
+  modal.style.display = 'flex';
+
+  if (activeChatType === 'user') {
+    const currentDisplayName = currentUserData.savedNames?.[activeChatName] || activeChatName;
+    db.ref('users/' + activeChatName).once('value').then(s => {
+      const u = s.val() || {};
+      content.innerHTML = `
+        <h3>Профиль</h3>
+        <div style="text-align:center; margin-bottom:15px;">
+          <div class="avatar" style="width:80px;height:80px;font-size:32px;margin:0 auto 10px;">${getAvatarHtml(u, (u.name || activeChatName)[0].toUpperCase())}</div>
+          <div style="font-weight:700; font-size:18px;">${escapeHtml(u.name || activeChatName)}</div>
+          <div style="color:var(--gray-text);">@${escapeHtml(activeChatName)}</div>
+          ${u.regId ? `<div style="color:var(--accent); font-size:12px; margin-top:4px;">#${String(u.regId).padStart(11, '0')}</div>` : ''}
+          <div style="color:var(--gray-text); font-size:14px; margin-top:8px;">${escapeHtml(u.bio || 'Без описания')}</div>
+        </div>
+        <input id="renameInput" placeholder="Как назвать?" value="${escapeHtml(currentDisplayName)}">
+        <button data-action="rename">Переименовать</button>
+        <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:15px;">
+          <button data-action="clearChat" style="background:var(--gray-text);">Очистить историю</button>
+          <button data-action="deleteChat" style="background:var(--red);">Удалить чат</button>
+        </div>
+        <button data-action="close" style="background:gray;">Закрыть</button>
+      `;
+      content.querySelector('[data-action="rename"]').addEventListener('click', window.renameUser);
+      content.querySelector('[data-action="clearChat"]').addEventListener('click', window.clearUserChat);
+      content.querySelector('[data-action="deleteChat"]').addEventListener('click', window.deleteUserChat);
+    });
+  } else {
+    db.ref('chats/' + activeChatId).once('value').then(snap => {
+      const d = snap.val() || {};
+      const isOwner = d.owner === currentUser || currentUser === CASEY_USERNAME;
+
+      let membersHtml = '';
+      (d.members || []).forEach(m => {
+        const isAdmin = (d.admins || []).includes(m);
+        const isCreator = d.owner === m;
+        let actions = '';
+        if (isOwner && !isCreator) {
+          if (!isAdmin) actions += `<button data-action="makeAdmin" data-user="${escapeHtml(m)}" title="Назначить админом">👑</button>`;
+          actions += `<button data-action="removeMember" data-user="${escapeHtml(m)}" title="Исключить" style="color:red;">❌</button>`;
+        }
+        membersHtml += `
+          <div class="member-item">
+            <div><span class="member-name">@${escapeHtml(m)}</span> ${isCreator ? '👑 Создатель' : (isAdmin ? '⭐ Админ' : '')}</div>
+            <div class="member-actions">${actions}</div>
+          </div>
+        `;
+      });
+
+      let addMemberBlock = '';
+      if (isOwner) {
+        addMemberBlock = `
+          <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:15px;">
+            <input id="addMemberInput" placeholder="Добавить @юзернейм">
+            <button data-action="addMember" style="background:var(--green);">Добавить участника</button>
+            <button data-action="deleteGroup" style="background:var(--red);">Удалить ${d.type === 'channel' ? 'канал' : 'группу'}</button>
+          </div>
+        `;
+      }
+
+      content.innerHTML = `
+        <h3>${escapeHtml(d.name)}</h3>
+        <p style="color:gray; font-size:14px; margin-bottom:15px;">Тип: ${d.type === 'channel' ? 'Канал' : 'Группа'}</p>
+        <div style="max-height:200px; overflow-y:auto; border-top:1px solid var(--border);">${membersHtml}</div>
+        ${addMemberBlock}
+        <button data-action="close" style="background:gray; margin-top:15px;">Закрыть</button>
+      `;
+
+      content.querySelectorAll('[data-action]').forEach(btn => {
+        const a = btn.dataset.action;
+        if (a === 'addMember') btn.addEventListener('click', window.addMember);
+        else if (a === 'deleteGroup') btn.addEventListener('click', window.deleteGroup);
+      });
+    });
+  }
+};
+
+window.renameUser = async function() {
+  const input = document.getElementById('renameInput');
+  if (!input) return;
+  const newName = input.value.trim().slice(0, 50);
+  if (!activeChatName) return;
+  await db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null);
+  document.getElementById('chatName').textContent = newName || activeChatName;
+  document.getElementById('chatInfoModal').style.display = 'none';
+};
+
+window.clearUserChat = function() {
+  if (!confirm('Очистить всю историю сообщений?')) return;
+  const id = activeChatId, type = activeChatType, name = activeChatName;
+  if (!id) return;
+  db.ref('chats/' + id + '/clearedAt/' + currentUser).set(firebase.database.ServerValue.TIMESTAMP).then(() => {
+    document.getElementById('messages').innerHTML = '';
+    document.getElementById('chatInfoModal').style.display = 'none';
+    window.closeChat();
+    setTimeout(() => window.openChat(id, type, name), 400);
+  });
+};
+
+window.deleteUserChat = function() {
+  if (!confirm('Удалить чат? Он исчезнет из вашего списка.')) return;
+  if (!activeChatId) return;
+  db.ref('chats/' + activeChatId + '/members').once('value').then(s => {
+    let m = s.val() || [];
+    m = m.filter(u => u !== currentUser);
+    db.ref('chats/' + activeChatId).update({ members: m });
+    document.getElementById('chatInfoModal').style.display = 'none';
+    window.closeChat();
+  });
+};
+
+window.addMember = function() {
+  const user = document.getElementById('addMemberInput').value.trim().toLowerCase().replace('@', '');
+  if (!user) return;
+  db.ref('users/' + user).once('value').then(us => {
+    if (!us.exists()) return alert('Пользователь не найден');
+    db.ref('chats/' + activeChatId + '/members').once('value').then(s => {
+      let m = s.val() || [];
+      if (m.includes(user)) return alert('Уже в группе!');
+      m.push(user);
+      db.ref('chats/' + activeChatId).update({ members: m }).then(() => window.openChatInfo());
+    });
+  });
+};
+
+window.makeAdmin = function(user) {
+  if (!user) return;
+  db.ref('chats/' + activeChatId + '/admins').once('value').then(s => {
+    let a = s.val() || [];
+    if (!a.includes(user)) { a.push(user); db.ref('chats/' + activeChatId).update({ admins: a }).then(() => window.openChatInfo()); }
+  });
+};
+
+window.removeMember = function(user) {
+  if (!user || !confirm('Исключить ' + user + '?')) return;
+  db.ref('chats/' + activeChatId).once('value').then(snap => {
+    const d = snap.val() || {};
+    const m = (d.members || []).filter(x => x !== user);
+    const a = (d.admins || []).filter(x => x !== user);
+    db.ref('chats/' + activeChatId).update({ members: m, admins: a }).then(() => window.openChatInfo());
+  });
+};
+
+window.deleteGroup = function() {
+  if (!confirm('Удалить НАВСЕГДА?')) return;
+  db.ref('chats/' + activeChatId).remove();
+  db.ref('messages/' + activeChatId).remove();
+  document.getElementById('chatInfoModal').style.display = 'none';
+  window.closeChat();
+};
+
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
+window.switchTab = function(tab) {
+  ['chats', 'settings', 'profile'].forEach(t => { document.getElementById('tab-' + t).style.display = (t === tab) ? 'flex' : 'none'; });
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + tab)?.classList.add('active');
+};
+
+/* ============================================================
+   ЗВОНКИ
+   ============================================================ */
+function makeCallId() {
+  return 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+function listenForIncomingCalls() {
+  db.ref('calls').on('value', snapshot => {
+    if (call.id) return;
+    snapshot.forEach(child => {
+      const data = child.val();
+      if (data && data.receiver === currentUser && data.status === 'ringing') {
+        handleIncomingCall(child.key, data);
+      }
+    });
+  });
+}
+
+function handleIncomingCall(callId, data) {
+  if (call.id) return;
+  call.id = callId;
+  call.ref = db.ref('calls/' + callId);
+  call.isCaller = false;
+  call.video = !!data.video;
+  call.remoteUser = data.caller;
+  call.candidateQueue = [];
+  call.remoteDescSet = false;
+
+  try { call.ref.onDisconnect().update({ status: 'ended' }); } catch(e){}
+
+  showCallUI(data.caller, call.video, 'incoming');
+  setupCallListener();
+
+  call.ringTimer = setTimeout(() => {
+    if (call.id && call.ref) {
+      call.ref.update({ status: 'missed' }).catch(()=>{});
+      cleanupCall();
+    }
+  }, CALL_TIMEOUT_MS);
+}
+
+window.startCall = function(video) {
+  if (activeChatType !== 'user' || !activeChatName) return alert('Звонки доступны только в личных чатах!');
+  if (call.id) return alert('Вы уже в звонке');
+  const targetUser = activeChatName;
+  if (targetUser === currentUser) return alert('Нельзя звонить самому себе');
+
+  call.id = makeCallId();
+  call.ref = db.ref('calls/' + call.id);
+  call.isCaller = true;
+  call.video = !!video;
+  call.remoteUser = targetUser;
+  call.candidateQueue = [];
+  call.remoteDescSet = false;
+
+  showCallUI(targetUser, call.video, 'outgoing');
+  document.getElementById('callStatus').textContent = video ? 'Видеозвонок...' : 'Звоним...';
+
+  (async () => {
+    const ok = await setupPeer({ video });
+    if (!ok) { cleanupCall(); return; }
+
+    const offer = await call.peer.createOffer();
+    await call.peer.setLocalDescription(offer);
+
+    await call.ref.set({
+      caller: currentUser,
+      receiver: targetUser,
+      video: !!video,
+      status: 'ringing',
+      offer: { type: offer.type, sdp: offer.sdp },
+      timestamp: firebase.database.ServerValue.TIMESTAMP,
+    });
+
+    try { call.ref.onDisconnect().update({ status: 'ended' }); } catch(e){}
+
+    setupCallListener();
+
+    call.ringTimer = setTimeout(() => {
+      if (call.id && call.ref) {
+        call.ref.update({ status: 'missed' }).catch(()=>{});
+        alert('Нет ответа');
+        cleanupCall();
+      }
+    }, CALL_TIMEOUT_MS);
+  })().catch(e => { console.warn(e); cleanupCall(); });
+};
+
+async function setupPeer({ video }) {
+  const config = { iceServers: ICE_SERVERS, iceCandidatePoolSize: 10 };
+  call.peer = new RTCPeerConnection(config);
+
+  try {
+    call.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+  } catch (err) {
+    alert('Нет доступа к ' + (video ? 'камере/микрофону' : 'микрофону') + '!');
+    return false;
+  }
+
+  call.localStream.getTracks().forEach(track => call.peer.addTrack(track, call.localStream));
+
+  if (video) {
+    const lv = document.getElementById('localVideo');
+    lv.srcObject = call.localStream;
+    lv.classList.add('active');
+  }
+
+  call.peer.ontrack = (e) => {
+    const stream = e.streams[0];
+    if (!stream) return;
+    if (call.video) {
+      const rv = document.getElementById('remoteVideo');
+      if (!rv.srcObject) rv.srcObject = new MediaStream();
+      rv.srcObject.addTrack(e.track);
+      rv.play().catch(()=>{});
+      document.getElementById('callModal').classList.add('video-active');
+    } else {
+      const ra = document.getElementById('remoteAudio');
+      if (!ra.srcObject) ra.srcObject = new MediaStream();
+      ra.srcObject.addTrack(e.track);
+      ra.play().catch(()=>{});
+    }
+    document.getElementById('callStatus').textContent = 'В разговоре';
+  };
+
+  call.peer.oniceconnectionstatechange = () => {
+    if (!call.peer) return;
+    const s = call.peer.iceConnectionState;
+    if (s === 'connected' || s === 'completed') {
+      document.getElementById('callStatus').textContent = 'В разговоре';
+    }
+    if (s === 'disconnected' || s === 'failed' || s === 'closed') {
+      cleanupCall();
+    }
+  };
+
+  call.peer.onicecandidate = (e) => {
+    if (e.candidate && call.ref) {
+      const key = call.isCaller ? 'callerCandidates' : 'receiverCandidates';
+      call.ref.child(key).push(e.candidate.toJSON());
+    }
+  };
+
+  const remoteKey = call.isCaller ? 'receiverCandidates' : 'callerCandidates';
+  call.remoteCandListener = call.ref.child(remoteKey).on('child_added', async (snap) => {
+    const cand = snap.val();
+    if (!cand) return;
+    if (!call.remoteDescSet) {
+      call.candidateQueue.push(cand);
+    } else if (call.peer) {
+      try { await call.peer.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
+    }
+  });
+
+  return true;
+}
+
+async function flushCandidates() {
+  while (call.candidateQueue.length && call.peer) {
+    const cand = call.candidateQueue.shift();
+    try { await call.peer.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
+  }
+}
+
+function setupCallListener() {
+  if (!call.ref) return;
+  if (call.peerListener) call.ref.off('value', call.peerListener);
+  call.peerListener = call.ref.on('value', async (snap) => {
+    const data = snap.val();
+    if (!data) { cleanupCall(); return; }
+
+    if (data.status === 'declined') {
+      if (call.isCaller) alert('Собеседник отклонил звонок');
+      cleanupCall();
+      return;
+    }
+    if (data.status === 'ended' || data.status === 'missed') {
+      cleanupCall();
+      return;
+    }
+
+    if (data.status === 'accepted') {
+      if (call.ringTimer) { clearTimeout(call.ringTimer); call.ringTimer = null; }
+      const st = document.getElementById('callStatus').textContent;
+      if (st === 'Звоним...' || st === 'Видеозвонок...') {
+        document.getElementById('callStatus').textContent = 'Соединение...';
+      }
+    }
+
+    if (call.isCaller && data.answer && call.peer && !call.remoteDescSet) {
+      try {
+        await call.peer.setRemoteDescription(new RTCSessionDescription(data.answer));
+        call.remoteDescSet = true;
+        flushCandidates();
+      } catch(e) { console.warn(e); }
+    }
+
+    if (!call.isCaller && data.offer && call.peer && !call.remoteDescSet) {
+      try {
+        await call.peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+        call.remoteDescSet = true;
+        const answer = await call.peer.createAnswer();
+        await call.peer.setLocalDescription(answer);
+        await call.ref.update({ answer: { type: answer.type, sdp: answer.sdp } });
+        flushCandidates();
+      } catch(e) { console.warn(e); }
+    }
+  });
+}
+
+window.acceptCall = async function() {
+  if (!call.id) return;
+  if (call.ringTimer) { clearTimeout(call.ringTimer); call.ringTimer = null; }
+
+  const ok = await setupPeer({ video: call.video });
+  if (!ok) {
+    try { await call.ref.update({ status: 'declined' }); } catch(e){}
+    cleanupCall();
+    return;
+  }
+
+  try {
+    const snap = await call.ref.once('value');
+    const data = snap.val();
+    if (data && data.offer) {
+      await call.peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+      call.remoteDescSet = true;
+      const answer = await call.peer.createAnswer();
+      await call.peer.setLocalDescription(answer);
+      await call.ref.update({ status: 'accepted', answer: { type: answer.type, sdp: answer.sdp } });
+      flushCandidates();
+    }
+  } catch(e) { console.warn(e); }
+
+  document.getElementById('callStatus').textContent = 'Соединение...';
+  document.getElementById('incomingCallActions').style.display = 'none';
+  document.getElementById('activeCallActions').style.display = 'flex';
+  setupCallListener();
+};
+
+window.declineCall = function() {
+  if (call.ref) { try { call.ref.update({ status: 'declined' }); } catch(e){} }
+  cleanupCall();
+};
+
+window.endCall = function() {
+  if (call.ref) { try { call.ref.update({ status: 'ended' }); } catch(e){} }
+  cleanupCall();
+};
+
+function cleanupCall() {
+  if (call.peerListener && call.ref) {
+    try { call.ref.off('value', call.peerListener); } catch(e){}
+  }
+  if (call.remoteCandListener && call.ref) {
+    try {
+      call.ref.child('callerCandidates').off('child_added', call.remoteCandListener);
+      call.ref.child('receiverCandidates').off('child_added', call.remoteCandListener);
+    } catch(e){}
+  }
+  if (call.peer) { try { call.peer.close(); } catch(e){} }
+  if (call.localStream) { call.localStream.getTracks().forEach(t => t.stop()); }
+  if (call.ringTimer) { clearTimeout(call.ringTimer); }
+
+  const refToRemove = call.ref;
+  if (refToRemove) {
+    try { refToRemove.onDisconnect().cancel(); } catch(e){}
+    setTimeout(() => { try { refToRemove.remove(); } catch(e){} }, 2000);
+  }
+
+  const rv = document.getElementById('remoteVideo');
+  const ra = document.getElementById('remoteAudio');
+  const lv = document.getElementById('localVideo');
+  if (rv) { rv.srcObject = null; }
+  if (ra) { ra.srcObject = null; }
+  if (lv) { lv.srcObject = null; lv.classList.remove('active'); }
+  document.getElementById('callModal').classList.remove('active');
+  document.getElementById('callModal').classList.remove('video-active');
+
+  call = {
+    id: null, ref: null, isCaller: false, video: false,
+    peer: null, localStream: null, remoteUser: null,
+    peerListener: null, ringTimer: null,
+    candidateQueue: [], remoteDescSet: false,
+    remoteCandListener: null
+  };
+}
+
+/* ============================================================
+   UI ЗВОНКА (аватар + декорации)
+   ============================================================ */
+function showCallUI(targetUser, video, mode) {
+  const avatarEl = document.getElementById('callAvatar');
+  const nameEl = document.getElementById('callName');
+  const statusEl = document.getElementById('callStatus');
+
+  nameEl.textContent = '@' + targetUser;
+  statusEl.textContent = mode === 'incoming'
+    ? 'Входящий звонок'
+    : (video ? 'Видеозвонок...' : 'Звоним...');
+  avatarEl.innerHTML = escapeHtml((targetUser[0] || '?').toUpperCase());
+  renderCallDecorations(DEFAULT_DECORATION);
+
+  db.ref('users/' + targetUser).once('value').then(s => {
+    const u = s.val();
+    if (!u || call.remoteUser !== targetUser) return;
+    if (u.avatar) {
+      avatarEl.innerHTML = `<img src="${escapeHtml(safeUrl(u.avatar))}" alt="">`;
+    } else {
+      avatarEl.innerHTML = escapeHtml(((u.name || targetUser)[0] || '?').toUpperCase());
+    }
+    if (u.decoration) renderCallDecorations(u.decoration);
+  });
+
+  document.getElementById('incomingCallActions').style.display = mode === 'incoming' ? 'flex' : 'none';
+  document.getElementById('activeCallActions').style.display = mode === 'incoming' ? 'none' : 'flex';
+
+  document.getElementById('callVideoContainer').classList.toggle('active', video);
+  document.getElementById('callModal').classList.remove('video-active');
+  document.getElementById('localVideo').classList.remove('active');
+
+  document.getElementById('callModal').classList.add('active');
+}
+
+function renderCallDecorations(decoration) {
+  const container = document.getElementById('callDecorContainer');
+  const deco = decoration || DEFAULT_DECORATION;
+  let html = '';
+  
+  for (let i = 0; i < 6; i++) {
+    const dx = (Math.random() * 160 - 80).toFixed(0) + 'px'; 
+    const delay = (Math.random() * 3).toFixed(1) + 's';
+    const duration = (Math.random() * 2 + 2.5).toFixed(1) + 's';
+    const topOffset = (Math.random() * 40 - 20).toFixed(0) + 'px';
+    const leftOffset = (Math.random() * 40 - 20).toFixed(0) + 'px';
+
+    html += `<div class="call-decor-item" style="
+      --dx: ${dx};
+      animation-delay: ${delay};
+      animation-duration: ${duration};
+      margin-top: ${topOffset};
+      margin-left: ${leftOffset};
+    ">${escapeHtml(deco)}</div>`;
+  }
+  container.innerHTML = html;
+}
+
+/* ============================================================
+   BEFORE UNLOAD
+   ============================================================ */
+window.addEventListener('beforeunload', () => {
+  if (call.id && call.ref) {
+    try { call.ref.update({ status: 'ended' }); } catch(e){}
+  }
+});
+
+// Скрипт в конце body, DOM готов
+bindStaticEvents();
+</script>
 </body>
 </html>
