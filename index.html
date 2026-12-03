@@ -444,30 +444,42 @@ const CALL_TIMEOUT_MS = 60000;
 const DEFAULT_DECORATION = '✨';
 
 // === TURN-серверы для звонков между разными сетями ===
-// === TURN-серверы для звонков между разными сетями ===
+// ВАЖНО: сначала TLS/TCP через 443 (turns:), затем TCP 443, затем TCP 80, затем STUN.
+// Так провайдеры и домашние роутеры пропускают звонки стабильнее, чем обычный UDP.
 const ICE_SERVERS = [
+  // 1. Защищённый TURN через TCP 443 (turns:)
   {
-    urls: 'stun:stun.relay.metered.ca:80',
-  },
-  {
-    urls: 'turn:global.relay.metered.ca:80',
+    urls: 'turns:global.relay.metered.ca:443?transport=tcp',
     username: '5bc52a87a3a6751bb8242b9e',
     credential: 'gAeZSLf4gHBTr116',
   },
+  // 2. TURN через TCP 443
+  {
+    urls: 'turn:global.relay.metered.ca:443?transport=tcp',
+    username: '5bc52a87a3a6751bb8242b9e',
+    credential: 'gAeZSLf4gHBTr116',
+  },
+  // 3. TURN через TCP 80
   {
     urls: 'turn:global.relay.metered.ca:80?transport=tcp',
     username: '5bc52a87a3a6751bb8242b9e',
     credential: 'gAeZSLf4gHBTr116',
   },
+  // 4. TURN через UDP 443
   {
     urls: 'turn:global.relay.metered.ca:443',
     username: '5bc52a87a3a6751bb8242b9e',
     credential: 'gAeZSLf4gHBTr116',
   },
+  // 5. TURN через UDP 80
   {
-    urls: 'turns:global.relay.metered.ca:443?transport=tcp',
+    urls: 'turn:global.relay.metered.ca:80',
     username: '5bc52a87a3a6751bb8242b9e',
     credential: 'gAeZSLf4gHBTr116',
+  },
+  // 6. STUN — в самом конце как запасной
+  {
+    urls: 'stun:stun.relay.metered.ca:80',
   },
 ];
 
@@ -492,7 +504,8 @@ let call = {
   peer: null, localStream: null, remoteUser: null,
   peerListener: null, ringTimer: null,
   candidateQueue: [], remoteDescSet: false,
-  remoteCandListener: null
+  remoteCandListener: null,
+  prepared: false,          // флаг: ICE-серверы «прогреты» и локальные кандидаты собраны
 };
 
 /* ============================================================
@@ -1564,24 +1577,76 @@ function handleIncomingCall(callId, data) {
   }, CALL_TIMEOUT_MS);
 }
 
+// ⚡ Подготовка: ждём, пока ICE-серверы «прогреются», собираем локальные кандидаты
+// и только потом звоним. Это резко повышает шанс соединения через TURN (443/tcp).
+async function prepareIceServers({ video }) {
+  // Принудительно создаём временный peer, чтобы браузер установил соединение с TURN
+  // и закэшировал его (allocate relay).
+  const tmpPeer = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 10 });
+
+  const candidateCounts = { host: 0, srflx: 0, relay: 0 };
+  let resolveGathered;
+  const gathered = new Promise(res => { resolveGathered = res; });
+
+  tmpPeer.onicecandidate = (e) => {
+    if (!e.candidate) {
+      // Конец сбора
+      console.log('[ICE] Сбор кандидатов завершён:', candidateCounts);
+      resolveGathered();
+      return;
+    }
+    const c = e.candidate;
+    const type = c.type || (c.candidate && c.candidate.includes('typ relay') ? 'relay' : (c.candidate.includes('typ srflx') ? 'srflx' : 'host'));
+    candidateCounts[type] = (candidateCounts[type] || 0) + 1;
+    if (candidateCounts[type] <= 3) console.log('[ICE] кандидат:', c.type, c.protocol, c.address, c.port);
+  };
+
+  // Создаём оферту без медиа, только чтобы собрать кандидатов
+  try {
+    const transceiver = tmpPeer.addTransceiver('audio');
+    if (video) tmpPeer.addTransceiver('video');
+    const offer = await tmpPeer.createOffer();
+    await tmpPeer.setLocalDescription(offer);
+
+    // Ждём полного сбора ICE-кандидатов (включая relay), но с таймаутом 5 секунд
+    await Promise.race([
+      gathered,
+      new Promise(r => setTimeout(r, 5000))
+    ]);
+    console.log('[ICE] Подготовка завершена. Relay-кандидатов:', candidateCounts.relay);
+  } catch(e) {
+    console.warn('[ICE] Ошибка подготовки:', e);
+  } finally {
+    try { tmpPeer.close(); } catch(e){}
+  }
+}
+
 window.startCall = function(video) {
   if (activeChatType !== 'user' || !activeChatName) return alert('Звонки доступны только в личных чатах!');
   if (call.id) return alert('Вы уже в звонке');
   const targetUser = activeChatName;
   if (targetUser === currentUser) return alert('Нельзя звонить самому себе');
 
-  call.id = makeCallId();
-  call.ref = db.ref('calls/' + call.id);
-  call.isCaller = true;
-  call.video = !!video;
-  call.remoteUser = targetUser;
-  call.candidateQueue = [];
-  call.remoteDescSet = false;
-
-  showCallUI(targetUser, call.video, 'outgoing');
-  document.getElementById('callStatus').textContent = video ? 'Видеозвонок...' : 'Звоним...';
+  // Показываем UI ожидания, чтобы пользователь понимал, что идёт подготовка
+  showCallUI(targetUser, video, 'outgoing');
+  document.getElementById('callStatus').textContent = 'Подготовка соединения...';
 
   (async () => {
+    // 1. Ждём загрузки TURN-серверов (прогрев ICE)
+    await prepareIceServers({ video });
+
+    // 2. Теперь инициализируем звонок по-настоящему
+    if (call.id) return; // вдруг уже отменили или приняли входящий
+    call.id = makeCallId();
+    call.ref = db.ref('calls/' + call.id);
+    call.isCaller = true;
+    call.video = !!video;
+    call.remoteUser = targetUser;
+    call.candidateQueue = [];
+    call.remoteDescSet = false;
+
+    document.getElementById('callStatus').textContent = video ? 'Видеозвонок...' : 'Звоним...';
+
     const ok = await setupPeer({ video });
     if (!ok) { cleanupCall(); return; }
 
@@ -1651,6 +1716,7 @@ async function setupPeer({ video }) {
   call.peer.oniceconnectionstatechange = () => {
     if (!call.peer) return;
     const s = call.peer.iceConnectionState;
+    console.log('[ICE] connection state:', s);
     if (s === 'connected' || s === 'completed') {
       document.getElementById('callStatus').textContent = 'В разговоре';
     }
@@ -1807,7 +1873,8 @@ function cleanupCall() {
     peer: null, localStream: null, remoteUser: null,
     peerListener: null, ringTimer: null,
     candidateQueue: [], remoteDescSet: false,
-    remoteCandListener: null
+    remoteCandListener: null,
+    prepared: false,
   };
 }
 
