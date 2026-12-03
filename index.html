@@ -446,24 +446,22 @@ const DEFAULT_DECORATION = '✨';
 // === ИСПРАВЛЕНИЕ: Добавлены TURN-серверы для звонков между разными сетями ===
 // Open Relay (Metered.ca) - бесплатный тариф 20 ГБ/мес. Поддерживает TCP/TLS для обхода блокировок.
 const ICE_SERVERS = [
-  // STUN (для определения публичного IP)
+const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' },
-  // TURN (ретранслятор, когда прямое соединение невозможно)
-  {
-    urls: 'turn:openrelay.metered.ca:80',
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
+  { 
+    urls: 'turn:global.relay.metered.ca:80', 
+    username: '_9K7x67sTGQ6btOyoMD---myK_0BJX_P5aJbeb-Slx500lzz', 
+    credential: '_9K7x67sTGQ6btOyoMD---myK_0BJX_P5aJbeb-Slx500lzz' 
   },
-  {
-    urls: 'turn:openrelay.metered.ca:443',
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
+  { 
+    urls: 'turn:global.relay.metered.ca:443', 
+    username: '_9K7x67sTGQ6btOyoMD---myK_0BJX_P5aJbeb-Slx500lzz', 
+    credential: '_9K7x67sTGQ6btOyoMD---myK_0BJX_P5aJbeb-Slx500lzz' 
   },
-  {
-    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
+  { 
+    urls: 'turns:global.relay.metered.ca:443?transport=tcp', 
+    username: '_9K7x67sTGQ6btOyoMD---myK_0BJX_P5aJbeb-Slx500lzz', 
+    credential: '_9K7x67sTGQ6btOyoMD---myK_0BJX_P5aJbeb-Slx500lzz' 
   }
 ];
 
