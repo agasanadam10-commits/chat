@@ -4,9 +4,9 @@
   "display": "standalone",
   "name": "Casey Chat",
   "orientation": "any",
-  "scope": "/",
+  "scope": "/chat/",
   "short_name": "Casey Chat",
-  "start_url": "/",
+  "start_url": "/chat/",
   "theme_color": "#007AFF",
   "icons": [
     {
