@@ -203,7 +203,6 @@
   .btn-end { background:#FF3B30; width:80px; height:80px; }
   .btn-end svg { width:38px; height:38px; }
 
-  /* Video-active: hide avatar, show remote video */
   #callModal.video-active .call-avatar-container {
     opacity:0; pointer-events:none; transform: scale(0.85);
   }
@@ -279,7 +278,6 @@
         <label>Разблокировать (@юзернейм)</label>
         <input id="unblockUserInput" placeholder="username">
         <button id="unblockUserBtn" style="background:var(--green); color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-bottom:15px; margin-top:8px;">Разблокировать</button>
-        
         <label>Пометить опасным (@юзернейм)</label>
         <input id="dangerUserInput" placeholder="username">
         <button id="markDangerousBtn" style="background:orange; color:white; border:none; padding:10px; border-radius:5px; width:100%; margin-top:8px;">Пометить Опасным</button>
@@ -295,7 +293,6 @@
     <div style="display:flex; flex-direction:column; align-items:center; padding:30px 16px; border-bottom:1px solid var(--border);">
       <div class="avatar" id="profAvatar" style="width:90px; height:90px; font-size:36px; margin-bottom:16px; cursor:pointer;">?</div>
       <input type="file" id="avatarUpload" accept="image/*" style="display:none">
-      
       <div style="font-size:24px; font-weight:700;" id="profName">Имя</div>
       <div style="color:var(--gray-text); font-size:15px; margin-top:4px;" id="profUsername">@user</div>
       <div style="color:var(--accent); font-weight:bold; font-size:13px; margin-top:6px;" id="profRegId">#00000000000</div>
@@ -384,7 +381,6 @@
     <div class="modal-content glass" id="chatInfoContent"></div>
   </div>
 
-  <!-- === CALL MODAL === -->
   <div id="callModal">
     <div class="call-video-container" id="callVideoContainer">
       <video id="remoteVideo" autoplay playsinline></video>
@@ -468,12 +464,10 @@ let activeChatRef = null;
 let activeStatusRef = null;
 let allChats = [];
 let activeMsgId = null;
-let activeMsgSender = null;
 let currentFilter = 'all';
 let customStickers = [];
 let openingChatId = null;
 
-// Call state
 let call = {
   id: null, ref: null, isCaller: false, video: false,
   peer: null, localStream: null, remoteUser: null,
@@ -506,7 +500,7 @@ function generateSalt() {
   return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function hashPassword(p, salt) {
-  if (!crypto?.subtle) return (salt || '') + ':' + p; // fallback (не-HTTPS)
+  if (!crypto?.subtle) return (salt || '') + ':' + p;
   const data = new TextEncoder().encode((salt || '') + p);
   const buf = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -515,7 +509,6 @@ function looksLikeHash(s) {
   return typeof s === 'string' && s.length === 64 && /^[0-9a-f]+$/.test(s);
 }
 function makeRegId() {
-  // 11-значный ID, без коллизий в пределах разумного
   const rnd = crypto.getRandomValues(new Uint32Array(1))[0];
   return (rnd % 100000000000);
 }
@@ -580,16 +573,13 @@ window.doLogin = async function() {
       let newHash = null;
 
       if (data.passwordSalt) {
-        // Новый формат: соль + SHA-256
         const pHash = await hashPassword(p, data.passwordSalt);
         match = data.password === pHash;
       } else if (looksLikeHash(data.password)) {
-        // Старый формат: SHA-256 без соли
         const pHash = await hashPassword(p, '');
         match = data.password === pHash;
         if (match) { shouldMigrate = true; newSalt = generateSalt(); newHash = await hashPassword(p, newSalt); }
       } else {
-        // Совсем старый: plaintext
         match = data.password === p;
         if (match) { shouldMigrate = true; newSalt = generateSalt(); newHash = await hashPassword(p, newSalt); }
       }
@@ -605,7 +595,6 @@ window.doLogin = async function() {
       currentUserData = data;
       setTimeout(() => initApp(), 600);
     } else {
-      // Защита от перехвата casey
       if (u === CASEY_USERNAME) {
         throw new Error('Этот юзернейм защищён');
       }
@@ -644,8 +633,8 @@ window.logout = function() {
    ============================================================ */
 window.onload = function() {
   startTypewriter();
+  bindStaticEvents();   // ✅ привязываем кнопки СРАЗУ, до входа
   if (currentUser) {
-    // Валидация: пользователь должен существовать
     db.ref('users/' + currentUser).once('value').then(s => {
       if (s.exists()) initApp();
       else { localStorage.removeItem('kc_user'); window.location.reload(); }
@@ -675,7 +664,6 @@ function initApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('mainApp').style.display = 'flex';
 
-  // Presence
   const connectedRef = db.ref('.info/connected');
   connectedRef.on('value', (snap) => {
     if (snap.val() === true) {
@@ -685,7 +673,6 @@ function initApp() {
     }
   });
 
-  // Профиль (с проверкой блокировки)
   db.ref('users/' + currentUser).on('value', (snap) => {
     currentUserData = snap.val() || {};
     if (currentUserData.blocked) {
@@ -704,7 +691,6 @@ function initApp() {
     document.getElementById('adminSecretPanel').style.display = 'block';
   }
 
-  // Список чатов
   db.ref('chats').on('value', (snapshot) => {
     allChats = [];
     snapshot.forEach(child => {
@@ -715,34 +701,32 @@ function initApp() {
   });
 
   listenForIncomingCalls();
-  bindStaticEvents();
 }
 
 /* ============================================================
-   ПРИВЯЗКА СТАТИЧЕСКИХ СОБЫТИЙ (вместо inline onclick)
+   ПРИВЯЗКА СТАТИЧЕСКИХ СОБЫТИЙ
    ============================================================ */
+let staticEventsBound = false;
 function bindStaticEvents() {
+  if (staticEventsBound) return;
+  staticEventsBound = true;
+
   document.getElementById('loginBtn').addEventListener('click', () => window.doLogin());
   document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') window.doLogin(); });
 
-  // Фильтры чатов
   document.querySelectorAll('.filters button').forEach(btn => {
     btn.addEventListener('click', () => window.filterChats(btn.dataset.filter, btn));
   });
 
-  // Навигация
   document.querySelectorAll('nav button').forEach(btn => {
     btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
   });
   document.querySelector('.tg-settings-item[data-tab="profile"]').addEventListener('click', () => window.switchTab('profile'));
 
-  // Поиск
   document.getElementById('searchUser').addEventListener('keydown', e => { if (e.key === 'Enter') window.startSearch(); });
 
-  // FAB
   document.getElementById('createFab').addEventListener('click', () => document.getElementById('createModal').style.display = 'flex');
 
-  // Настройки
   document.getElementById('saveProfileBtn').addEventListener('click', window.saveProfile);
   document.getElementById('decorSelect').addEventListener('change', e => window.setDecoration(e.target.value));
   document.querySelectorAll('[data-theme]').forEach(d => d.addEventListener('click', () => setTheme(d.dataset.theme)));
@@ -750,39 +734,33 @@ function bindStaticEvents() {
   document.getElementById('profAvatar').addEventListener('click', () => document.getElementById('avatarUpload').click());
   document.getElementById('avatarUpload').addEventListener('change', e => window.uploadAvatar(e.target));
 
-  // Админ-панель
   document.getElementById('blockUserBtn').addEventListener('click', window.blockUser);
   document.getElementById('unblockUserBtn').addEventListener('click', window.unblockUser);
   document.getElementById('markDangerousBtn').addEventListener('click', window.markDangerous);
 
-  // Чат: назад, инфо, звонки
   document.getElementById('backBtn').addEventListener('click', window.closeChat);
   document.getElementById('chatInfoTrigger').addEventListener('click', window.openChatInfo);
   document.getElementById('callBtnAudio').addEventListener('click', (e) => { e.stopPropagation(); window.startCall(false); });
   document.getElementById('callBtnVideo').addEventListener('click', (e) => { e.stopPropagation(); window.startCall(true); });
 
-  // Инпут
   document.getElementById('stickerBtn').addEventListener('click', toggleStickers);
   document.getElementById('attachBtn').addEventListener('click', () => document.getElementById('fileInput').click());
   document.getElementById('fileInput').addEventListener('change', e => window.uploadFile(e.target));
   document.getElementById('sendBtn').addEventListener('click', window.sendMsg);
   document.getElementById('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') window.sendMsg(); });
 
-  // Делегирование: список чатов
   document.getElementById('chatListContainer').addEventListener('click', (e) => {
     const item = e.target.closest('.chat-item');
     if (!item) return;
     window.openChat(item.dataset.id, item.dataset.type, item.dataset.name);
   });
 
-  // Делегирование: сообщения (кнопка ⋯)
   document.getElementById('messages').addEventListener('click', (e) => {
     const btn = e.target.closest('.msg-actions-btn');
     if (!btn) return;
     window.showMsgActions(btn.dataset.msgId, btn.dataset.isMe === '1');
   });
 
-  // Модалка действий
   document.querySelectorAll('#msgActionModal [data-reaction]').forEach(b => {
     b.addEventListener('click', () => window.addReactionTo(b.dataset.reaction));
   });
@@ -790,7 +768,6 @@ function bindStaticEvents() {
   document.getElementById('deleteForAllBtn').addEventListener('click', window.deleteMsgForAll);
   document.getElementById('msgActionCancelBtn').addEventListener('click', () => document.getElementById('msgActionModal').style.display = 'none');
 
-  // Стикеры (делегирование)
   document.getElementById('stickerPanel').addEventListener('click', (e) => {
     if (e.target.closest('[data-add-sticker]')) { window.addCustomSticker(); return; }
     const t = e.target.closest('[data-sticker]');
@@ -799,11 +776,9 @@ function bindStaticEvents() {
   document.getElementById('saveStickerBtn').addEventListener('click', window.saveCustomSticker);
   document.getElementById('cancelStickerBtn').addEventListener('click', () => document.getElementById('customStickerModal').style.display = 'none');
 
-  // Создание группы
   document.getElementById('createGroupBtn').addEventListener('click', window.createGroup);
   document.getElementById('cancelCreateBtn').addEventListener('click', () => document.getElementById('createModal').style.display = 'none');
 
-  // Chat info (делегирование кнопок с data-action)
   document.getElementById('chatInfoContent').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
@@ -814,7 +789,6 @@ function bindStaticEvents() {
     else if (action === 'close') document.getElementById('chatInfoModal').style.display = 'none';
   });
 
-  // Call buttons
   document.getElementById('acceptCallBtn').addEventListener('click', window.acceptCall);
   document.getElementById('declineCallBtn').addEventListener('click', window.declineCall);
   document.getElementById('endCallBtn').addEventListener('click', window.endCall);
@@ -916,7 +890,6 @@ function renderChatList(filter) {
   if (filter === 'groups') filtered = allChats.filter(c => c.type === 'group' || c.type === 'channel');
 
   filtered.forEach(c => {
-    // ✅ Для личных чатов берём реального собеседника, а не c.name
     const other = c.type === 'user'
       ? (c.members || []).find(m => m !== currentUser) || c.name
       : c.name;
@@ -932,7 +905,6 @@ function renderChatList(filter) {
 
     let nameHtml = `<span class="name-text">${escapeHtml(custom || other)}</span>`;
 
-    // ✅ Админ-бейдж — только для реального Casey
     if (c.type === 'user' && other === CASEY_USERNAME) {
       nameHtml += ' <span class="admin-badge">Админ</span>';
     }
@@ -949,7 +921,6 @@ function renderChatList(filter) {
     div.innerHTML = `${avatar}<div class="chat-info"><div class="name">${nameHtml}</div><div class="last">${subtitle}</div></div>`;
     container.appendChild(div);
 
-    // Асинхронная подгрузка данных собеседника
     if (c.type === 'user') {
       db.ref('users/' + other).once('value').then(s => {
         if (!div.isConnected) return;
@@ -1073,7 +1044,6 @@ window.openChat = async function(id, type, name) {
       chatAvatarEl.textContent = type === 'channel' ? '📢' : '👥';
     }
 
-    // Статус
     const statusEl = document.getElementById('chatStatus');
     if (activeStatusRef) { activeStatusRef.off(); activeStatusRef = null; }
     if (type === 'user') {
@@ -1088,7 +1058,6 @@ window.openChat = async function(id, type, name) {
       statusEl.textContent = type === 'channel' ? 'канал' : 'группа';
     }
 
-    // Права на ввод
     const isAdmin = chatData.owner === currentUser || (chatData.admins && chatData.admins.includes(currentUser));
     if (chatData.type === 'channel' && !isAdmin) {
       document.getElementById('inputBar').style.display = 'none';
@@ -1098,14 +1067,11 @@ window.openChat = async function(id, type, name) {
       document.getElementById('adminOnlyNotice').style.display = 'none';
     }
 
-    // Сброс непрочитанных
     db.ref('chats/' + id + '/unread/' + currentUser).set(0);
 
-    // Рендер сообщений (инкрементально)
     if (activeChatRef) { activeChatRef.off(); activeChatRef = null; }
     activeChatRef = db.ref('messages/' + id);
 
-    // Кэш clearedAt
     let clearedAt = 0;
     try {
       const cs = await db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value');
@@ -1130,7 +1096,6 @@ window.openChat = async function(id, type, name) {
       if (shouldHide(data)) return;
       renderMessage(data, snapshot.key);
       messagesEl.scrollTop = messagesEl.scrollHeight;
-      // Сбрасываем unread если сообщение от другого и чат открыт
       if (data.from !== currentUser) {
         db.ref('chats/' + chatIdAtOpen + '/unread/' + currentUser).set(0);
       }
@@ -1387,7 +1352,6 @@ window.openChatInfo = function() {
         </div>
         <button data-action="close" style="background:gray;">Закрыть</button>
       `;
-      // Локальные обработчики для этой модалки
       content.querySelector('[data-action="rename"]').addEventListener('click', window.renameUser);
       content.querySelector('[data-action="clearChat"]').addEventListener('click', window.clearUserChat);
       content.querySelector('[data-action="deleteChat"]').addEventListener('click', window.deleteUserChat);
@@ -1450,7 +1414,6 @@ window.renameUser = async function() {
   await db.ref('users/' + currentUser + '/savedNames/' + activeChatName).set(newName || null);
   document.getElementById('chatName').textContent = newName || activeChatName;
   document.getElementById('chatInfoModal').style.display = 'none';
-  // Список чатов обновится сам через listener на user
 };
 
 window.clearUserChat = function() {
@@ -1535,7 +1498,7 @@ function makeCallId() {
 
 function listenForIncomingCalls() {
   db.ref('calls').on('value', snapshot => {
-    if (call.id) return; // уже в звонке
+    if (call.id) return;
     snapshot.forEach(child => {
       const data = child.val();
       if (data && data.receiver === currentUser && data.status === 'ringing') {
@@ -1670,7 +1633,6 @@ async function setupPeer({ video }) {
     }
   };
 
-  // Удалённые ICE-кандидаты
   const remoteKey = call.isCaller ? 'receiverCandidates' : 'callerCandidates';
   call.remoteCandListener = call.ref.child(remoteKey).on('child_added', async (snap) => {
     const cand = snap.val();
@@ -1717,7 +1679,6 @@ function setupCallListener() {
       }
     }
 
-    // Caller: получить answer
     if (call.isCaller && data.answer && call.peer && !call.remoteDescSet) {
       try {
         await call.peer.setRemoteDescription(new RTCSessionDescription(data.answer));
@@ -1726,7 +1687,6 @@ function setupCallListener() {
       } catch(e) { console.warn(e); }
     }
 
-    // Receiver: обработать offer (если acceptCall ещё не сделал)
     if (!call.isCaller && data.offer && call.peer && !call.remoteDescSet) {
       try {
         await call.peer.setRemoteDescription(new RTCSessionDescription(data.offer));
@@ -1794,14 +1754,12 @@ function cleanupCall() {
   if (call.localStream) { call.localStream.getTracks().forEach(t => t.stop()); }
   if (call.ringTimer) { clearTimeout(call.ringTimer); }
 
-  // Снять onDisconnect и запланировать удаление
   const refToRemove = call.ref;
   if (refToRemove) {
     try { refToRemove.onDisconnect().cancel(); } catch(e){}
     setTimeout(() => { try { refToRemove.remove(); } catch(e){} }, 2000);
   }
 
-  // Сброс UI
   const rv = document.getElementById('remoteVideo');
   const ra = document.getElementById('remoteAudio');
   const lv = document.getElementById('localVideo');
@@ -1811,7 +1769,6 @@ function cleanupCall() {
   document.getElementById('callModal').classList.remove('active');
   document.getElementById('callModal').classList.remove('video-active');
 
-  // Сброс состояния
   call = {
     id: null, ref: null, isCaller: false, video: false,
     peer: null, localStream: null, remoteUser: null,
@@ -1836,7 +1793,6 @@ function showCallUI(targetUser, video, mode) {
   avatarEl.innerHTML = escapeHtml((targetUser[0] || '?').toUpperCase());
   renderCallDecorations(DEFAULT_DECORATION);
 
-  // Подгружаем аватар и декорации собеседника
   db.ref('users/' + targetUser).once('value').then(s => {
     const u = s.val();
     if (!u || call.remoteUser !== targetUser) return;
