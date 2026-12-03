@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.agasanadam10_commits.twa",
+        "sha256_cert_fingerprints": ["A5:8E:C9:29:18:BD:49:B6:80:15:49:CF:35:BF:92:38:54:56:CF:A2:5C:DB:AE:06:1B:BE:46:C3:56:63:01:24"]
+      }
+    }]
