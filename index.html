@@ -40,12 +40,16 @@
   .filters button.active { background:var(--black); color:var(--white); font-weight:600; }
 
   #content { flex:1; overflow-y:auto; padding-bottom:80px; }
-  .chat-item { display:flex; align-items:center; gap:14px; padding:12px 16px; cursor:pointer; }
+  .chat-item { display:flex; align-items:center; gap:14px; padding:12px 16px; cursor:pointer; position:relative; }
   .chat-item:active { background:var(--gray-bg); }
   
-  .avatar { width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold; flex-shrink:0; position:relative; overflow:visible; }
+  .avatar { width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold; flex-shrink:0; position:relative; overflow:visible; z-index:1; }
   .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
-  .chat-info { flex:1; overflow:hidden; }
+  
+  /* Текст поверх смайликов */
+  .chat-info { flex:1; overflow:hidden; position:relative; z-index:2; background:var(--white); padding-left: 2px; }
+  .chat-item:active .chat-info { background:var(--gray-bg); }
+  
   .chat-info .name { font-weight:700; font-size:17px; color:var(--black); margin-bottom:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .admin-badge { background:var(--red); color:var(--white); font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; }
   .danger-badge { background:orange; color:var(--white); font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; }
@@ -121,8 +125,8 @@
   .member-actions button { background:none; border:none; font-size:20px; cursor:pointer; margin-left:10px; padding:5px; }
 
   /* Рандомные украшения аватара */
-  .decor-container { position:absolute; inset:-10px; pointer-events:none; overflow:visible; z-index:5; }
-  .decor-item { position:absolute; font-size:20px; animation: floatUpRandom 3s infinite ease-in-out; opacity:0; }
+  .decor-container { position:absolute; inset:-10px; pointer-events:none; overflow:visible; z-index:-1; }
+  .decor-item { position:absolute; font-size:16px; animation: floatUpRandom 3s infinite ease-in-out; opacity:0; }
   
   @keyframes floatUpRandom {
     0%   { transform: translate(0, 0) scale(0.5); opacity:0; }
@@ -311,12 +315,12 @@
     <header class="glass">
       <span class="back" id="backBtn">←</span>
       <div class="avatar" id="chatAvatar" style="width:40px;height:40px;font-size:16px; background:var(--accent);">?</div>
-      <div id="chatInfoTrigger" style="cursor:pointer;">
+      <div id="chatInfoTrigger" style="cursor:pointer; position:relative; z-index:2;">
         <div style="font-weight:700;font-size:16px;" id="chatName">Чат</div>
         <div style="color:var(--gray-text);font-size:12px; display:flex; align-items:center; gap:4px;" id="chatStatus"></div>
       </div>
       
-      <div style="display:flex; gap:6px; margin-left:auto;">
+      <div style="display:flex; gap:6px; margin-left:auto; position:relative; z-index:2;">
         <div class="call-btn audio" id="callBtnAudio" title="Аудиозвонок" style="display:none;">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
         </div>
@@ -529,12 +533,15 @@ function getAvatarHtml(userData, defaultText) {
   if (userData.decoration) {
     const d = escapeHtml(userData.decoration);
     decor = `<div class="decor-container">`;
-    for (let i = 0; i < 4; i++) {
-      const top = Math.random() * 80 + 10;
-      const left = Math.random() * 80 + 10;
+    // Уменьшили количество до 2, чтобы не перекрывать текст
+    for (let i = 0; i < 2; i++) {
+      // Ставим ближе к нижней части аватара, чтобы они пролетали сквозь него
+      const top = Math.random() * 40 + 50; 
+      const left = Math.random() * 60 + 20;
       const delay = (Math.random() * 3).toFixed(1) + 's';
       const duration = (Math.random() * 2 + 2).toFixed(1) + 's';
-      const dx = (Math.random() * 30 - 15).toFixed(0) + 'px';
+      // Ограничили разлет, чтобы не залезали на текст
+      const dx = (Math.random() * 20 - 10).toFixed(0) + 'px';
       const dy = (Math.random() * -20 - 10).toFixed(0) + 'px';
 
       decor += `<div class="decor-item" style="
@@ -724,8 +731,6 @@ let staticEventsBound = false;
 function bindStaticEvents() {
   if (staticEventsBound) return;
   staticEventsBound = true;
-
-  // loginBtn привязана через onclick в HTML
 
   document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') window.doLogin(); });
 
