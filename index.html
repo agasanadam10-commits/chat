@@ -910,14 +910,18 @@ function generateSalt() { const arr = crypto.getRandomValues(new Uint8Array(16))
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-function getAvatarHtml(userData, defaultText) {
+
+ function getAvatarHtml(userData, defaultText) {
   if (!userData) return escapeHtml(defaultText || '?');
   let img = userData.avatar ? `<img src="${escapeHtml(safeUrl(userData.avatar))}" alt="">` : escapeHtml(defaultText || '?');
   let decor = '';
   if (userData.decoration) { const d = escapeHtml(userData.decoration); decor = `<div class="decor-container">`; for (let i = 0; i < 2; i++) { const top = Math.random() * 40 + 50; const left = Math.random() * 60 + 20; const delay = (Math.random() * 3).toFixed(1) + 's'; const duration = (Math.random() * 2 + 2).toFixed(1) + 's'; const dx = (Math.random() * 20 - 10).toFixed(0) + 'px'; const dy = (Math.random() * -20 - 10).toFixed(0) + 'px'; decor += `<div class="decor-item" style="top:${top}%;left:${left}%;animation-delay:${delay};animation-duration:${duration};--dx:${dx};--dy:${dy};">${d}</div>`; } decor += `</div>`; }
   return img + decor;
 }
-
+async function makeRegId() {
+  const snap = await db.ref('users').once('value');
+  return snap.numChildren() + 1;
+}
 /* ============================================================
    ТЕМА И ВХОД
    ============================================================ */
