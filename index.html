@@ -865,8 +865,11 @@ window.logout = function() {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') return;
     
+    const registration = await navigator.serviceWorker.register('sw.js');
+    
     const token = await messaging.getToken({
-      vapidKey: 'BKFm6lH87rCZHQqjju4JE0H8gdHnlB8KQBbfBrTnzU0XYpAuVRO_poAnV5NQj1ZtbvLb5gfkfclkSSQ87bd1OYc'
+      vapidKey: 'BKFm6lH87rCZHQqjju4JE0H8gdHnlB8KQBbfBrTnzU0XYpAuVRO_poAnV5NQj1ZtbvLb5gfkfclkSSQ87bd1OYc',
+      serviceWorkerRegistration: registration
     });
     
     if (token) {
