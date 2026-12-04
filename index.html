@@ -189,11 +189,12 @@
   .call-actions {
     display:flex; gap:40px; margin-top:40px; z-index:3;
     position:relative;
+    align-items:center;
   }
   .call-btn-icon {
     width:72px; height:72px; border-radius:50%; border:none;
     cursor:pointer; color:white; display:flex; align-items:center; justify-content:center;
-    transition:transform 0.15s, filter 0.2s;
+    transition:transform 0.15s, filter 0.2s, background 0.2s;
     box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
   .call-btn-icon:active { transform:scale(0.9); }
@@ -202,6 +203,11 @@
   .btn-decline { background:#FF3B30; }
   .btn-end { background:#FF3B30; width:80px; height:80px; }
   .btn-end svg { width:38px; height:38px; }
+
+  /* === Mute-кнопка === */
+  .btn-mute { background: rgba(255,255,255,0.18); }
+  .btn-mute.muted { background:#FF3B30; }
+  .btn-mute svg { width:30px; height:30px; }
 
   #callModal.video-active .call-avatar-container {
     opacity:0; pointer-events:none; transform: scale(0.85);
@@ -267,6 +273,13 @@
       <div data-theme="#34C759" style="width:40px;height:40px;border-radius:50%;background:#34C759;cursor:pointer;"></div>
       <div data-theme="#FF9500" style="width:40px;height:40px;border-radius:50%;background:#FF9500;cursor:pointer;"></div>
       <div data-theme="#1C1C1E" style="width:40px;height:40px;border-radius:50%;background:#1C1C1E;cursor:pointer;"></div>
+    </div>
+
+    <h3 style="padding:20px 16px 10px; font-size:18px;">Уведомления</h3>
+    <div class="form-group">
+      <label>Разрешение на системные уведомления</label>
+      <button id="requestNotifBtn" style="width:100%; padding:12px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer;">Разрешить уведомления</button>
+      <div id="notifStatus" style="font-size:13px; color:var(--gray-text); margin-top:8px; text-align:center;"></div>
     </div>
 
     <div id="adminSecretPanel" style="display:none;">
@@ -406,6 +419,10 @@
     </div>
 
     <div class="call-actions" id="activeCallActions" style="display:none;">
+      <button class="call-btn-icon btn-mute" id="muteCallBtn" title="Микрофон">
+        <svg id="muteIconOn" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+        <svg id="muteIconOff" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>
+      </button>
       <button class="call-btn-icon btn-end" id="endCallBtn" title="Завершить">
         <svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
       </button>
@@ -445,44 +462,13 @@ const MAX_FILE_MB = 25;
 const CALL_TIMEOUT_MS = 60000;
 const DEFAULT_DECORATION = '✨';
 
-// === TURN-серверы для звонков между разными сетями ===
-// ВАЖНО: сначала TLS/TCP через 443 (turns:), затем TCP 443, затем TCP 80, затем STUN.
-// Так провайдеры и домашние роутеры пропускают звонки стабильнее, чем обычный UDP.
 const ICE_SERVERS = [
-  // 1. Защищённый TURN через TCP 443 (turns:)
-  {
-    urls: 'turns:global.relay.metered.ca:443?transport=tcp',
-    username: '5bc52a87a3a6751bb8242b9e',
-    credential: 'gAeZSLf4gHBTr116',
-  },
-  // 2. TURN через TCP 443
-  {
-    urls: 'turn:global.relay.metered.ca:443?transport=tcp',
-    username: '5bc52a87a3a6751bb8242b9e',
-    credential: 'gAeZSLf4gHBTr116',
-  },
-  // 3. TURN через TCP 80
-  {
-    urls: 'turn:global.relay.metered.ca:80?transport=tcp',
-    username: '5bc52a87a3a6751bb8242b9e',
-    credential: 'gAeZSLf4gHBTr116',
-  },
-  // 4. TURN через UDP 443
-  {
-    urls: 'turn:global.relay.metered.ca:443',
-    username: '5bc52a87a3a6751bb8242b9e',
-    credential: 'gAeZSLf4gHBTr116',
-  },
-  // 5. TURN через UDP 80
-  {
-    urls: 'turn:global.relay.metered.ca:80',
-    username: '5bc52a87a3a6751bb8242b9e',
-    credential: 'gAeZSLf4gHBTr116',
-  },
-  // 6. STUN — в самом конце как запасной
-  {
-    urls: 'stun:stun.relay.metered.ca:80',
-  },
+  { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '5bc52a87a3a6751bb8242b9e', credential: 'gAeZSLf4gHBTr116' },
+  { urls: 'turn:global.relay.metered.ca:443?transport=tcp',  username: '5bc52a87a3a6751bb8242b9e', credential: 'gAeZSLf4gHBTr116' },
+  { urls: 'turn:global.relay.metered.ca:80?transport=tcp',   username: '5bc52a87a3a6751bb8242b9e', credential: 'gAeZSLf4gHBTr116' },
+  { urls: 'turn:global.relay.metered.ca:443',                username: '5bc52a87a3a6751bb8242b9e', credential: 'gAeZSLf4gHBTr116' },
+  { urls: 'turn:global.relay.metered.ca:80',                 username: '5bc52a87a3a6751bb8242b9e', credential: 'gAeZSLf4gHBTr116' },
+  { urls: 'stun:stun.relay.metered.ca:80' }
 ];
 
 /* ============================================================
@@ -507,8 +493,209 @@ let call = {
   peerListener: null, ringTimer: null,
   candidateQueue: [], remoteDescSet: false,
   remoteCandListener: null,
-  prepared: false,          // флаг: ICE-серверы «прогреты» и локальные кандидаты собраны
+  prepared: false,
 };
+
+let isMicMuted = false;
+
+/* ============================================================
+   АУДИО-ДВИЖОК (Web Audio API)
+   ============================================================ */
+const audioEngine = (function() {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+
+  function beep(freq, dur, type, gainVal, when) {
+    const c = getCtx();
+    if (!c) return;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(gainVal, when + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(gain).connect(c.destination);
+    osc.start(when);
+    osc.stop(when + dur + 0.05);
+  }
+
+  let ringHandle = null;
+  let ringTimeout = null;
+
+  function stopRing() {
+    if (ringTimeout) { clearTimeout(ringTimeout); ringTimeout = null; }
+    if (ringHandle) { try { ringHandle(); } catch(e){}; ringHandle = null; }
+  }
+
+  function startIncomingRing() {
+    stopRing();
+    const c = getCtx();
+    if (!c) return;
+    const notes = [
+      { f: 880, d: 0.16 }, { f: 1174, d: 0.16 },
+      { f: 987, d: 0.16 }, { f: 1318, d: 0.22 },
+      { f: 0,   d: 0.30 },
+      { f: 880, d: 0.16 }, { f: 1174, d: 0.16 },
+      { f: 987, d: 0.16 }, { f: 1318, d: 0.22 },
+      { f: 0,   d: 0.60 }
+    ];
+    let cancelled = false;
+    ringHandle = () => { cancelled = true; };
+
+    function playCycle() {
+      if (cancelled) return;
+      let t = c.currentTime + 0.05;
+      notes.forEach(n => {
+        if (n.f) beep(n.f, n.d, 'sine', 0.18, t);
+        t += n.d;
+      });
+      ringTimeout = setTimeout(playCycle, (t - c.currentTime) * 1000 + 40);
+    }
+    playCycle();
+
+    try {
+      if (navigator.vibrate) {
+        const v = setInterval(() => {
+          if (!ringHandle) { clearInterval(v); return; }
+          navigator.vibrate([300, 200, 300, 200, 300]);
+        }, 1600);
+        const orig = ringHandle;
+        ringHandle = function(){ clearInterval(v); orig && orig(); };
+      }
+    } catch(e){}
+  }
+
+  function startOutgoingTone() {
+    stopRing();
+    const c = getCtx();
+    if (!c) return;
+    let cancelled = false;
+    ringHandle = () => { cancelled = true; };
+
+    function playBeep() {
+      if (cancelled) return;
+      const t = c.currentTime;
+      beep(425, 0.9, 'sine', 0.14, t);
+      ringTimeout = setTimeout(playBeep, 3000);
+    }
+    playBeep();
+  }
+
+  function playNotify() {
+    const c = getCtx();
+    if (!c) return;
+    const t = c.currentTime + 0.02;
+    beep(1318, 0.10, 'triangle', 0.16, t);
+    beep(1760, 0.14, 'triangle', 0.14, t + 0.10);
+  }
+
+  function unlock() {
+    const c = getCtx();
+    if (c && c.state === 'suspended') c.resume().catch(()=>{});
+  }
+
+  return { startIncomingRing, startOutgoingTone, stopRing, playNotify, unlock };
+})();
+
+['pointerdown','touchstart','keydown'].forEach(ev => {
+  window.addEventListener(ev, () => audioEngine.unlock(), { once: true, passive: true });
+});
+
+/* ============================================================
+   SERVICE WORKER + NOTIFICATIONS
+   ============================================================ */
+let swRegistration = null;
+let notificationPermission = (typeof Notification !== 'undefined') ? Notification.permission : 'denied';
+
+async function initServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    swRegistration = await navigator.serviceWorker.register('sw.js');
+    console.log('[SW] зарегистрирован');
+    navigator.serviceWorker.addEventListener('message', onSWMessage);
+  } catch(e) { console.warn('[SW] ошибка регистрации:', e); }
+}
+
+function onSWMessage(event) {
+  const d = event.data || {};
+  if (d.type === 'CALL_ANSWER_FROM_NOTIFICATION') {
+    if (call.id && call.id === d.callId && !call.isCaller) {
+      window.acceptCall();
+    } else if (!call.id && d.callId && d.caller) {
+      attachToIncomingCallById(d.callId, d.caller);
+    }
+  }
+  if (d.type === 'CALL_DECLINE_FROM_NOTIFICATION') {
+    db.ref('calls/' + d.callId).update({ status: 'declined' }).catch(()=>{});
+  }
+  if (d.type === 'OPEN_CHAT_FROM_NOTIFICATION') {
+    if (d.chatId && d.from) {
+      const type = d.chatId.startsWith('user_') ? 'user' : 'group';
+      window.openChat(d.chatId, type, d.from);
+    }
+  }
+}
+
+async function requestNotificationPermission() {
+  if (typeof Notification === 'undefined') return;
+  if (Notification.permission === 'granted') { notificationPermission = 'granted'; updateNotifStatus(); return; }
+  if (Notification.permission === 'denied') { notificationPermission = 'denied'; updateNotifStatus(); return; }
+  try {
+    const p = await Notification.requestPermission();
+    notificationPermission = p;
+    updateNotifStatus();
+  } catch(e) {}
+}
+
+function updateNotifStatus() {
+  const el = document.getElementById('notifStatus');
+  if (!el) return;
+  if (notificationPermission === 'granted') el.textContent = '✅ Уведомления разрешены';
+  else if (notificationPermission === 'denied') el.textContent = '❌ Уведомления запрещены в настройках браузера';
+  else el.textContent = 'Разрешение ещё не запрошено';
+}
+
+async function ensureSWReady() {
+  if (!swRegistration && 'serviceWorker' in navigator) {
+    try { swRegistration = await navigator.serviceWorker.ready; } catch(e){}
+  }
+  return swRegistration;
+}
+
+function notifyCallViaSW(callId, caller, video) {
+  if (!swRegistration || notificationPermission !== 'granted') return;
+  swRegistration.active?.postMessage({
+    type: 'SHOW_CALL_NOTIFICATION',
+    payload: { callId, caller, video: !!video }
+  });
+}
+function closeCallNotificationViaSW(callId) {
+  if (!swRegistration) return;
+  swRegistration.active?.postMessage({
+    type: 'CLOSE_CALL_NOTIFICATION',
+    payload: { callId }
+  });
+}
+function notifyMessageViaSW(chatId, from, text) {
+  if (!swRegistration || notificationPermission !== 'granted') return;
+  swRegistration.active?.postMessage({
+    type: 'SHOW_MESSAGE_NOTIFICATION',
+    payload: { chatId, from, text }
+  });
+}
+
+function isAppVisible() {
+  return document.visibilityState === 'visible';
+}
 
 /* ============================================================
    УТИЛИТЫ
@@ -565,21 +752,13 @@ function getAvatarHtml(userData, defaultText) {
     const d = escapeHtml(userData.decoration);
     decor = `<div class="decor-container">`;
     for (let i = 0; i < 2; i++) {
-      const top = Math.random() * 40 + 50; 
+      const top = Math.random() * 40 + 50;
       const left = Math.random() * 60 + 20;
       const delay = (Math.random() * 3).toFixed(1) + 's';
       const duration = (Math.random() * 2 + 2).toFixed(1) + 's';
       const dx = (Math.random() * 20 - 10).toFixed(0) + 'px';
       const dy = (Math.random() * -20 - 10).toFixed(0) + 'px';
-
-      decor += `<div class="decor-item" style="
-        top: ${top}%;
-        left: ${left}%;
-        animation-delay: ${delay};
-        animation-duration: ${duration};
-        --dx: ${dx};
-        --dy: ${dy};
-      ">${d}</div>`;
+      decor += `<div class="decor-item" style="top:${top}%;left:${left}%;animation-delay:${delay};animation-duration:${duration};--dx:${dx};--dy:${dy};">${d}</div>`;
     }
     decor += `</div>`;
   }
@@ -644,9 +823,7 @@ window.doLogin = async function() {
       currentUserData = data;
       setTimeout(() => initApp(), 600);
     } else {
-      if (u === CASEY_USERNAME) {
-        throw new Error('Этот юзернейм защищён');
-      }
+      if (u === CASEY_USERNAME) throw new Error('Этот юзернейм защищён');
 
       const salt = generateSalt();
       const pHash = await hashPassword(p, salt);
@@ -683,6 +860,8 @@ window.logout = function() {
 window.onload = function() {
   startTypewriter();
   bindStaticEvents();
+  initServiceWorker();
+  updateNotifStatus();
   if (currentUser) {
     db.ref('users/' + currentUser).once('value').then(s => {
       if (s.exists()) initApp();
@@ -712,6 +891,8 @@ function initApp() {
   setTimeout(() => { document.getElementById('loadingScreen').style.display = 'none'; }, 300);
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('mainApp').style.display = 'flex';
+
+  setTimeout(() => { requestNotificationPermission(); }, 1500);
 
   const connectedRef = db.ref('.info/connected');
   connectedRef.on('value', (snap) => {
@@ -750,6 +931,57 @@ function initApp() {
   });
 
   listenForIncomingCalls();
+  listenForMessageNotifications();
+}
+
+/* ------------------------------------------------------------
+   Слушатель новых сообщений (уведомления + «динь»)
+   ------------------------------------------------------------ */
+let notifListenerRefs = [];
+let notifSeen = {};
+function listenForMessageNotifications() {
+  db.ref('chats').on('value', (snapshot) => {
+    notifListenerRefs.forEach(r => { try { r.off(); } catch(e){} });
+    notifListenerRefs = [];
+
+    snapshot.forEach(child => {
+      const chat = child.val();
+      if (!chat || !chat.members || !chat.members.includes(currentUser)) return;
+      if (chat.type !== 'user') return;
+
+      const chatId = child.key;
+      const other = (chat.members || []).find(m => m !== currentUser) || chat.name;
+
+      const msgsRef = db.ref('messages/' + chatId).limitToLast(1);
+      const handler = (snap) => {
+        snap.forEach(mSnap => {
+          const m = mSnap.val();
+          if (!m) return;
+          if (m.from === currentUser) return;
+
+          const ts = m.timestamp || 0;
+          const seenKey = chatId + '_' + mSnap.key;
+          if (notifSeen[seenKey]) return;
+          notifSeen[seenKey] = true;
+
+          const isActiveChat = (activeChatId === chatId) && isAppVisible();
+          if (isActiveChat) return;
+
+          audioEngine.playNotify();
+          try { if (navigator.vibrate) navigator.vibrate(120); } catch(e){}
+
+          if (!isAppVisible()) {
+            const text = m.type === 'text' ? m.text :
+                         m.type === 'sticker' ? 'Стикер' :
+                         m.type === 'image' ? 'Изображение' : 'Видео';
+            notifyMessageViaSW(chatId, other, text);
+          }
+        });
+      };
+      msgsRef.on('child_added', handler);
+      notifListenerRefs.push(msgsRef);
+    });
+  });
 }
 
 /* ============================================================
@@ -785,6 +1017,11 @@ function bindStaticEvents() {
   document.getElementById('blockUserBtn').addEventListener('click', window.blockUser);
   document.getElementById('unblockUserBtn').addEventListener('click', window.unblockUser);
   document.getElementById('markDangerousBtn').addEventListener('click', window.markDangerous);
+
+  document.getElementById('requestNotifBtn').addEventListener('click', async () => {
+    await requestNotificationPermission();
+    updateNotifStatus();
+  });
 
   document.getElementById('backBtn').addEventListener('click', window.closeChat);
   document.getElementById('chatInfoTrigger').addEventListener('click', window.openChatInfo);
@@ -840,6 +1077,7 @@ function bindStaticEvents() {
   document.getElementById('acceptCallBtn').addEventListener('click', window.acceptCall);
   document.getElementById('declineCallBtn').addEventListener('click', window.declineCall);
   document.getElementById('endCallBtn').addEventListener('click', window.endCall);
+  document.getElementById('muteCallBtn').addEventListener('click', window.toggleMute);
 }
 
 /* ============================================================
@@ -1569,6 +1807,13 @@ function handleIncomingCall(callId, data) {
   try { call.ref.onDisconnect().update({ status: 'ended' }); } catch(e){}
 
   showCallUI(data.caller, call.video, 'incoming');
+
+  // Рингтон + вибрация
+  audioEngine.startIncomingRing();
+
+  // Системное уведомление (если разрешено)
+  notifyCallViaSW(callId, data.caller, call.video);
+
   setupCallListener();
 
   call.ringTimer = setTimeout(() => {
@@ -1579,11 +1824,7 @@ function handleIncomingCall(callId, data) {
   }, CALL_TIMEOUT_MS);
 }
 
-// ⚡ Подготовка: ждём, пока ICE-серверы «прогреются», собираем локальные кандидаты
-// и только потом звоним. Это резко повышает шанс соединения через TURN (443/tcp).
 async function prepareIceServers({ video }) {
-  // Принудительно создаём временный peer, чтобы браузер установил соединение с TURN
-  // и закэшировал его (allocate relay).
   const tmpPeer = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 10 });
 
   const candidateCounts = { host: 0, srflx: 0, relay: 0 };
@@ -1592,7 +1833,6 @@ async function prepareIceServers({ video }) {
 
   tmpPeer.onicecandidate = (e) => {
     if (!e.candidate) {
-      // Конец сбора
       console.log('[ICE] Сбор кандидатов завершён:', candidateCounts);
       resolveGathered();
       return;
@@ -1603,14 +1843,12 @@ async function prepareIceServers({ video }) {
     if (candidateCounts[type] <= 3) console.log('[ICE] кандидат:', c.type, c.protocol, c.address, c.port);
   };
 
-  // Создаём оферту без медиа, только чтобы собрать кандидатов
   try {
     const transceiver = tmpPeer.addTransceiver('audio');
     if (video) tmpPeer.addTransceiver('video');
     const offer = await tmpPeer.createOffer();
     await tmpPeer.setLocalDescription(offer);
 
-    // Ждём полного сбора ICE-кандидатов (включая relay), но с таймаутом 5 секунд
     await Promise.race([
       gathered,
       new Promise(r => setTimeout(r, 5000))
@@ -1629,16 +1867,16 @@ window.startCall = function(video) {
   const targetUser = activeChatName;
   if (targetUser === currentUser) return alert('Нельзя звонить самому себе');
 
-  // Показываем UI ожидания, чтобы пользователь понимал, что идёт подготовка
   showCallUI(targetUser, video, 'outgoing');
   document.getElementById('callStatus').textContent = 'Подготовка соединения...';
 
+  // Гудки «ту-у-у...»
+  audioEngine.startOutgoingTone();
+
   (async () => {
-    // 1. Ждём загрузки TURN-серверов (прогрев ICE)
     await prepareIceServers({ video });
 
-    // 2. Теперь инициализируем звонок по-настоящему
-    if (call.id) return; // вдруг уже отменили или приняли входящий
+    if (call.id) return;
     call.id = makeCallId();
     call.ref = db.ref('calls/' + call.id);
     call.isCaller = true;
@@ -1689,7 +1927,9 @@ async function setupPeer({ video }) {
     return false;
   }
 
+  isMicMuted = false;
   call.localStream.getTracks().forEach(track => call.peer.addTrack(track, call.localStream));
+  updateMuteButton();
 
   if (video) {
     const lv = document.getElementById('localVideo');
@@ -1721,6 +1961,8 @@ async function setupPeer({ video }) {
     console.log('[ICE] connection state:', s);
     if (s === 'connected' || s === 'completed') {
       document.getElementById('callStatus').textContent = 'В разговоре';
+      audioEngine.stopRing();
+      closeCallNotificationViaSW(call.id);
     }
     if (s === 'disconnected' || s === 'failed' || s === 'closed') {
       cleanupCall();
@@ -1774,6 +2016,8 @@ function setupCallListener() {
 
     if (data.status === 'accepted') {
       if (call.ringTimer) { clearTimeout(call.ringTimer); call.ringTimer = null; }
+      audioEngine.stopRing();
+      closeCallNotificationViaSW(call.id);
       const st = document.getElementById('callStatus').textContent;
       if (st === 'Звоним...' || st === 'Видеозвонок...') {
         document.getElementById('callStatus').textContent = 'Соединение...';
@@ -1804,6 +2048,8 @@ function setupCallListener() {
 window.acceptCall = async function() {
   if (!call.id) return;
   if (call.ringTimer) { clearTimeout(call.ringTimer); call.ringTimer = null; }
+  audioEngine.stopRing();
+  closeCallNotificationViaSW(call.id);
 
   const ok = await setupPeer({ video: call.video });
   if (!ok) {
@@ -1832,14 +2078,44 @@ window.acceptCall = async function() {
 };
 
 window.declineCall = function() {
+  audioEngine.stopRing();
   if (call.ref) { try { call.ref.update({ status: 'declined' }); } catch(e){} }
+  closeCallNotificationViaSW(call.id);
   cleanupCall();
 };
 
 window.endCall = function() {
+  audioEngine.stopRing();
   if (call.ref) { try { call.ref.update({ status: 'ended' }); } catch(e){} }
+  closeCallNotificationViaSW(call.id);
   cleanupCall();
 };
+
+/* === MUTE === */
+window.toggleMute = function() {
+  if (!call.localStream) return;
+  const audioTracks = call.localStream.getAudioTracks();
+  if (!audioTracks.length) return;
+  isMicMuted = !isMicMuted;
+  audioTracks.forEach(t => { t.enabled = !isMicMuted; });
+  updateMuteButton();
+};
+
+function updateMuteButton() {
+  const btn = document.getElementById('muteCallBtn');
+  const on = document.getElementById('muteIconOn');
+  const off = document.getElementById('muteIconOff');
+  if (!btn) return;
+  if (isMicMuted) {
+    btn.classList.add('muted');
+    if (on) on.style.display = 'none';
+    if (off) off.style.display = 'block';
+  } else {
+    btn.classList.remove('muted');
+    if (on) on.style.display = 'block';
+    if (off) off.style.display = 'none';
+  }
+}
 
 function cleanupCall() {
   if (call.peerListener && call.ref) {
@@ -1854,6 +2130,8 @@ function cleanupCall() {
   if (call.peer) { try { call.peer.close(); } catch(e){} }
   if (call.localStream) { call.localStream.getTracks().forEach(t => t.stop()); }
   if (call.ringTimer) { clearTimeout(call.ringTimer); }
+
+  audioEngine.stopRing();
 
   const refToRemove = call.ref;
   if (refToRemove) {
@@ -1870,6 +2148,9 @@ function cleanupCall() {
   document.getElementById('callModal').classList.remove('active');
   document.getElementById('callModal').classList.remove('video-active');
 
+  isMicMuted = false;
+  updateMuteButton();
+
   call = {
     id: null, ref: null, isCaller: false, video: false,
     peer: null, localStream: null, remoteUser: null,
@@ -1878,6 +2159,19 @@ function cleanupCall() {
     remoteCandListener: null,
     prepared: false,
   };
+}
+
+/* Если приложение открыли из уведомления нажатием «Ответить» */
+function attachToIncomingCallById(callId, caller) {
+  if (call.id) return;
+  db.ref('calls/' + callId).once('value').then(snap => {
+    const data = snap.val();
+    if (!data) return;
+    if (data.receiver === currentUser && data.status === 'ringing') {
+      handleIncomingCall(callId, data);
+      setTimeout(() => { window.acceptCall(); }, 300);
+    }
+  });
 }
 
 /* ============================================================
@@ -1914,15 +2208,17 @@ function showCallUI(targetUser, video, mode) {
   document.getElementById('localVideo').classList.remove('active');
 
   document.getElementById('callModal').classList.add('active');
+
+  updateMuteButton();
 }
 
 function renderCallDecorations(decoration) {
   const container = document.getElementById('callDecorContainer');
   const deco = decoration || DEFAULT_DECORATION;
   let html = '';
-  
+
   for (let i = 0; i < 6; i++) {
-    const dx = (Math.random() * 160 - 80).toFixed(0) + 'px'; 
+    const dx = (Math.random() * 160 - 80).toFixed(0) + 'px';
     const delay = (Math.random() * 3).toFixed(1) + 's';
     const duration = (Math.random() * 2 + 2.5).toFixed(1) + 's';
     const topOffset = (Math.random() * 40 - 20).toFixed(0) + 'px';
@@ -1948,7 +2244,7 @@ window.addEventListener('beforeunload', () => {
   }
 });
 
-// Скрипт в конце body, DOM готов
+// DOM готов
 bindStaticEvents();
 </script>
 </body>
