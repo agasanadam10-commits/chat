@@ -904,6 +904,12 @@ function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').repla
 function safeUrl(url) { if (!url) return ''; const s = String(url).trim(); if (/^https?:\/\//i.test(s)) return s; return ''; }
 function formatTime(ts) { if (!ts) return ''; try { return new Date(ts).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); } catch { return ''; } }
 function generateSalt() { const arr = crypto.getRandomValues(new Uint8Array(16)); return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join(''); }
+ async function hashPassword(password, salt) {
+  const enc = new TextEncoder();
+  const data = enc.encode((salt || '') + password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
 function getAvatarHtml(userData, defaultText) {
   if (!userData) return escapeHtml(defaultText || '?');
   let img = userData.avatar ? `<img src="${escapeHtml(safeUrl(userData.avatar))}" alt="">` : escapeHtml(defaultText || '?');
