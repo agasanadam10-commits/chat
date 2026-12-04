@@ -816,12 +816,43 @@ function updateUI() {
   document.getElementById('decorSelect').value = currentUserData.decoration || '';
 }
 
+ function getAvatarHtml(userData, defaultText) {
+  if (!userData) return escapeHtml(defaultText || '?');
+  let img = userData.avatar ? `<img src="${escapeHtml(safeUrl(userData.avatar))}" alt="">` : escapeHtml(defaultText || '?');
+  let decor = '';
+  if (userData.decoration) { const d = escapeHtml(userData.decoration); decor = `<div class="decor-container">`; for (let i = 0; i < 2; i++) { const top = Math.random() * 40 + 50; const left = Math.random() * 60 + 20; const delay = (Math.random() * 3).toFixed(1) + 's'; const duration = (Math.random() * 2 + 2).toFixed(1) + 's'; const dx = (Math.random() * 20 - 10).toFixed(0) + 'px'; const dy = (Math.random() * -20 - 10).toFixed(0) + 'px'; decor += `<div class="decor-item" style="top:${top}%;left:${left}%;animation-delay:${delay};animation-duration:${duration};--dx:${dx};--dy:${dy};">${d}</div>`; } decor += `</div>`; }
+  return img + decor;
+}
+
+const IMGBB_API_KEY = '87dacc7221a69119bbedf59e01827183';
+const CLOUDINARY_CLOUD_NAME = 'tm4t6ms6';
+const CLOUDINARY_PRESET = 'casey_video';
+
+async function uploadToServer(fileOrBlob, ext) {
+  if (!fileOrBlob.type || fileOrBlob.type.startsWith('image/')) {
+    const formData = new FormData();
+    formData.append('image', fileOrBlob);
+    const url = `https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`;
+    try { const response = await fetch(url, { method: 'POST', body: formData }); const result = await response.json(); if (!result.success) throw new Error(result.error?.message || 'Ошибка ImgBB'); return result.data.url; } catch (e) { alert('Ошибка загрузки фото: ' + e.message); throw e; }
+  }
+  const formData = new FormData();
+  formData.append('file', fileOrBlob);
+  formData.append('upload_preset', CLOUDINARY_PRESET);
+  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+  try { const response = await fetch(url, { method: 'POST', body: formData }); const result = await response.json(); if (result.error) throw new Error(result.error.message || 'Ошибка Cloudinary'); return result.secure_url || result.url; } catch (e) { console.error('Cloudinary Upload Error:', e); alert('Ошибка загрузки видео: ' + e.message); throw e; }
+}
+
 window.setDecoration = function(emoji) { db.ref('users/' + currentUser).update({ decoration: emoji || null }); };
 window.uploadAvatar = async function(input) {
   const file = input.files[0]; if (!file) return;
   if (!file.type.startsWith('image/')) { input.value=''; return alert('Только изображения'); }
   if (file.size > MAX_FILE_MB * 1024 * 1024) { input.value=''; return alert(`Максимум ${MAX_FILE_MB} МБ`); }
-  try { const url = await uploadToServer(file); await db.ref('users/' + currentUser).update({ avatar: url }); } catch(e) { alert('Ошибка: ' + e.message); }
+  try { 
+    const url = await uploadToServer(file, file.name.split('.').pop()); 
+    await db.ref('users/' + currentUser).update({ avatar: url }); 
+  } catch(e) { 
+    alert('Ошибка загрузки аватарки: ' + e.message); 
+  }
   input.value = '';
 };
 
