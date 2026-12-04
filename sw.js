@@ -1,3 +1,35 @@
+importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
+importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
+
+firebase.initializeApp({
+  apiKey: "AIzaSyCky4oagSJTfXbPxPX9J4kdyEGweU-M8",
+  authDomain: "case-6c.firebaseapp.com",
+  databaseURL: "https://case-6c-default-rtdb.firebaseio.com",
+  projectId: "case-6c",
+  storageBucket: "case-6c.firebasestorage.app",
+  messagingSenderId: "554722363818",
+  appId: "1:554722363818:web:8288303fb810ff9154c3d3"
+});
+
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  console.log('Получено фоновое сообщение: ', payload);
+  const d = payload.data || {};
+  if (d.type === 'call') {
+    self.registration.showNotification('📞 Входящий звонок', {
+      body: d.body || 'Вам звонят',
+      tag: 'call-' + d.callId,
+      requireInteraction: true,
+      vibrate: [500, 250, 500, 250, 500],
+      data: { kind: 'call', callId: d.callId, caller: d.caller },
+      actions: [
+        { action: 'answer', title: '✅ Ответить' },
+        { action: 'decline', title: '❌ Отклонить' }
+      ]
+    });
+  }
+});
 /* ============================================================
    Casey Chat — Service Worker
    Принимает команды от index.html через postMessage
