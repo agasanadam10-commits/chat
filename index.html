@@ -952,6 +952,23 @@ function initApp() {
   listenForIncomingCalls();
   listenForMessageNotifications();
   initFCM(); // <--- ДОБАВЬТЕ ЭТУ СТРОКУ
+   // ФОНОВАЯ ПРОВЕРКА ЗВОНКОВ
+  setInterval(async () => {
+    if (call.id) return; 
+    try {
+      const snap = await db.ref('calls').orderByChild('receiver').equalTo(currentUser).once('value');
+      snap.forEach(child => {
+        const data = child.val();
+        if (data && data.status === 'ringing' && data.caller !== currentUser) {
+          if (!call.id) {
+            audioEngine.startIncomingRing();
+            try { if (navigator.vibrate) navigator.vibrate([500, 250, 500, 250, 500]); } catch(e){}
+            handleIncomingCall(child.key, data);
+          }
+        }
+      });
+    } catch(e) {}
+  }, 3000);
 }
 
 /* ------------------------------------------------------------
