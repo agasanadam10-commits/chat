@@ -1,7 +1,7 @@
 /* ============================================================
    Casey Chat — Service Worker
-   Обрабатывает push-подобные уведомления от страницы
-   (postMessage) и клики по кнопкам действий.
+   Принимает команды от index.html через postMessage
+   и показывает системные уведомления с кнопками.
    ============================================================ */
 
 const CACHE_NAME = 'casey-chat-v1';
@@ -15,7 +15,7 @@ self.addEventListener('activate', (event) => {
 });
 
 /* ------------------------------------------------------------
-   Приём сообщений от основного окна (index.html)
+   Сообщения от страницы
    ------------------------------------------------------------ */
 self.addEventListener('message', (event) => {
   const data = event.data || {};
@@ -31,13 +31,12 @@ self.addEventListener('message', (event) => {
 });
 
 /* ------------------------------------------------------------
-   Уведомление о входящем звонке
+   Входящий звонок
    ------------------------------------------------------------ */
 async function showCallNotification(payload) {
   const { callId, caller, video } = payload || {};
   if (!callId || !caller) return;
 
-  // Не дублируем уведомление для того же звонка
   const existing = await self.registration.getNotifications({ tag: 'call-' + callId });
   if (existing && existing.length) return;
 
@@ -69,7 +68,7 @@ async function closeCallNotification(payload) {
 }
 
 /* ------------------------------------------------------------
-   Уведомление о новом сообщении
+   Новое сообщение
    ------------------------------------------------------------ */
 async function showMessageNotification(payload) {
   const { chatId, from, text } = payload || {};
@@ -85,13 +84,13 @@ async function showMessageNotification(payload) {
       body: String(text || '').slice(0, 160),
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      data: { kind: 'msg', chatId, url: '/' }
+      data: { kind: 'msg', chatId, from, url: '/' }
     }
   );
 }
 
 /* ------------------------------------------------------------
-   Клик по уведомлению или по кнопке действия
+   Клик по уведомлению / кнопке
    ------------------------------------------------------------ */
 self.addEventListener('notificationclick', (event) => {
   const notif = event.notification;
@@ -103,7 +102,6 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const allClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
-    // 1) Пытаемся найти уже открытое окно и послать ему команду
     if (allClients.length) {
       const client = allClients[0];
 
@@ -113,7 +111,7 @@ self.addEventListener('notificationclick', (event) => {
       }
       if (action === 'decline' && d.kind === 'call') {
         client.postMessage({ type: 'CALL_DECLINE_FROM_NOTIFICATION', callId: d.callId });
-        return; // без фокуса — сбрасываем «в фоне»
+        return;
       }
       if (d.kind === 'msg') {
         client.postMessage({ type: 'OPEN_CHAT_FROM_NOTIFICATION', chatId: d.chatId, from: d.from });
@@ -122,13 +120,10 @@ self.addEventListener('notificationclick', (event) => {
       return client.focus();
     }
 
-    // 2) Если окна нет — открываем приложение и передаём действие в URL
     if (action === 'answer' && d.kind === 'call') {
       return self.clients.openWindow('/?action=answer&callId=' + encodeURIComponent(d.callId));
     }
     if (action === 'decline' && d.kind === 'call') {
-      // Ничего не открываем — сброс произойдёт при следующем запуске
-      // (фоновый сброс без окна через fetch ограничен, поэтому просто игнорируем)
       return;
     }
     return self.clients.openWindow('/');
