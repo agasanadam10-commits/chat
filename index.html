@@ -1321,11 +1321,40 @@
   }
 
   .report-item {
-    padding: 14px;
+    padding: 14px 40px 14px 14px;
     margin: 8px 0;
     border-radius: 14px;
     background: var(--input-bg);
     border: 1px solid var(--border);
+    position: relative;
+  }
+  .report-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1), inset 0 1px 0 var(--glass-highlight);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+    z-index: 2;
+  }
+  .report-close:active {
+    transform: scale(0.88);
+  }
+  body.theme-night .report-close {
+    background: rgba(44,44,46,0.75);
   }
   .report-item .report-meta {
     font-size: 13px;
@@ -1350,6 +1379,10 @@
     cursor: pointer;
   }
 
+  #safetyModal {
+    position: fixed;
+    z-index: 300;
+  }
   #safetyModal .modal-content {
     text-align: center;
   }
@@ -1376,6 +1409,20 @@
     <button id="loginBtn" onclick="window.doLogin()">Войти / Зарегистрироваться</button>
   </div>
 </div>
+
+  <div class="modal" id="safetyModal">
+    <div class="modal-content">
+      <div class="shield">🛡️</div>
+      <h3>Правила безопасности</h3>
+      <p style="font-size:15px; color:var(--text-secondary); line-height:1.45; margin-bottom:18px; text-align:left;">
+        В Casey Chat строго запрещены мошенничество, угрозы, шантаж и любое нарушение законов РФ.<br><br>
+        За нарушение предусмотрена ответственность по закону и мгновенная блокировка аккаунта.<br><br>
+        Если вас пытаются обмануть или угрожают — откройте профиль собеседника и нажмите «Пожаловаться» или «Заблокировать».
+      </p>
+      <button id="safetyOkBtn">Понятно, продолжить</button>
+    </div>
+  </div>
+
 
 <div class="app-container" id="mainApp" style="display:none;">
   <header><h1>Casey Chat</h1></header>
@@ -1593,19 +1640,6 @@
       <textarea id="reportReason" rows="4" placeholder="Опишите причину жалобы..." maxlength="500"></textarea>
       <button id="sendReportBtn">Отправить жалобу</button>
       <button id="cancelReportBtn" style="background:gray;">Отмена</button>
-    </div>
-  </div>
-
-  <div class="modal" id="safetyModal">
-    <div class="modal-content">
-      <div class="shield">🛡️</div>
-      <h3>Правила безопасности</h3>
-      <p style="font-size:15px; color:var(--text-secondary); line-height:1.45; margin-bottom:18px; text-align:left;">
-        В Casey Chat строго запрещены мошенничество, угрозы, шантаж и любое нарушение законов РФ.<br><br>
-        За нарушение предусмотрена ответственность по закону и мгновенная блокировка аккаунта.<br><br>
-        Если вас пытаются обмануть или угрожают — откройте профиль собеседника и нажмите «Пожаловаться» или «Заблокировать».
-      </p>
-      <button id="safetyOkBtn">Понятно, продолжить</button>
     </div>
   </div>
 
@@ -2302,25 +2336,18 @@ function loadReports() {
       div.innerHTML = `
         <div class="report-meta">От @${escapeHtml(r.from)} → @${escapeHtml(r.to)} · ${time}</div>
         <div class="report-reason">${escapeHtml(r.reason || '')}</div>
-        <div class="report-actions">
-          <button style="background:var(--red);color:#fff;" data-block="${escapeHtml(r.to)}">Заблокировать</button>
-          <button style="background:#8E8E93;color:#fff;" data-delete="${escapeHtml(r.to)}">Удалить аккаунт</button>
-        </div>
+        <button class="report-close" data-id="${escapeHtml(r.id)}" title="Удалить жалобу">✕</button>
       `;
       list.appendChild(div);
     });
-    list.querySelectorAll('[data-block]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const u = btn.dataset.block;
-        if (!confirm('Заблокировать @' + u + '?')) return;
-        db.ref('users/' + u).update({ blocked: true }).then(() => showToast('Заблокирован', 'success'));
-      });
-    });
-    list.querySelectorAll('[data-delete]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const u = btn.dataset.delete;
-        if (!confirm('Удалить аккаунт @' + u + ' НАВСЕГДА?')) return;
-        db.ref('users/' + u).remove().then(() => showToast('Аккаунт удалён', 'success'));
+    list.querySelectorAll('.report-close').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        if (!id) return;
+        db.ref('reports/' + id).remove()
+          .then(() => showToast('Жалоба удалена', 'success'))
+          .catch(err => showToast('Ошибка: ' + err.message, 'danger'));
       });
     });
   });
