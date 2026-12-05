@@ -41,7 +41,6 @@
     --safe-bottom: env(safe-area-inset-bottom);
   }
 
-  /* ============ NIGHT THEME ============ */
   body.theme-night {
     --bg-primary: #000000;
     --bg-secondary: #1C1C1E;
@@ -83,7 +82,6 @@
     box-shadow: var(--glass-shadow);
   }
 
-  /* ============ ТАКТИЛЬНЫЙ ОТКЛИК ============ */
   button, .chat-item, .fab, .tg-settings-item, .filters button {
     transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, color 0.25s, box-shadow 0.25s;
   }
@@ -113,7 +111,6 @@
   }
   @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-  /* ============ ЭКРАН ВХОДА / РЕГИСТРАЦИИ (iOS Liquid Glass) ============ */
   #loginScreen {
     position: fixed; inset: 0;
     display: flex;
@@ -287,7 +284,6 @@
     color: #000000;
   }
 
-  /* ИСПРАВЛЕН СКРОЛЛ СПИСКА КОНТАКТОВ */
   #tab-chats, #tab-settings, #tab-profile { flex: 1; min-height: 0; }
   #content {
     flex: 1;
@@ -310,7 +306,6 @@
   }
   .chat-item:active { background: var(--gray-bg); }
 
-  /* ============ Liquid Glass АВАТАРКИ ============ */
   .avatar {
     width: 56px; height: 56px;
     border-radius: 50%;
@@ -403,8 +398,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .user-status {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-top: 1px;
+  }
 
-  /* ============ iOS 26 / Liquid Glass Нижняя панель ============ */
   nav {
     position: absolute;
     bottom: calc(12px + env(safe-area-inset-bottom));
@@ -463,7 +463,6 @@
     font-weight: 700;
   }
 
-  /* ============ iOS-анимация открытия переписки ============ */
   #chatWindow {
     position: absolute;
     inset: 0;
@@ -528,6 +527,24 @@
   }
   #chatWindow header .call-btn svg { width: 20px; height: 20px; }
 
+  #pinnedBar {
+    display: none;
+    padding: 10px 14px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--text-primary);
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  #pinnedBar .pin-icon { font-size: 16px; }
+  #pinnedBar .pin-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pinnedBar .pin-close { color: var(--text-secondary); font-size: 18px; padding: 4px; }
+
   #messages {
     flex: 1;
     overflow-y: auto;
@@ -538,7 +555,6 @@
     background-color: var(--chat-bg);
   }
 
-  /* Message appear animation */
   .msg-wrapper {
     display: flex;
     flex-direction: column;
@@ -548,14 +564,8 @@
     animation: msgAppear 0.38s cubic-bezier(0.32, 0.72, 0, 1) both;
   }
   @keyframes msgAppear {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .msg-wrapper.me { align-self: flex-end; align-items: flex-end; }
   .msg-wrapper.them { align-self: flex-start; align-items: flex-start; }
@@ -640,6 +650,15 @@
     height: 120px;
     object-fit: contain;
   }
+  .msg.sticker .animated-sticker {
+    font-size: 72px;
+    display: inline-block;
+    animation: stickerPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes stickerPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.12) rotate(4deg); }
+  }
   @keyframes pop {
     0% { transform: scale(0.4); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
@@ -669,7 +688,6 @@
   @media (hover: none) { .msg-actions-btn { display: flex; } }
   .msg-wrapper:hover .msg-actions-btn { display: flex; }
 
-  /* ============ ИСПРАВЛЕННАЯ НИЖНЯЯ ПАНЕЛЬ ВВОДА ============ */
   #inputBar {
     display: flex;
     align-items: center;
@@ -729,7 +747,6 @@
     border-top: 1px solid var(--border);
   }
 
-  /* ============ Плашка "Заблокирован" в чате ============ */
   #blockedNotice {
     display: none;
     padding: 12px 16px;
@@ -759,7 +776,6 @@
   }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  /* ============ Стеклянные уведомления (тосты) ============ */
   .glass-toast {
     position: fixed;
     top: calc(22px + env(safe-area-inset-top));
@@ -798,7 +814,7 @@
     z-index: 100;
     border-radius: 24px;
     border: 1px solid var(--glass-border);
-    max-height: 260px;
+    max-height: 280px;
     overflow-y: auto;
     background: var(--glass-bg);
     backdrop-filter: blur(32px) saturate(180%);
@@ -817,6 +833,13 @@
     height: 58px;
     object-fit: contain;
     cursor: pointer;
+  }
+  #stickerPanel .anim-sticker {
+    font-size: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: stickerPulse 1.6s ease-in-out infinite;
   }
 
   .tg-settings-item {
@@ -845,7 +868,7 @@
     margin-bottom: 7px;
     font-weight: 500;
   }
-  .form-group input, .form-group select {
+  .form-group input, .form-group select, .form-group textarea {
     width: 100%;
     padding: 13px;
     border-radius: 12px;
@@ -869,7 +892,6 @@
     box-shadow: 0 4px 16px rgba(0,122,255,0.3);
   }
 
-  /* ============ Theme Switcher (Liquid Glass) ============ */
   .theme-switcher {
     display: flex;
     align-items: center;
@@ -928,7 +950,6 @@
     pointer-events: none;
   }
 
-  /* ============ Liquid Glass модалки ============ */
   .modal {
     position: absolute;
     inset: 0;
@@ -967,7 +988,7 @@
     font-weight: 700;
     color: var(--text-primary);
   }
-  .modal-content input, .modal-content select {
+  .modal-content input, .modal-content select, .modal-content textarea {
     width: 100%;
     padding: 13px;
     margin-bottom: 12px;
@@ -1050,7 +1071,6 @@
     100% { transform: translate(calc(var(--dx, 0px) * 2), calc(var(--dy, -10px) * 2)) scale(0.8); opacity: 0; }
   }
 
-  /* ============ ЗВОНОК ============ */
   #callModal {
     position: fixed;
     inset: 0;
@@ -1115,7 +1135,6 @@
   }
   .call-avatar-wrapper { position: relative; margin-bottom: 28px; }
 
-  /* ============ Живая Liquid Glass аватарка звонка ============ */
   .call-avatar {
     width: 160px;
     height: 160px;
@@ -1212,7 +1231,6 @@
     overflow: visible;
   }
 
-  /* Полупрозрачные вылетающие стикеры из аватарки */
   .call-float-sticker {
     position: absolute;
     bottom: 50%;
@@ -1246,15 +1264,17 @@
 
   .call-actions {
     display: flex;
-    gap: 42px;
+    gap: 24px;
     margin-top: 44px;
     z-index: 3;
     position: relative;
     align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .call-btn-icon {
-    width: 74px;
-    height: 74px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     border: none;
     cursor: pointer;
@@ -1264,22 +1284,23 @@
     justify-content: center;
     transition: transform 0.18s, filter 0.2s, background 0.25s;
     box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-  }
-  .call-btn-icon:active { transform: scale(0.88); }
-  .call-btn-icon:hover { filter: brightness(1.12); }
-  .btn-accept { background: #34C759; }
-  .btn-decline { background: #FF3B30; }
-  .btn-end { background: #FF3B30; width: 82px; height: 82px; }
-  .btn-end svg { width: 38px; height: 38px; }
-
-  .btn-mute {
     background: rgba(255,255,255,0.16);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255,255,255,0.22);
   }
+  .call-btn-icon:active { transform: scale(0.88); }
+  .call-btn-icon:hover { filter: brightness(1.12); }
+  .btn-accept { background: #34C759; }
+  .btn-decline { background: #FF3B30; }
+  .btn-end { background: #FF3B30; width: 74px; height: 74px; }
+  .btn-end svg { width: 34px; height: 34px; }
+
   .btn-mute.muted { background: #FF3B30; }
-  .btn-mute svg { width: 30px; height: 30px; }
+  .btn-cam-off { background: #FF3B30; }
+  .btn-flip, .btn-cam {
+    font-size: 22px;
+  }
 
   #callModal.video-active .call-avatar-container {
     opacity: 0;
@@ -1295,9 +1316,46 @@
   }
   #callModal.video-active #localVideo.active { display: block; }
 
-  /* Settings section titles */
   #tab-settings h2, #tab-settings h3 {
     color: var(--text-primary);
+  }
+
+  .report-item {
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 14px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+  }
+  .report-item .report-meta {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .report-item .report-reason {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .report-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .report-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  #safetyModal .modal-content {
+    text-align: center;
+  }
+  #safetyModal .shield {
+    font-size: 48px;
+    margin-bottom: 12px;
   }
 </style>
 </head>
@@ -1337,11 +1395,11 @@
     <div class="tg-settings-item" data-tab="profile"><span>Мой профиль</span><span style="color:var(--text-secondary);">&gt;</span></div>
     <div class="form-group"><label>Имя</label><input id="setName" maxlength="50"></div>
     <div class="form-group"><label>О себе</label><input id="setBio" maxlength="200"></div>
+    <div class="form-group"><label>Статус (виден только контактам)</label><input id="setStatus" maxlength="40" placeholder="Например: ☕ Работаю"></div>
     <button class="btn-save" id="saveProfileBtn">Сохранить профиль</button>
 
     <h3 style="padding:22px 16px 8px; font-size:17px; font-weight:700;">Тема оформления</h3>
     
-    <!-- Liquid Glass Theme Switcher -->
     <div class="theme-switcher">
       <div class="theme-switcher-label">Ночная тема</div>
       <div class="theme-toggle" id="themeToggle" title="Переключить тему">
@@ -1361,6 +1419,16 @@
         <option value="🔥">Огонь 🔥</option>
         <option value="💖">Сердечки 💖</option>
         <option value="👑">Корона 👑</option>
+        <option value="🌈">Радуга 🌈</option>
+        <option value="✨">Искры ✨</option>
+        <option value="💎">Алмаз 💎</option>
+        <option value="🌸">Цветы 🌸</option>
+        <option value="🦋">Бабочки 🦋</option>
+        <option value="🌙">Луна 🌙</option>
+        <option value="⚡">Молния ⚡</option>
+        <option value="🍀">Клевер 🍀</option>
+        <option value="🎭">Маска 🎭</option>
+        <option value="🚀">Ракета 🚀</option>
       </select>
     </div>
 
@@ -1390,6 +1458,8 @@
         <input id="unblockUserInput" placeholder="username">
         <button id="unblockUserBtn" style="background:var(--green); color:white; border:none; padding:11px; border-radius:10px; width:100%; margin-bottom:14px; margin-top:8px; font-weight:600;">Разблокировать</button>
       </div>
+      <h3 style="padding:12px 16px 8px; font-size:16px; color:var(--red); font-weight:700;">Жалобы</h3>
+      <div id="reportsList" style="padding:0 16px 20px;"></div>
     </div>
 
     <div style="padding: 24px 16px 50px; display:flex; flex-direction:column; gap:12px;">
@@ -1405,6 +1475,7 @@
       <div style="font-size:26px; font-weight:800; letter-spacing:-0.4px;" id="profName">Имя</div>
       <div style="color:var(--text-secondary); font-size:15px; margin-top:5px;" id="profUsername">@user</div>
       <div style="color:var(--accent); font-weight:700; font-size:13px; margin-top:7px;" id="profRegId">#00000000000</div>
+      <div style="color:var(--accent); font-size:14px; margin-top:8px;" id="profStatus"></div>
     </div>
     <div class="form-group" style="display:flex; justify-content:space-between; margin-top:12px;">
       <span style="color:var(--text-primary);">О себе:</span><span style="color:var(--text-secondary);" id="profBio">Не указано</span>
@@ -1437,6 +1508,12 @@
       </div>
     </header>
 
+    <div id="pinnedBar">
+      <span class="pin-icon">📌</span>
+      <span class="pin-text" id="pinnedText"></span>
+      <span class="pin-close" id="unpinBtn">✕</span>
+    </div>
+
     <div id="messages"></div>
     <div id="adminOnlyNotice">Только администраторы могут писать в этот канал.</div>
 
@@ -1458,13 +1535,26 @@
   </div>
 
   <div class="modal" id="msgActionModal">
-    <div class="modal-content" style="max-width:300px;">
+    <div class="modal-content" style="max-width:320px;">
       <h3>Действие</h3>
-      <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px;">
-        <button data-reaction="❤️" style="font-size:30px; background:var(--input-bg); border-radius:12px; border:none;">❤️</button>
-        <button data-reaction="👍" style="font-size:30px; background:var(--input-bg); border-radius:12px; border:none;">👍</button>
-        <button data-reaction="" style="font-size:30px; background:var(--input-bg); border-radius:12px; border:none;">🚫</button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:15px;" id="reactionButtons">
+        <button data-reaction="❤️" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">❤️</button>
+        <button data-reaction="🔥" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">🔥</button>
+        <button data-reaction="😂" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">😂</button>
+        <button data-reaction="👍" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">👍</button>
+        <button data-reaction="👎" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">👎</button>
+        <button data-reaction="😭" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">😭</button>
+        <button data-reaction="🤯" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">🤯</button>
+        <button data-reaction="🥳" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">🥳</button>
+        <button data-reaction="💩" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">💩</button>
+        <button data-reaction="👀" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">👀</button>
+        <button data-reaction="🤝" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">🤝</button>
+        <button data-reaction="💯" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">💯</button>
+        <button data-reaction="🥰" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">🥰</button>
+        <button data-reaction="😱" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">😱</button>
+        <button data-reaction="" style="font-size:26px; background:var(--input-bg); border-radius:12px; border:none; width:48px; height:48px;">🚫</button>
       </div>
+      <button id="pinMsgBtn" style="background:var(--accent);">📌 Закрепить</button>
       <button id="deleteForMeBtn" style="background:var(--gray-bg); color:var(--text-primary);">Удалить у себя</button>
       <button id="deleteForAllBtn" style="background:var(--red); display:none;">Удалить у всех</button>
       <button id="msgActionCancelBtn" style="background:gray;">Отмена</button>
@@ -1497,7 +1587,28 @@
     <div class="modal-content" id="chatInfoContent"></div>
   </div>
 
-  <!-- ============ Двойное стеклянное подтверждение удаления аккаунта ============ -->
+  <div class="modal" id="reportModal">
+    <div class="modal-content">
+      <h3>Пожаловаться</h3>
+      <textarea id="reportReason" rows="4" placeholder="Опишите причину жалобы..." maxlength="500"></textarea>
+      <button id="sendReportBtn">Отправить жалобу</button>
+      <button id="cancelReportBtn" style="background:gray;">Отмена</button>
+    </div>
+  </div>
+
+  <div class="modal" id="safetyModal">
+    <div class="modal-content">
+      <div class="shield">🛡️</div>
+      <h3>Правила безопасности</h3>
+      <p style="font-size:15px; color:var(--text-secondary); line-height:1.45; margin-bottom:18px; text-align:left;">
+        В Casey Chat строго запрещены мошенничество, угрозы, шантаж и любое нарушение законов РФ.<br><br>
+        За нарушение предусмотрена ответственность по закону и мгновенная блокировка аккаунта.<br><br>
+        Если вас пытаются обмануть или угрожают — откройте профиль собеседника и нажмите «Пожаловаться» или «Заблокировать».
+      </p>
+      <button id="safetyOkBtn">Понятно, продолжить</button>
+    </div>
+  </div>
+
   <div class="modal" id="deleteAccountModal1">
     <div class="modal-content" style="max-width:340px; text-align:center;">
       <h3 style="margin-bottom:12px;">Удалить аккаунт?</h3>
@@ -1548,6 +1659,8 @@
         <svg id="muteIconOn" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
         <svg id="muteIconOff" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>
       </button>
+      <button class="call-btn-icon btn-cam" id="toggleCamBtn" title="Камера" style="display:none;">📹</button>
+      <button class="call-btn-icon btn-flip" id="flipCamBtn" title="Перевернуть камеру" style="display:none;">🔄</button>
       <button class="call-btn-icon btn-end" id="endCallBtn" title="Завершить">
         <svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99z"/></svg>
       </button>
@@ -1613,6 +1726,10 @@ let currentFilter = 'all';
 let customStickers = [];
 let openingChatId = null;
 let isMicMuted = false;
+let isCamOff = false;
+let currentFacingMode = 'user';
+let reportTargetUser = null;
+let pinnedMsgId = null;
 
 let call = {
   id: null, ref: null, isCaller: false, video: false,
@@ -1775,6 +1892,9 @@ async function makeRegId() {
   const snap = await db.ref('users').once('value');
   return snap.numChildren() + 1;
 }
+function looksLikeHash(str) {
+  return typeof str === 'string' && /^[a-f0-9]{64}$/i.test(str);
+}
 
 /* ============================================================
    ТЕМА И ВХОД
@@ -1793,7 +1913,6 @@ function applyAppTheme(theme) {
   localStorage.setItem('kc_app_theme', theme);
 }
 
-// Restore themes on load
 const savedAccent = localStorage.getItem('kc_theme_color');
 if (savedAccent) setTheme(savedAccent);
 const savedAppTheme = localStorage.getItem('kc_app_theme') || 'day';
@@ -1820,18 +1939,27 @@ window.doLogin = async function() {
       else { match = data.password === p; if (match) { shouldMigrate = true; newSalt = generateSalt(); newHash = await hashPassword(p, newSalt); } }
       if (!match) throw new Error('Неверный пароль!');
       if (shouldMigrate) await db.ref('users/' + u).update({ password: newHash, passwordSalt: newSalt });
-      currentUser = u; localStorage.setItem('kc_user', u); currentUserData = data; setTimeout(() => initApp(), 600);
+      currentUser = u; localStorage.setItem('kc_user', u); currentUserData = data;
+      showSafetyThenInit();
     } else {
       if (u === CASEY_USERNAME) throw new Error('Этот юзернейм защищён');
-      const salt = generateSalt(); const pHash = await hashPassword(p, salt); const id = makeRegId();
+      const salt = generateSalt(); const pHash = await hashPassword(p, salt); const id = await makeRegId();
       currentUser = u; localStorage.setItem('kc_user', u);
-      currentUserData = { name: u, username: u, bio: '', password: pHash, passwordSalt: salt, regId: id, premium: false, blocked: false, hiddenMsgs: {} };
-      await db.ref('users/' + u).set(currentUserData); setTimeout(() => initApp(), 600);
+      currentUserData = { name: u, username: u, bio: '', password: pHash, passwordSalt: salt, regId: id, premium: false, blocked: false, hiddenMsgs: {}, status: '' };
+      await db.ref('users/' + u).set(currentUserData);
+      showSafetyThenInit();
     }
   } catch(err) {
     setTimeout(() => { loader.classList.remove('active'); setTimeout(() => loader.style.display = 'none', 300); alert(err.message); }, 400);
   }
 };
+
+function showSafetyThenInit() {
+  const loader = document.getElementById('loadingScreen');
+  loader.classList.remove('active');
+  setTimeout(() => { loader.style.display = 'none'; }, 300);
+  document.getElementById('safetyModal').style.display = 'flex';
+}
 window.logout = function() { localStorage.removeItem('kc_user'); window.location.reload(); };
 
 /* ============================================================
@@ -1874,7 +2002,6 @@ function initApp() {
     currentUserData = snap.val() || {};
     if (currentUserData.blocked) { alert('Вы заблокированы'); localStorage.removeItem('kc_user'); window.location.reload(); return; }
     updateUI(); customStickers = Array.isArray(currentUserData.customStickers) ? currentUserData.customStickers : []; renderStickers(); renderChatList(currentFilter);
-    // Обновляем статус блокировки в открытом чате
     if (activeChatId && activeChatType === 'user' && activeChatName) {
       const isBlocked = currentUserData.blockedUsers && currentUserData.blockedUsers[activeChatName];
       const notice = document.getElementById('blockedNotice');
@@ -1888,7 +2015,10 @@ function initApp() {
     }
   });
 
-  if (currentUser === CASEY_USERNAME) document.getElementById('adminSecretPanel').style.display = 'block';
+  if (currentUser === CASEY_USERNAME) {
+    document.getElementById('adminSecretPanel').style.display = 'block';
+    loadReports();
+  }
 
   db.ref('chats').on('value', (snapshot) => {
     allChats = [];
@@ -1947,7 +2077,6 @@ function bindStaticEvents() {
   document.getElementById('unblockUserBtn').addEventListener('click', window.unblockUser);
   document.getElementById('requestNotifBtn').addEventListener('click', async () => { await requestNotificationPermission(); updateNotifStatus(); });
 
-  // Theme toggle
   const themeToggle = document.getElementById('themeToggle');
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
@@ -1974,6 +2103,7 @@ function bindStaticEvents() {
   document.getElementById('deleteForMeBtn').addEventListener('click', window.deleteMsgForMe);
   document.getElementById('deleteForAllBtn').addEventListener('click', window.deleteMsgForAll);
   document.getElementById('msgActionCancelBtn').addEventListener('click', () => document.getElementById('msgActionModal').style.display = 'none');
+  document.getElementById('pinMsgBtn').addEventListener('click', window.pinMessage);
 
   document.getElementById('stickerPanel').addEventListener('click', (e) => { if (e.target.closest('[data-add-sticker]')) { window.addCustomSticker(); return; } const t = e.target.closest('[data-sticker]'); if (t) window.sendSticker(t.dataset.sticker); });
   document.getElementById('saveStickerBtn').addEventListener('click', window.saveCustomSticker);
@@ -1993,14 +2123,16 @@ function bindStaticEvents() {
     else if (action === 'close') document.getElementById('chatInfoModal').style.display = 'none';
     else if (action === 'blockUser') window.blockUserFromChat(user);
     else if (action === 'unblockUser') window.unblockUserFromChat(user);
+    else if (action === 'reportUser') { reportTargetUser = user; document.getElementById('chatInfoModal').style.display = 'none'; document.getElementById('reportModal').style.display = 'flex'; }
   });
 
   document.getElementById('acceptCallBtn').addEventListener('click', window.acceptCall);
   document.getElementById('declineCallBtn').addEventListener('click', window.declineCall);
   document.getElementById('endCallBtn').addEventListener('click', window.endCall);
   document.getElementById('muteCallBtn').addEventListener('click', window.toggleMute);
+  document.getElementById('toggleCamBtn').addEventListener('click', window.toggleCamera);
+  document.getElementById('flipCamBtn').addEventListener('click', window.flipCamera);
 
-  // ============ Удаление аккаунта ============
   document.getElementById('deleteAccountBtn').addEventListener('click', () => {
     document.getElementById('deleteAccountModal1').style.display = 'flex';
   });
@@ -2015,6 +2147,21 @@ function bindStaticEvents() {
     document.getElementById('deleteAccountModal2').style.display = 'none';
   });
   document.getElementById('deleteConfirm2').addEventListener('click', window.deleteAccount);
+
+  document.getElementById('sendReportBtn').addEventListener('click', window.sendReport);
+  document.getElementById('cancelReportBtn').addEventListener('click', () => { document.getElementById('reportModal').style.display = 'none'; reportTargetUser = null; });
+  document.getElementById('safetyOkBtn').addEventListener('click', () => {
+    document.getElementById('safetyModal').style.display = 'none';
+    initApp();
+  });
+  document.getElementById('unpinBtn').addEventListener('click', (e) => { e.stopPropagation(); window.unpinMessage(); });
+  document.getElementById('pinnedBar').addEventListener('click', (e) => {
+    if (e.target.id === 'unpinBtn') return;
+    if (pinnedMsgId) {
+      const el = document.getElementById('msg_' + pinnedMsgId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
 }
 
 /* ============================================================
@@ -2028,8 +2175,10 @@ function updateUI() {
   document.getElementById('profUsername').textContent = '@' + currentUser;
   document.getElementById('profRegId').textContent = '#' + String(currentUserData.regId || 0).padStart(11, '0');
   document.getElementById('profBio').textContent = currentUserData.bio || 'Не указано';
+  document.getElementById('profStatus').textContent = currentUserData.status || '';
   document.getElementById('setName').value = currentUserData.name || '';
   document.getElementById('setBio').value = currentUserData.bio || '';
+  document.getElementById('setStatus').value = currentUserData.status || '';
   document.getElementById('decorSelect').value = currentUserData.decoration || '';
 }
 
@@ -2069,7 +2218,8 @@ window.saveProfile = function() {
   const name = document.getElementById('setName').value.trim(); if (!name) return alert('Имя не может быть пустым');
   if (name.length > 50) return alert('Имя слишком длинное');
   const bio = document.getElementById('setBio').value.trim().slice(0, 200);
-  db.ref('users/' + currentUser).update({ name, bio }); alert('Сохранено!');
+  const status = document.getElementById('setStatus').value.trim().slice(0, 40);
+  db.ref('users/' + currentUser).update({ name, bio, status }); alert('Сохранено!');
 };
 
 window.blockUser = function() {
@@ -2115,6 +2265,68 @@ window.deleteAccount = async function() {
 };
 
 /* ============================================================
+   ЖАЛОБЫ
+   ============================================================ */
+window.sendReport = async function() {
+  if (!reportTargetUser) return;
+  const reason = document.getElementById('reportReason').value.trim();
+  if (!reason) return showToast('Укажите причину', 'danger');
+  try {
+    await db.ref('reports').push({
+      from: currentUser,
+      to: reportTargetUser,
+      reason: reason,
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    document.getElementById('reportModal').style.display = 'none';
+    document.getElementById('reportReason').value = '';
+    reportTargetUser = null;
+    showToast('Жалоба отправлена', 'success');
+  } catch(e) {
+    showToast('Ошибка: ' + e.message, 'danger');
+  }
+};
+
+function loadReports() {
+  if (currentUser !== CASEY_USERNAME) return;
+  const list = document.getElementById('reportsList');
+  if (!list) return;
+  db.ref('reports').orderByChild('timestamp').limitToLast(30).on('value', snap => {
+    list.innerHTML = '';
+    const items = [];
+    snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+    items.reverse().forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'report-item';
+      const time = r.timestamp ? new Date(r.timestamp).toLocaleString('ru-RU') : '';
+      div.innerHTML = `
+        <div class="report-meta">От @${escapeHtml(r.from)} → @${escapeHtml(r.to)} · ${time}</div>
+        <div class="report-reason">${escapeHtml(r.reason || '')}</div>
+        <div class="report-actions">
+          <button style="background:var(--red);color:#fff;" data-block="${escapeHtml(r.to)}">Заблокировать</button>
+          <button style="background:#8E8E93;color:#fff;" data-delete="${escapeHtml(r.to)}">Удалить аккаунт</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+    list.querySelectorAll('[data-block]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = btn.dataset.block;
+        if (!confirm('Заблокировать @' + u + '?')) return;
+        db.ref('users/' + u).update({ blocked: true }).then(() => showToast('Заблокирован', 'success'));
+      });
+    });
+    list.querySelectorAll('[data-delete]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = btn.dataset.delete;
+        if (!confirm('Удалить аккаунт @' + u + ' НАВСЕГДА?')) return;
+        db.ref('users/' + u).remove().then(() => showToast('Аккаунт удалён', 'success'));
+      });
+    });
+  });
+}
+
+/* ============================================================
    СПИСОК ЧАТОВ И ПОИСК
    ============================================================ */
 window.filterChats = function(type, btn) {
@@ -2135,7 +2347,7 @@ function renderChatList(filter) {
     if (unread > 0) nameHtml += ` <span class="unread-badge">${unread}</span>`;
     const avatar = c.type === 'user' ? `<div class="avatar">${escapeHtml((other[0] || '?').toUpperCase())}</div>` : (c.type === 'channel' ? `<div class="avatar" style="background:linear-gradient(135deg,rgba(0,122,255,0.55),rgba(0,122,255,0.15));">📢</div>` : `<div class="avatar" style="background:linear-gradient(135deg,rgba(88,86,214,0.55),rgba(88,86,214,0.15));">👥</div>`);
     const subtitle = c.type === 'user' ? 'Личный чат' : (c.type === 'channel' ? 'Канал' : 'Группа');
-    div.innerHTML = `${avatar}<div class="chat-info"><div class="name">${nameHtml}</div><div class="last">${subtitle}</div></div>`;
+    div.innerHTML = `${avatar}<div class="chat-info"><div class="name">${nameHtml}</div><div class="last">${subtitle}</div><div class="user-status" data-status-user="${escapeHtml(other)}"></div></div>`;
     container.appendChild(div);
     if (c.type === 'user') {
       db.ref('users/' + other).once('value').then(s => {
@@ -2143,6 +2355,11 @@ function renderChatList(filter) {
         const nameEl = div.querySelector('.name-text'); if (nameEl && !custom && u.name) nameEl.textContent = u.name;
         if (u.isDangerous) { const nameContainer = div.querySelector('.name'); if (nameContainer && !nameContainer.querySelector('.danger-badge')) nameContainer.insertAdjacentHTML('beforeend', ' <span class="danger-badge">⚠️</span>'); }
         const avEl = div.querySelector('.avatar'); if (avEl) avEl.innerHTML = getAvatarHtml(u, (u.name || other)[0].toUpperCase());
+        // Статус виден только если есть взаимный чат (считаем контактами)
+        if (u.status) {
+          const stEl = div.querySelector('.user-status');
+          if (stEl) stEl.textContent = u.status;
+        }
       });
     }
   });
@@ -2214,6 +2431,10 @@ window.openChat = async function(id, type, name) {
     if (chatData.type === 'channel' && !isAdmin) { document.getElementById('inputBar').style.display = 'none'; document.getElementById('adminOnlyNotice').style.display = 'block'; }
     else { document.getElementById('inputBar').style.display = 'flex'; document.getElementById('adminOnlyNotice').style.display = 'none'; }
     db.ref('chats/' + id + '/unread/' + currentUser).set(0);
+
+    // Закреплённое сообщение
+    loadPinned(id);
+
     if (activeChatRef) { activeChatRef.off(); activeChatRef = null; }
     activeChatRef = db.ref('messages/' + id);
     let clearedAt = 0; try { const cs = await db.ref('chats/' + id + '/clearedAt/' + currentUser).once('value'); clearedAt = cs.val() || 0; } catch(e){}
@@ -2234,6 +2455,49 @@ window.closeChat = function() {
   const win = document.getElementById('chatWindow'); win.classList.remove('active'); setTimeout(() => { win.style.display = 'none'; }, 380);
   if (activeChatRef) { activeChatRef.off(); activeChatRef = null; } if (activeStatusRef) { activeStatusRef.off(); activeStatusRef = null; }
   activeChatId = null; activeChatType = 'user'; activeChatName = '';
+  document.getElementById('pinnedBar').style.display = 'none';
+  pinnedMsgId = null;
+};
+
+function loadPinned(chatId) {
+  db.ref('chats/' + chatId + '/pinned').once('value').then(s => {
+    const pin = s.val();
+    const bar = document.getElementById('pinnedBar');
+    if (pin && pin.msgId) {
+      pinnedMsgId = pin.msgId;
+      document.getElementById('pinnedText').textContent = pin.text || 'Закреплённое сообщение';
+      bar.style.display = 'flex';
+    } else {
+      pinnedMsgId = null;
+      bar.style.display = 'none';
+    }
+  });
+}
+
+window.pinMessage = async function() {
+  if (!activeMsgId || !activeChatId) return;
+  try {
+    const snap = await db.ref('messages/' + activeChatId + '/' + activeMsgId).once('value');
+    const data = snap.val();
+    if (!data) return;
+    let text = data.text || '';
+    if (data.type === 'sticker') text = 'Стикер';
+    if (data.type === 'image') text = 'Фото';
+    if (data.type === 'video' || data.type === 'video_note') text = 'Видео';
+    await db.ref('chats/' + activeChatId + '/pinned').set({ msgId: activeMsgId, text: text.slice(0, 80), from: data.from });
+    pinnedMsgId = activeMsgId;
+    document.getElementById('pinnedText').textContent = text.slice(0, 80);
+    document.getElementById('pinnedBar').style.display = 'flex';
+    document.getElementById('msgActionModal').style.display = 'none';
+    showToast('Сообщение закреплено', 'success');
+  } catch(e) { showToast('Ошибка', 'danger'); }
+};
+window.unpinMessage = async function() {
+  if (!activeChatId) return;
+  await db.ref('chats/' + activeChatId + '/pinned').remove();
+  document.getElementById('pinnedBar').style.display = 'none';
+  pinnedMsgId = null;
+  showToast('Сообщение откреплено', 'success');
 };
 
 /* ============================================================
@@ -2245,6 +2509,7 @@ function renderMessage(data, msgId) {
   let content = '';
   if (data.type === 'sticker') {
     if (/^https?:\/\//i.test(String(data.text))) content = `<div class="msg sticker"><div class="sticker-content"><img src="${escapeHtml(safeUrl(data.text))}" alt=""></div></div>`;
+    else if (data.animated) content = `<div class="msg sticker"><div class="sticker-content animated-sticker">${escapeHtml(data.text)}</div></div>`;
     else content = `<div class="msg sticker"><div class="sticker-content">${escapeHtml(data.text)}</div></div>`;
   } else if (data.type === 'video_note' && data.url) {
     content = `<div class="msg video-note"><video controls playsinline src="${escapeHtml(safeUrl(data.url))}"></video></div>`;
@@ -2275,14 +2540,25 @@ window.addReactionTo = async function(emoji) { if (!activeMsgId || !activeChatId
    СТИКЕРЫ
    ============================================================ */
 function toggleStickers() { const p = document.getElementById('stickerPanel'); p.style.display = p.style.display === 'grid' ? 'none' : 'grid'; }
-window.sendSticker = function(sticker) { if (!activeChatId) return; const chatId = activeChatId; db.ref('messages/' + chatId).push({ from: currentUser, text: sticker, type: 'sticker', timestamp: firebase.database.ServerValue.TIMESTAMP }); incrementUnread(chatId); toggleStickers(); };
+window.sendSticker = function(sticker) {
+  if (!activeChatId) return;
+  const chatId = activeChatId;
+  const isAnim = sticker.startsWith('anim:');
+  const text = isAnim ? sticker.slice(5) : sticker;
+  db.ref('messages/' + chatId).push({ from: currentUser, text, type: 'sticker', animated: isAnim, timestamp: firebase.database.ServerValue.TIMESTAMP });
+  incrementUnread(chatId); toggleStickers();
+};
 function incrementUnread(chatId) {
   if (!chatId) return; db.ref('chats/' + chatId + '/members').once('value').then(s => { const members = s.val() || []; members.forEach(m => { if (m !== currentUser) db.ref('chats/' + chatId + '/unread/' + m).transaction(v => (v || 0) + 1); }); }).catch(()=>{});
 }
 function renderStickers() {
   const panel = document.getElementById('stickerPanel');
   let html = `<div data-add-sticker="1" style="font-size:40px; text-align:center; cursor:pointer; color:var(--accent); border:2px dashed var(--accent); border-radius:12px; display:flex; align-items:center; justify-content:center; height:60px;">+</div>`;
-  ['🐶','🐱','🔥','❤️','😂','😍','👍','🎉','🥰','😎','🤔','😭','💩','🤡','👻','💀','🤖','🍕','🍺','⚽','🚀','🌈','💎','👑'].forEach(s => { html += `<span data-sticker="${escapeHtml(s)}">${s}</span>`; });
+  const staticStickers = ['🐶','🐱','🔥','❤️','😂','😍','👍','🎉','🥰','😎','🤔','😭','💩','🤡','👻','💀','🤖','🍕','🍺','⚽','🚀','🌈','💎','👑','🦄','🌸','🦋','⚡','🍀','🎭','🌙','✨'];
+  staticStickers.forEach(s => { html += `<span data-sticker="${escapeHtml(s)}">${s}</span>`; });
+  // Анимированные стикеры
+  const animStickers = ['❤️','🔥','✨','🦄','🌈','🎉','💎','🚀'];
+  animStickers.forEach(s => { html += `<span class="anim-sticker" data-sticker="anim:${escapeHtml(s)}">${s}</span>`; });
   customStickers.forEach(url => { const safe = safeUrl(url); if (safe) html += `<img src="${escapeHtml(safe)}" data-sticker="${escapeHtml(safe)}" alt="">`; });
   panel.innerHTML = html;
 }
@@ -2362,11 +2638,13 @@ window.openChatInfo = function() {
             <div class="avatar" style="width:80px;height:80px;font-size:32px;margin:0 auto 10px;">${getAvatarHtml(u, (u.name || activeChatName)[0].toUpperCase())}</div>
             <div style="font-weight:700; font-size:18px;">${escapeHtml(u.name || activeChatName)} ${isBlocked ? '<span class="blocked-badge">🚫</span>' : ''}</div>
             <div style="color:var(--text-secondary);">@${escapeHtml(activeChatName)}</div>
+            <div style="color:var(--accent); font-size:14px; margin-top:6px;">${escapeHtml(u.status || '')}</div>
             <div style="color:var(--text-secondary); font-size:14px; margin-top:8px;">${escapeHtml(u.bio || 'Без описания')}</div>
           </div>
           <button data-action="${isBlocked ? 'unblockUser' : 'blockUser'}" data-user="${escapeHtml(activeChatName)}" style="background:${isBlocked ? 'var(--green)' : 'var(--red)'}; color:white;">
             ${isBlocked ? 'Разблокировать' : 'Заблокировать'}
           </button>
+          <button data-action="reportUser" data-user="${escapeHtml(activeChatName)}" style="background:var(--red); color:white; margin-top:8px;">🚨 Пожаловаться</button>
           <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:15px;">
             <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:6px;">Локальное имя</label>
             <input id="localNameInput" value="${escapeHtml(currentDisplayName)}" placeholder="Имя для этого контакта" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--input-bg);font-size:16px;outline:none;margin-bottom:8px;color:var(--text-primary);">
@@ -2476,7 +2754,7 @@ window.switchTab = function(tab) {
 };
 
 /* ============================================================
-   ЗВОНКИ
+   ЗВОНКИ (исправлено видео + управление камерой)
    ============================================================ */
 function makeCallId() { return 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
 function listenForIncomingCalls() {
@@ -2518,13 +2796,43 @@ window.startCall = function(video) {
 };
 async function setupPeer({ video }) {
   const config = { iceServers: ICE_SERVERS, iceCandidatePoolSize: 10 }; call.peer = new RTCPeerConnection(config);
-  try { call.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video }); } catch (err) { alert('Нет доступа к камере/микрофону!'); return false; }
-  isMicMuted = false; call.localStream.getTracks().forEach(track => call.peer.addTrack(track, call.localStream)); updateMuteButton();
-  if (video) { const lv = document.getElementById('localVideo'); lv.srcObject = call.localStream; lv.classList.add('active'); }
+  try {
+    const constraints = { audio: true, video: video ? { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 720 } } : false };
+    call.localStream = await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (err) { alert('Нет доступа к камере/микрофону!'); return false; }
+  isMicMuted = false; isCamOff = false;
+  call.localStream.getTracks().forEach(track => call.peer.addTrack(track, call.localStream));
+  updateMuteButton();
+  updateCamButtons();
+
+  if (video) {
+    const lv = document.getElementById('localVideo');
+    lv.srcObject = call.localStream;
+    lv.muted = true;
+    lv.playsInline = true;
+    lv.classList.add('active');
+    document.getElementById('callVideoContainer').classList.add('active');
+  }
+
   call.peer.ontrack = (e) => {
     const stream = e.streams[0]; if (!stream) return;
-    if (call.video) { const rv = document.getElementById('remoteVideo'); if (!rv.srcObject) rv.srcObject = new MediaStream(); rv.srcObject.addTrack(e.track); rv.play().catch(()=>{}); document.getElementById('callModal').classList.add('video-active'); }
-    else { const ra = document.getElementById('remoteAudio'); if (!ra.srcObject) ra.srcObject = new MediaStream(); ra.srcObject.addTrack(e.track); ra.play().catch(()=>{}); }
+    if (call.video) {
+      const rv = document.getElementById('remoteVideo');
+      if (!rv.srcObject) {
+        rv.srcObject = new MediaStream();
+      }
+      // Добавляем только новые треки
+      e.track && rv.srcObject.addTrack(e.track);
+      rv.playsInline = true;
+      rv.play().catch(()=>{});
+      document.getElementById('callModal').classList.add('video-active');
+      document.getElementById('callVideoContainer').classList.add('active');
+    } else {
+      const ra = document.getElementById('remoteAudio');
+      if (!ra.srcObject) ra.srcObject = new MediaStream();
+      e.track && ra.srcObject.addTrack(e.track);
+      ra.play().catch(()=>{});
+    }
     document.getElementById('callStatus').textContent = 'В разговоре';
   };
   call.peer.oniceconnectionstatechange = () => { if (!call.peer) return; const s = call.peer.iceConnectionState; if (s === 'connected' || s === 'completed') { document.getElementById('callStatus').textContent = 'В разговоре'; audioEngine.stopRing(); closeCallNotificationViaSW(call.id); } if (s === 'disconnected' || s === 'failed' || s === 'closed') cleanupCall(); };
@@ -2550,12 +2858,66 @@ window.acceptCall = async function() {
   audioEngine.stopRing(); closeCallNotificationViaSW(call.id);
   const ok = await setupPeer({ video: call.video }); if (!ok) { try { await call.ref.update({ status: 'declined' }); } catch(e){} cleanupCall(); return; }
   try { const snap = await call.ref.once('value'); const data = snap.val(); if (data && data.offer) { await call.peer.setRemoteDescription(new RTCSessionDescription(data.offer)); call.remoteDescSet = true; const answer = await call.peer.createAnswer(); await call.peer.setLocalDescription(answer); await call.ref.update({ status: 'accepted', answer: { type: answer.type, sdp: answer.sdp } }); flushCandidates(); } } catch(e) {}
-  document.getElementById('callStatus').textContent = 'Соединение...'; document.getElementById('incomingCallActions').style.display = 'none'; document.getElementById('activeCallActions').style.display = 'flex'; setupCallListener();
+  document.getElementById('callStatus').textContent = 'Соединение...'; document.getElementById('incomingCallActions').style.display = 'none'; document.getElementById('activeCallActions').style.display = 'flex';
+  updateCamButtons();
+  setupCallListener();
 };
 window.declineCall = function() { audioEngine.stopRing(); if (call.ref) { try { call.ref.update({ status: 'declined' }); } catch(e){} } closeCallNotificationViaSW(call.id); cleanupCall(); };
 window.endCall = function() { audioEngine.stopRing(); if (call.ref) { try { call.ref.update({ status: 'ended' }); } catch(e){} } closeCallNotificationViaSW(call.id); cleanupCall(); };
 window.toggleMute = function() { if (!call.localStream) return; const audioTracks = call.localStream.getAudioTracks(); if (!audioTracks.length) return; isMicMuted = !isMicMuted; audioTracks.forEach(t => { t.enabled = !isMicMuted; }); updateMuteButton(); };
 function updateMuteButton() { const btn = document.getElementById('muteCallBtn'); const on = document.getElementById('muteIconOn'); const off = document.getElementById('muteIconOff'); if (!btn) return; if (isMicMuted) { btn.classList.add('muted'); if (on) on.style.display = 'none'; if (off) off.style.display = 'block'; } else { btn.classList.remove('muted'); if (on) on.style.display = 'block'; if (off) off.style.display = 'none'; } }
+
+function updateCamButtons() {
+  const camBtn = document.getElementById('toggleCamBtn');
+  const flipBtn = document.getElementById('flipCamBtn');
+  if (!call.video) {
+    camBtn.style.display = 'none';
+    flipBtn.style.display = 'none';
+    return;
+  }
+  camBtn.style.display = 'flex';
+  flipBtn.style.display = 'flex';
+  if (isCamOff) camBtn.classList.add('btn-cam-off');
+  else camBtn.classList.remove('btn-cam-off');
+}
+
+window.toggleCamera = function() {
+  if (!call.localStream || !call.video) return;
+  const videoTracks = call.localStream.getVideoTracks();
+  if (!videoTracks.length) return;
+  isCamOff = !isCamOff;
+  videoTracks.forEach(t => { t.enabled = !isCamOff; });
+  updateCamButtons();
+};
+
+window.flipCamera = async function() {
+  if (!call.localStream || !call.video || !call.peer) return;
+  currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+  try {
+    const newStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    const newVideoTrack = newStream.getVideoTracks()[0];
+    const sender = call.peer.getSenders().find(s => s.track && s.track.kind === 'video');
+    if (sender) {
+      await sender.replaceTrack(newVideoTrack);
+    }
+    // Останавливаем старые видеотреки
+    call.localStream.getVideoTracks().forEach(t => t.stop());
+    // Заменяем в localStream
+    call.localStream.removeTrack(call.localStream.getVideoTracks()[0]);
+    call.localStream.addTrack(newVideoTrack);
+    // Обновляем локальное видео
+    const lv = document.getElementById('localVideo');
+    lv.srcObject = call.localStream;
+    lv.play().catch(()=>{});
+    newStream.getAudioTracks().forEach(t => t.stop());
+  } catch(e) {
+    showToast('Не удалось переключить камеру', 'danger');
+    currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+  }
+};
 
 /* ============================================================
    ВЫЛЕТАЮЩИЕ СТИКЕРЫ ВО ВРЕМЯ ЗВОНКА
@@ -2606,8 +2968,10 @@ function cleanupCall() {
   const refToRemove = call.ref; if (refToRemove) { try { refToRemove.onDisconnect().cancel(); } catch(e){} setTimeout(() => { try { refToRemove.remove(); } catch(e){} }, 2000); }
   const rv = document.getElementById('remoteVideo'); const ra = document.getElementById('remoteAudio'); const lv = document.getElementById('localVideo');
   if (rv) rv.srcObject = null; if (ra) ra.srcObject = null; if (lv) { lv.srcObject = null; lv.classList.remove('active'); }
+  document.getElementById('callVideoContainer').classList.remove('active');
   document.getElementById('callModal').classList.remove('active'); document.getElementById('callModal').classList.remove('video-active');
-  isMicMuted = false; updateMuteButton();
+  isMicMuted = false; isCamOff = false; currentFacingMode = 'user';
+  updateMuteButton();
   call = { id: null, ref: null, isCaller: false, video: false, peer: null, localStream: null, remoteUser: null, peerListener: null, ringTimer: null, candidateQueue: [], remoteDescSet: false, remoteCandListener: null, prepared: false };
 }
 function attachToIncomingCallById(callId, caller) {
@@ -2633,6 +2997,7 @@ function showCallUI(targetUser, video, mode) {
   document.getElementById('callModal').classList.add('active');
   document.getElementById('incomingCallActions').style.display = mode === 'incoming' ? 'flex' : 'none';
   document.getElementById('activeCallActions').style.display = mode === 'outgoing' ? 'flex' : 'none';
+  updateCamButtons();
   startCallStickers();
 }
 </script>
